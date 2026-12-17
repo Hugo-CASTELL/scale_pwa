@@ -1,0 +1,116 @@
+import { Hono, type Context } from 'hono'
+import { zValidator } from '@hono/zod-validator'
+import { getConnInfo } from '@hono/node-server/conninfo'
+import { and } from '@prisma/orm-postgres/orm-client'
+import { requestCodeInput, verifyCodeInput, type Me } from '@scale/shared'
+import { db } from '../prisma/db.js'
+import { CODE_MAX_ATTEMPTS, CODE_TTL_MS } from '../auth/config.js'
+import { clearSessionCookie, writeSessionCookie } from '../auth/cookie.js'
+import { hashesEqual, randomCode, sha256Hex } from '../auth/crypto.js'
+import { sendLoginCode } from '../auth/mailer.js'
+import { requireAuth, type AuthEnv } from '../auth/middleware.js'
+import { RateLimiter } from '../auth/rate-limit.js'
+import { createSession, invalidateSession } from '../auth/session.js'
+
+const MINUTE = 60_000
+const HOUR = 60 * MINUTE
+
+const perEmail = new RateLimiter([
+  { max: 1, windowMs: MINUTE },
+  { max: 6, windowMs: HOUR },
+])
+const perIp = new RateLimiter([{ max: 20, windowMs: HOUR }])
+const verifyPerIp = new RateLimiter([{ max: 30, windowMs: 15 * MINUTE }])
+
+/** nginx sets X-Real-IP in prod; in dev, fall back to the socket address. */
+function clientIp(c: Context): string {
+  const forwarded = c.req.header('x-real-ip')
+  if (forwarded) return forwarded
+  try {
+    return getConnInfo(c).remote.address ?? 'unknown'
+  } catch {
+    return 'unknown' // e.g. app.request() in tests: no socket
+  }
+}
+
+export const authRoutes = new Hono<AuthEnv>()
+  .post('/request-code', zValidator('json', requestCodeInput), async (c) => {
+    const { email } = c.req.valid('json')
+    if (!perIp.take(clientIp(c)) || !perEmail.take(email)) {
+      return c.json({ error: 'rate_limited' } as const, 429)
+    }
+
+    const now = new Date()
+    // A new code replaces any earlier one still pending for this address.
+    await db.orm.public.LoginCode
+      .where((l) => and(l.email.eq(email), l.consumedAt.isNull()))
+      .updateAll({ consumedAt: now })
+
+    const code = randomCode()
+    await db.orm.public.LoginCode.create({
+      email,
+      codeHash: sha256Hex(code),
+      expiresAt: new Date(now.getTime() + CODE_TTL_MS),
+    })
+    await sendLoginCode(email, code)
+
+    // Same answer whether or not an account exists: signup and login are one flow.
+    return c.body(null, 204)
+  })
+
+  .post('/verify-code', zValidator('json', verifyCodeInput), async (c) => {
+    const { email, code } = c.req.valid('json')
+    if (!verifyPerIp.take(clientIp(c))) {
+      return c.json({ error: 'rate_limited' } as const, 429)
+    }
+
+    const now = new Date()
+    const pending = await db.orm.public.LoginCode
+      .where((l) => and(l.email.eq(email), l.consumedAt.isNull(), l.expiresAt.gt(now)))
+      .orderBy((l) => l.createdAt.desc())
+      .first()
+
+    if (!pending || pending.attempts >= CODE_MAX_ATTEMPTS) {
+      return c.json({ error: 'max_attempts' } as const, 400)
+    }
+
+    if (!hashesEqual(pending.codeHash, sha256Hex(code))) {
+      const attempts = pending.attempts + 1
+      await db.orm.public.LoginCode.where({ id: pending.id }).update({
+        attempts,
+        // Burn the code after too many wrong guesses.
+        ...(attempts >= CODE_MAX_ATTEMPTS ? { consumedAt: now } : {}),
+      })
+      return c.json({ error: 'invalid_code' } as const, 400)
+    }
+
+    // Consume the code only if nobody else consumed it first (single use).
+    const consumed = await db.orm.public.LoginCode
+      .where((l) => and(l.id.eq(pending.id), l.consumedAt.isNull()))
+      .updateAndCount({ consumedAt: now })
+    if (consumed !== 1) {
+      return c.json({ error: 'invalid_code' } as const, 400)
+    }
+
+    const user = await db.orm.public.User.upsert({
+      create: { email },
+      update: {},
+      conflictOn: { email },
+    })
+    const { token, expiresAt } = await createSession(user.id, c.req.header('user-agent'))
+    writeSessionCookie(c, token, expiresAt)
+
+    const me: Me = { id: user.id, email: user.email }
+    return c.json(me, 200)
+  })
+
+  .get('/me', requireAuth, (c) => {
+    const me: Me = { id: c.var.user.id, email: c.var.user.email }
+    return c.json(me, 200)
+  })
+
+  .post('/logout', async (c) => {
+    if (c.var.session) await invalidateSession(c.var.session.id)
+    clearSessionCookie(c)
+    return c.body(null, 204)
+  })

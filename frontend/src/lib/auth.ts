@@ -1,0 +1,134 @@
+import { useSyncExternalStore } from 'react'
+import type { Me } from '@scale/shared'
+import { api, onUnauthorized } from './api'
+import { kv } from './kv'
+
+/**
+ * Auth state for an offline-capable PWA.
+ *
+ * The real credential is an HttpOnly session cookie (90-day sliding expiry) that JS
+ * never sees. To open the app offline we cache the last known `me` in IndexedDB and
+ * trust it until the server says otherwise (a 401 when back online).
+ */
+export type AuthState =
+  | { status: 'loading' }
+  | { status: 'signed-out' }
+  | { status: 'signed-in'; me: Me }
+
+const ME_KEY = 'auth.me'
+// Set when the user signs out while offline: the HttpOnly cookie can't be cleared
+// from JS, so the server-side logout is sent as soon as we're back online.
+const PENDING_LOGOUT_KEY = 'auth.pendingLogout'
+
+let state: AuthState = { status: 'loading' }
+const subscribers = new Set<() => void>()
+
+function setState(next: AuthState) {
+  state = next
+  subscribers.forEach((fn) => fn())
+}
+
+async function signedOut() {
+  setState({ status: 'signed-out' })
+  await kv.del(ME_KEY).catch(() => {})
+}
+
+async function signedIn(me: Me) {
+  setState({ status: 'signed-in', me })
+  await kv.set(ME_KEY, me).catch(() => {})
+}
+
+onUnauthorized(() => {
+  if (state.status === 'signed-in') void signedOut()
+})
+
+/** Ask the server who we are. Network failures (offline) leave the cached state alone. */
+async function revalidate() {
+  if (!navigator.onLine) return
+  try {
+    if (await kv.get<boolean>(PENDING_LOGOUT_KEY)) {
+      const res = await api.auth.logout.$post()
+      if (res.ok) await kv.del(PENDING_LOGOUT_KEY)
+      return
+    }
+    const res = await api.auth.me.$get()
+    if (res.ok) await signedIn(await res.json())
+    // requireAuth's 401 isn't part of the route's inferred types, hence the widening.
+    else if ((res.status as number) === 401) await signedOut()
+  } catch {
+    // Offline or server unreachable: keep whatever we had.
+  }
+}
+
+async function init() {
+  try {
+    const [cached, pendingLogout] = await Promise.all([
+      kv.get<Me>(ME_KEY),
+      kv.get<boolean>(PENDING_LOGOUT_KEY),
+    ])
+    setState(cached && !pendingLogout ? { status: 'signed-in', me: cached } : { status: 'signed-out' })
+  } catch (e) {
+    // IndexedDB unavailable (private mode, blocked, corrupt): no offline cache,
+    // but the cookie session still works online.
+    console.warn('[auth] local cache unavailable', e)
+    setState({ status: 'signed-out' })
+  }
+  await revalidate()
+}
+
+void init()
+window.addEventListener('online', () => void revalidate())
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') void revalidate()
+})
+
+export function useAuth(): AuthState {
+  return useSyncExternalStore(
+    (fn) => {
+      subscribers.add(fn)
+      return () => subscribers.delete(fn)
+    },
+    () => state,
+  )
+}
+
+export type AuthError = 'invalid_code' | 'rate_limited' | 'offline' | 'unknown'
+
+function failure(e: unknown): AuthError {
+  return e instanceof TypeError || !navigator.onLine ? 'offline' : 'unknown'
+}
+
+export async function requestCode(email: string): Promise<AuthError | null> {
+  try {
+    const res = await api.auth['request-code'].$post({ json: { email } })
+    if (res.ok) return null
+    return res.status === 429 ? 'rate_limited' : 'unknown'
+  } catch (e) {
+    return failure(e)
+  }
+}
+
+export async function verifyCode(email: string, code: string): Promise<AuthError | null> {
+  try {
+    const res = await api.auth['verify-code'].$post({ json: { email, code } })
+    if (res.ok) {
+      await kv.del(PENDING_LOGOUT_KEY).catch(() => {})
+      await signedIn(await res.json())
+      return null
+    }
+    if (res.status === 429) return 'rate_limited'
+    return res.status === 400 ? 'invalid_code' : 'unknown'
+  } catch (e) {
+    return failure(e)
+  }
+}
+
+export async function logout(): Promise<void> {
+  try {
+    const res = await api.auth.logout.$post()
+    if (!res.ok) throw new Error(String(res.status))
+  } catch {
+    await kv.set(PENDING_LOGOUT_KEY, true).catch(() => {})
+  }
+  await signedOut()
+}
