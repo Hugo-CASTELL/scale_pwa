@@ -1,1 +1,70 @@
 @import "tailwindcss";
+@import "@fontsource-variable/host-grotesk";
+@import "@fontsource-variable/bricolage-grotesque";
+
+/* Light by default, dark when the system asks for it. */
+:root {
+  color-scheme: light dark;
+  --paper: #f8f5ee;
+  --ink: #161514;
+  --ink-2: #5f5b55; /* 6.2:1 on paper */
+  --line: #ddd2bf;
+  --field: #f1ebe0;
+  --accent: #0f7a77; /* 4.7:1 on paper */
+  --accent-soft: #d9ece8;
+  --warm: #e9b44c;
+  --alert: #a8432d;
+  --alert-soft: #f6e2da;
+  --panel: #ebe3d3;
+  --panel-ink: #161514;
+  --panel-ink-2: #57534c; /* 6.0:1 on panel */
+  --panel-line: #d3c7b0;
+  --panel-warm: #7a4f06; /* warm as text on the panel, 5.6:1 */
+  --panel-shadow: rgb(60 45 20 / 0.25);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0f0e0d;
+    --ink: #f3eee5;
+    --ink-2: #a9a39a;
+    --line: #34322f;
+    --field: #1a1917;
+    --accent: #45c4be;
+    --accent-soft: #10302e;
+    --warm: #efbf5b;
+    --alert: #e59a86;
+    --alert-soft: #3a1d16;
+    --panel: #1d1c1a;
+    --panel-ink: #f3eee5;
+    --panel-ink-2: #b3ada4;
+    --panel-line: #3d3b38;
+    --panel-warm: #efbf5b;
+    --panel-shadow: rgb(0 0 0 / 0.5);
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-line: var(--line);
+  --color-field: var(--field);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-warm: var(--warm);
+  --color-alert: var(--alert);
+  --color-alert-soft: var(--alert-soft);
+  --color-panel: var(--panel);
+  --color-panel-ink: var(--panel-ink);
+  --color-panel-ink-2: var(--panel-ink-2);
+  --color-panel-line: var(--panel-line);
+  --color-panel-warm: var(--panel-warm);
+  --font-sans: "Host Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Host Grotesk Variable", ui-sans-serif, sans-serif;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+}

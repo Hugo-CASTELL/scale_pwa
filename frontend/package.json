@@ -10,6 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@fontsource-variable/host-grotesk": "^5.3.1",
     "@scale/backend": "workspace:*",
     "@scale/shared": "workspace:*",
     "@tailwindcss/vite": "^4.3.5",
