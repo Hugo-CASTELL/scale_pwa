@@ -64,6 +64,12 @@
   --font-display: "Bricolage Grotesque Variable", "Host Grotesk Variable", ui-sans-serif, sans-serif;
 }
 
+/* Side padding of page content, clear of the notch in landscape. */
+@utility px-page {
+  padding-left: max(1.5rem, env(safe-area-inset-left));
+  padding-right: max(1.5rem, env(safe-area-inset-right));
+}
+
 html {
   background: var(--paper);
   color: var(--ink);

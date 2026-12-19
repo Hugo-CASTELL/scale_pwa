@@ -2,12 +2,12 @@ import { logout, useMe } from '../lib/auth'
 import { useOnline } from '../lib/useOnline'
 import Button from '../components/Button'
 
-export default function Diary() {
+export default function FoodLog() {
   const me = useMe()
   const online = useOnline()
 
   return (
-    <main className="mx-auto flex min-h-svh max-w-sm flex-col gap-6 p-6">
+    <main className="flex flex-1 flex-col gap-6 px-page py-6">
       <header className="flex items-center justify-between">
         <div>
           <p className="text-sm text-ink-2">Signed in as</p>
@@ -23,5 +23,5 @@ export default function Diary() {
         </p>
       )}
     </main>
-    )
+  )
 }

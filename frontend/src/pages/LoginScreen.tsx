@@ -55,7 +55,7 @@ export function LoginScreen() {
 
 
   return (
-    <main className="mx-auto flex min-h-svh max-w-sm flex-col justify-center gap-6 p-6">
+    <main className="flex flex-1 flex-col justify-center gap-6 px-page pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
       <h1 className="text-3xl font-display font-bold">Sign in</h1>
 
       {!online && (

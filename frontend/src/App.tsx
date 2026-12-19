@@ -1,9 +1,19 @@
 import { createBrowserRouter, Navigate, Outlet, RouterProvider, useLocation } from 'react-router'
 import { useAuth } from './lib/auth'
 import { LoginScreen } from './pages/LoginScreen'
-import Diary from './pages/Diary'
+import FoodLog from './pages/FoodLog'
+import Kitchen from './pages/Kitchen'
+import More from './pages/More'
+import Search from './pages/Search'
+import AppShell from './components/AppShell'
+import Footer from './components/Footer'
+import Header from './components/Header'
+import Track from './pages/Track'
 
-/** Layout for pages that need a user: sends signed-out visitors to /login, remembering where they were going. */
+/**
+ * Guard for pages that need a user.
+ * Sends signed-out visitors to /login, remembering where they were going.
+ */
 function RequireAuth() {
   const auth = useAuth()
   const location = useLocation()
@@ -13,6 +23,17 @@ function RequireAuth() {
   return <Outlet />
 }
 
+/** Layout for the main pages: title on top, navigation at the bottom. */
+function MainLayout() {
+  return (
+    <>
+      <Header />
+      <Outlet />
+      <Footer />
+    </>
+  )
+}
+
 /** Layout for pages only for signed-out visitors: once signed in, go back where they came from. */
 function GuestOnly() {
   const auth = useAuth()
@@ -20,7 +41,7 @@ function GuestOnly() {
 
   if (auth.status === 'loading') return null
   if (auth.status === 'signed-in') {
-    const from = (location.state as { from?: Location } | null)?.from?.pathname ?? '/'
+    const from = (location.state as { from?: Location } | null)?.from?.pathname ?? '/food-log'
     return <Navigate to={from} replace />
   }
   return <Outlet />
@@ -28,14 +49,31 @@ function GuestOnly() {
 
 const router = createBrowserRouter([
   {
-    element: <GuestOnly />,
-    children: [{ path: '/login', element: <LoginScreen /> }],
+    element: <AppShell />,
+    children: [
+      {
+        element: <GuestOnly />,
+        children: [{ path: '/login', element: <LoginScreen /> }],
+        handle: { title: 'Sign in' },
+      },
+      {
+        element: <RequireAuth />,
+        children: [
+          {
+            element: <MainLayout />,
+            children: [
+              { path: '/track', element: <Track />, handle: { title: 'Track' } },
+              { path: '/food-log', element: <FoodLog />, handle: { title: 'Food Log' } },
+              { path: '/kitchen', element: <Kitchen />, handle: { title: 'Kitchen' } },
+              { path: '/more', element: <More />, handle: { title: 'More' } },
+            ],
+          },
+          { path: '/search', element: <Search /> },
+        ],
+      },
+    ],
   },
-  {
-    element: <RequireAuth />,
-    children: [{ path: '/', element: <Diary /> }],
-  },
-  { path: '*', element: <Navigate to="/" replace /> },
+  { path: '*', element: <Navigate to="/food-log" replace /> },
 ])
 
 export default function App() {
