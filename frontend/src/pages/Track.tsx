@@ -1,8 +1,10 @@
+import { useTranslation } from 'react-i18next'
 import { logout, useMe } from '../lib/auth'
 import { useOnline } from '../lib/useOnline'
 import Button from '../components/Button'
 
 export default function Track() {
+  const { t } = useTranslation()
   const me = useMe()
   const online = useOnline()
 
@@ -10,16 +12,16 @@ export default function Track() {
     <main className="flex flex-1 flex-col gap-6 px-page py-6">
       <header className="flex items-center justify-between">
         <div>
-          <p className="text-sm text-ink-2">Signed in as</p>
+          <p className="text-sm text-ink-2">{t('account.signedInAs')}</p>
           <p className="font-semibold">{me.email}</p>
         </div>
         <Button variant="secondary" onPress={() => void logout()}>
-          Sign out
+          {t('account.signOut')}
         </Button>
       </header>
       {!online && (
         <p className="rounded-lg bg-alert-soft p-3 text-alert">
-          You're offline. You stay signed in.
+          {t('account.offline')}
         </p>
       )}
     </main>

@@ -1,0 +1,41 @@
+{
+  "nav": {
+    "label": "Main",
+    "track": "Track",
+    "foodLog": "Food Log",
+    "kitchen": "Kitchen",
+    "more": "More",
+    "add": "Add",
+    "logWeight": "Log weight",
+    "searchFood": "Search for a food…",
+    "offline": "You're working in offline mode"
+  },
+  "search": {
+    "title": "Search",
+    "close": "Close"
+  },
+  "account": {
+    "signedInAs": "Signed in as",
+    "signOut": "Sign out",
+    "offline": "You're offline. You stay signed in."
+  },
+  "login": {
+    "title": "Sign in",
+    "emailLabel": "We'll email you a 6-digit code.",
+    "emailPlaceholder": "Your email address",
+    "sendCode": "Send code",
+    "sending": "Sending…",
+    "codeSentTo": "The code was sent to <strong>{{email}}</strong>.",
+    "submit": "Sign in",
+    "checking": "Checking…",
+    "changeEmail": "Change email",
+    "resendCode": "Resend code",
+    "resendIn": "Resend in {{seconds}}s",
+    "errors": {
+      "invalid_code": "That code is wrong or has expired.",
+      "rate_limited": "Too many attempts. Wait a minute and try again.",
+      "offline": "You're offline. Connect to the internet to sign in.",
+      "unknown": "Something went wrong. Try again."
+    }
+  }
+}

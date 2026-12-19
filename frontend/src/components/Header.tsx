@@ -1,14 +1,20 @@
 import { useEffect } from "react"
+import type { ParseKeys } from "i18next"
+import { useTranslation } from "react-i18next"
 import { useMatches } from "react-router"
 
+/** Route `handle` read by the Header: which translation to show as the page title. */
+export type RouteHandle = { titleKey: ParseKeys }
 
 export default function Header() {
+  const { t } = useTranslation()
   const matches = useMatches()
 
-  const title = matches
-    .map((match) => (match.handle as { title?: string } | undefined)?.title)
-    .find((title) => title !== undefined) ?? 'Scale'
-  
+  const titleKey = matches
+    .map((match) => (match.handle as RouteHandle | undefined)?.titleKey)
+    .find((key) => key !== undefined)
+  const title = titleKey ? t(titleKey) : 'Scale'
+
   useEffect(() => {
     document.title = title
   }, [title])

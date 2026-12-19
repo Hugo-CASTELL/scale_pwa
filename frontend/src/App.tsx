@@ -7,7 +7,7 @@ import More from './pages/More'
 import Search from './pages/Search'
 import AppShell from './components/AppShell'
 import Footer from './components/Footer'
-import Header from './components/Header'
+import Header, { type RouteHandle } from './components/Header'
 import Track from './pages/Track'
 
 /**
@@ -54,7 +54,7 @@ const router = createBrowserRouter([
       {
         element: <GuestOnly />,
         children: [{ path: '/login', element: <LoginScreen /> }],
-        handle: { title: 'Sign in' },
+        handle: { titleKey: 'login.title' } satisfies RouteHandle,
       },
       {
         element: <RequireAuth />,
@@ -62,10 +62,10 @@ const router = createBrowserRouter([
           {
             element: <MainLayout />,
             children: [
-              { path: '/track', element: <Track />, handle: { title: 'Track' } },
-              { path: '/food-log', element: <FoodLog />, handle: { title: 'Food Log' } },
-              { path: '/kitchen', element: <Kitchen />, handle: { title: 'Kitchen' } },
-              { path: '/more', element: <More />, handle: { title: 'More' } },
+              { path: '/track', element: <Track />, handle: { titleKey: 'nav.track' } satisfies RouteHandle },
+              { path: '/food-log', element: <FoodLog />, handle: { titleKey: 'nav.foodLog' } satisfies RouteHandle },
+              { path: '/kitchen', element: <Kitchen />, handle: { titleKey: 'nav.kitchen' } satisfies RouteHandle },
+              { path: '/more', element: <More />, handle: { titleKey: 'nav.more' } satisfies RouteHandle },
             ],
           },
           { path: '/search', element: <Search /> },
