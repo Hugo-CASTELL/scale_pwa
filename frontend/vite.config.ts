@@ -16,8 +16,8 @@ export default defineConfig({
         short_name: 'Scale',
         start_url: '/',
         display: 'standalone',
-        background_color: '#ffffff',
-        theme_color: '#2563eb',
+        background_color: '#f8f5ee',
+        theme_color: '#f8f5ee',
         icons: [{ src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
       },
       workbox: {

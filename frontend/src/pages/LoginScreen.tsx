@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { requestCode, verifyCode, type AuthError } from '../lib/auth'
 import { useOnline } from '../lib/useOnline'
+import Button from '../components/Button'
+import TextInput from '../components/TextInput'
 
 const RESEND_AFTER_S = 60
 
@@ -51,41 +53,39 @@ export function LoginScreen() {
     if (err) setError(err)
   }
 
-  const input = 'w-full rounded-lg border border-gray-300 px-3 py-2 text-lg'
-  const button = 'w-full rounded-lg bg-blue-600 px-3 py-2 font-semibold text-white disabled:opacity-50'
 
   return (
     <main className="mx-auto flex min-h-svh max-w-sm flex-col justify-center gap-6 p-6">
-      <h1 className="text-3xl font-bold">Sign in</h1>
+      <h1 className="text-3xl font-display font-bold">Sign in</h1>
 
       {!online && (
-        <p className="rounded-lg bg-amber-100 p-3 text-amber-900">{messages.offline}</p>
+        <p className="rounded-lg bg-alert-soft p-3 text-alert">{messages.offline}</p>
       )}
 
       {step === 'email' ? (
         <form onSubmit={submitEmail} className="flex flex-col gap-3">
           <label htmlFor="email">We'll email you a 6-digit code.</label>
-          <input
+          <TextInput
             id="email"
-            className={input}
             type="email"
             autoComplete="email"
             required
             value={email}
+            placeholder="Your email address"
             onChange={(e) => setEmail(e.target.value)}
           />
-          <button className={button} disabled={busy || !online}>
+          <Button type="submit" isDisabled={busy || !online || !email}>
             {busy ? 'Sending…' : 'Send code'}
-          </button>
+          </Button>
         </form>
       ) : (
         <form onSubmit={submitCode} className="flex flex-col gap-3">
           <label htmlFor="code">
-            Enter the code sent to <strong>{email}</strong>.
+            The code was sent to <strong>{email}</strong>.
           </label>
-          <input
+          <TextInput
             id="code"
-            className={`${input} text-center tracking-[0.5em]`}
+            className={`text-center tracking-[0.5em]`}
             inputMode="numeric"
             autoComplete="one-time-code"
             pattern="\d{6}"
@@ -95,26 +95,25 @@ export function LoginScreen() {
             value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
           />
-          <button className={button} disabled={busy || !online || code.length !== 6}>
+          <Button type="submit" isDisabled={busy || !online || code.length !== 6}>
             {busy ? 'Checking…' : 'Sign in'}
-          </button>
+          </Button>
           <div className="flex justify-between text-sm">
-            <button type="button" className="text-blue-600" onClick={() => setStep('email')}>
+            <Button variant="link" onPress={() => setStep('email')}>
               Change email
-            </button>
-            <button
-              type="button"
-              className="text-blue-600 disabled:text-gray-400"
-              disabled={resendIn > 0 || busy || !online}
-              onClick={() => void sendCode()}
+            </Button>
+            <Button
+              variant="link"
+              isDisabled={resendIn > 0 || busy || !online}
+              onPress={() => void sendCode()}
             >
               {resendIn > 0 ? `Resend in ${resendIn}s` : 'Resend code'}
-            </button>
+            </Button>
           </div>
         </form>
       )}
 
-      {error && error !== 'offline' && <p className="text-red-600">{messages[error]}</p>}
+      {error && error !== 'offline' && <p className="text-alert">{messages[error]}</p>}
     </main>
   )
 }

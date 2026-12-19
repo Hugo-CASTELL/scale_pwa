@@ -1,36 +1,43 @@
-import { LoginScreen } from './components/LoginScreen'
-import { logout, useAuth } from './lib/auth'
-import { useOnline } from './lib/useOnline'
+import { createBrowserRouter, Navigate, Outlet, RouterProvider, useLocation } from 'react-router'
+import { useAuth } from './lib/auth'
+import { LoginScreen } from './pages/LoginScreen'
+import Diary from './pages/Diary'
 
-function App() {
+/** Layout for pages that need a user: sends signed-out visitors to /login, remembering where they were going. */
+function RequireAuth() {
   const auth = useAuth()
-  const online = useOnline()
+  const location = useLocation()
 
   if (auth.status === 'loading') return null
-  if (auth.status === 'signed-out') return <LoginScreen />
-
-  return (
-    <main className="mx-auto flex min-h-svh max-w-sm flex-col gap-6 p-6">
-      <header className="flex items-center justify-between">
-        <div>
-          <p className="text-sm text-gray-500">Signed in as</p>
-          <p className="font-semibold">{auth.me.email}</p>
-        </div>
-        <button
-          type="button"
-          className="rounded-lg border border-gray-300 px-3 py-1"
-          onClick={() => void logout()}
-        >
-          Sign out
-        </button>
-      </header>
-      {!online && (
-        <p className="rounded-lg bg-amber-100 p-3 text-amber-900">
-          You're offline. You stay signed in.
-        </p>
-      )}
-    </main>
-  )
+  if (auth.status === 'signed-out') return <Navigate to="/login" replace state={{ from: location }} />
+  return <Outlet />
 }
 
-export default App
+/** Layout for pages only for signed-out visitors: once signed in, go back where they came from. */
+function GuestOnly() {
+  const auth = useAuth()
+  const location = useLocation()
+
+  if (auth.status === 'loading') return null
+  if (auth.status === 'signed-in') {
+    const from = (location.state as { from?: Location } | null)?.from?.pathname ?? '/'
+    return <Navigate to={from} replace />
+  }
+  return <Outlet />
+}
+
+const router = createBrowserRouter([
+  {
+    element: <GuestOnly />,
+    children: [{ path: '/login', element: <LoginScreen /> }],
+  },
+  {
+    element: <RequireAuth />,
+    children: [{ path: '/', element: <Diary /> }],
+  },
+  { path: '*', element: <Navigate to="/" replace /> },
+])
+
+export default function App() {
+  return <RouterProvider router={router} />
+}

@@ -92,7 +92,14 @@ export function useAuth(): AuthState {
   )
 }
 
-export type AuthError = 'invalid_code' | 'rate_limited' | 'offline' | 'unknown'
+/** The signed-in user. Only call it below App's signed-in branch, which guarantees it. */
+export function useMe(): Me {
+  const auth = useAuth()
+  if (auth.status !== 'signed-in') throw new Error('useMe() called while not signed in')
+  return auth.me
+}
+
+export type AuthError ='invalid_code' | 'rate_limited' | 'offline' | 'unknown'
 
 function failure(e: unknown): AuthError {
   return e instanceof TypeError || !navigator.onLine ? 'offline' : 'unknown'
