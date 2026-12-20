@@ -15,6 +15,7 @@
     "@scale/backend": "workspace:*",
     "@scale/shared": "workspace:*",
     "@tailwindcss/vite": "^4.3.5",
+    "barcode-detector": "^3.2.6",
     "hono": "^5.0.3",
     "i18next": "^27.2.15",
     "lucide-react": "^1.94.0",

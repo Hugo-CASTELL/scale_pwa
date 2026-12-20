@@ -1,4 +1,4 @@
-import { CookingPot, GraphPath, LayoutDashboard, Plus, Settings2, Weight, type LucideIcon } from 'lucide-react'
+import { CookingPot, GraphPath, Plus, Settings2, Weight, type LucideIcon, BowlChopsticks } from 'lucide-react'
 import { Button } from 'react-aria-components'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink } from 'react-router'
@@ -72,7 +72,7 @@ export default function Footer() {
         </div>
         <div className="mx-auto flex h-16 max-w-sm border-t border-line">
           <NavLinkItem to="/track" icon={GraphPath} title={t('nav.track')} />
-          <NavLinkItem to="/food-log" icon={LayoutDashboard} title={t('nav.foodLog')} />
+          <NavLinkItem to="/food-log" icon={BowlChopsticks} title={t('nav.foodLog')} />
           <div className="flex flex-1 items-center justify-center">
             <CircleButton icon={Plus} label={t('nav.add')} />
           </div>

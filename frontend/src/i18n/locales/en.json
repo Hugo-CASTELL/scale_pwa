@@ -12,7 +12,26 @@
   },
   "search": {
     "title": "Search",
-    "close": "Close"
+    "close": "Close",
+    "empty": "No foods yet",
+    "collapse": "Collapse",
+    "comingSoon": "Coming soon",
+    "inputLabel": "Search for a food",
+    "placeholder": "Food or brand",
+    "per100g": "Values per 100 g",
+    "nutrition": "{{kcal}} kcal · Protein {{protein}} g · Carbs {{carbs}} g · Fat {{fat}} g",
+    "hint": "Type a food name to search Open Food Facts.",
+    "searching": "Searching…",
+    "noResults": "No foods found. Try other words.",
+    "error": "The search failed. Try again in a moment.",
+    "offline": "You're offline. Connect to the internet to search.",
+    "added": "Added",
+    "tabsLabel": "Ways to add a food",
+    "tabs": {
+      "search": "Search",
+      "scan": "Scan",
+      "quickAdd": "Quick add"
+    }
   },
   "account": {
     "signedInAs": "Signed in as",

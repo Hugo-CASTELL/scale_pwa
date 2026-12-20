@@ -1,0 +1,102 @@
+import { useRef, useState } from 'react'
+import { ChevronDown, ScanBarcode, Search, Zap } from 'lucide-react'
+import { Button, Tab, TabList, TabPanel, TabPanels, Tabs, type Key } from 'react-aria-components'
+import { useTranslation } from 'react-i18next'
+import type { Food } from '../lib/openFoodFacts'
+import FoodSearch from './FoodSearch'
+import { Scanner } from './Scanner'
+
+const tabs = [
+  { id: 'search', icon: Search, titleKey: 'search.tabs.search' },
+  { id: 'scan', icon: ScanBarcode, titleKey: 'search.tabs.scan' },
+  { id: 'quickAdd', icon: Zap, titleKey: 'search.tabs.quickAdd' },
+] as const
+
+const tabStyle = [
+  'flex flex-1 cursor-pointer flex-col items-center justify-center gap-1 text-xs outline-none transition duration-150',
+  'data-[focus-visible]:outline-2 data-[focus-visible]:-outline-offset-2 data-[focus-visible]:outline-accent',
+].join(' ')
+
+type SearchSheetProps = {
+  onSelect: (food: Food) => void
+  selectedCodes: ReadonlySet<string>
+}
+
+/**
+ * Bottom sheet of the search page. Collapsed, only the tab row shows; pressing a tab expands it.
+ * Not a modal: the rest of the page stays usable while it is open.
+ */
+export default function SearchSheet({ onSelect, selectedCodes }: SearchSheetProps) {
+  const { t } = useTranslation()
+  const tabListRef = useRef<HTMLDivElement>(null)
+  // Separate from `expanded`: React Aria always wants a selected tab, even when collapsed.
+  const [tab, setTab] = useState<Key>('search')
+  const [expanded, setExpanded] = useState(false)
+
+  function collapse() {
+    // The panel becomes inert: keep the focus inside the sheet.
+    tabListRef.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus()
+    setExpanded(false)
+  }
+
+  return (
+    <Tabs
+      selectedKey={tab}
+      // Also called when the selected tab is pressed again, which reopens the sheet.
+      onSelectionChange={(key) => {
+        setTab(key)
+        setExpanded(true)
+      }}
+      className="shrink-0 rounded-t-2xl border border-b-0 border-line bg-paper pb-[env(safe-area-inset-bottom)]"
+    >
+      <TabList ref={tabListRef} aria-label={t('search.tabsLabel')} className="flex h-16">
+        {tabs.map(({ id, icon: Icon, titleKey }) => (
+          <Tab
+            key={id}
+            id={id}
+            className={({ isSelected }) =>
+              `${tabStyle} ${isSelected && expanded ? 'font-black text-accent' : 'text-ink-2 data-[hovered]:text-ink'}`
+            }
+          >
+            <Icon className="size-6" aria-hidden />
+            {t(titleKey)}
+          </Tab>
+        ))}
+      </TabList>
+      <div
+        inert={!expanded}
+        className={`flex flex-col overflow-hidden transition-[height] duration-200 motion-reduce:transition-none ${expanded ? 'h-[60svh]' : 'h-0'}`}
+      >
+        <Button
+          aria-label={t('search.collapse')}
+          onPress={collapse}
+          className="mx-auto flex size-11 shrink-0 items-center justify-center rounded-full outline-none transition duration-150 data-[hovered]:bg-field data-[focus-visible]:outline-2 data-[focus-visible]:-outline-offset-2 data-[focus-visible]:outline-accent"
+        >
+          <ChevronDown className="size-6" aria-hidden />
+        </Button>
+        <TabPanels className="flex min-h-0 flex-1 flex-col">
+          {/* Stays mounted, so the query and results survive a switch to another tab. */}
+          <TabPanel
+            id="search"
+            shouldForceMount
+            className="flex min-h-0 flex-1 flex-col outline-none data-[inert]:hidden data-[focus-visible]:outline-2 data-[focus-visible]:-outline-offset-2 data-[focus-visible]:outline-accent"
+          >
+            <FoodSearch onSelect={onSelect} selectedCodes={selectedCodes} />
+          </TabPanel>
+          <TabPanel
+            id="scan"
+            className="flex flex-1 items-center justify-center overflow-y-auto px-page text-sm text-ink-2 outline-none data-[focus-visible]:outline-2 data-[focus-visible]:-outline-offset-2 data-[focus-visible]:outline-accent"
+          >
+            <Scanner onCode={(code) => console.log(code)} />
+          </TabPanel>
+          <TabPanel
+            id="quickAdd"
+            className="flex flex-1 items-center justify-center overflow-y-auto px-page text-sm text-ink-2 outline-none data-[focus-visible]:outline-2 data-[focus-visible]:-outline-offset-2 data-[focus-visible]:outline-accent"
+          >
+            {t('search.comingSoon')}
+          </TabPanel>
+        </TabPanels>
+      </div>
+    </Tabs>
+  )
+}
