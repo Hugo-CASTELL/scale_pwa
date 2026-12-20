@@ -1,0 +1,13 @@
+# Both images are built from here (compose.prod.yaml)
+.git
+postgres
+**/node_modules
+**/dist
+**/dev-dist
+**/*.log
+**/.env
+**/.env.*
+backend/.agents
+backend/.claude
+backend/.cursor
+backend/.devin

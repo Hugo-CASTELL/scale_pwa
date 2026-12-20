@@ -5,7 +5,8 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
-    "contract:emit": "prisma contract emit"
+    "contract:emit": "prisma contract emit",
+    "usda:sync": "tsx src/scripts/sync-usda.ts"
   },
   "exports": {
     ".": "./src/app.ts"
@@ -23,7 +24,8 @@
     "dotenv": "^18.0.10",
     "hono": "^5.0.0",
     "pg": "^8.23.1",
-    "temporal-polyfill": "^1.0.9"
+    "temporal-polyfill": "^1.0.9",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@hono/cli": "^1.0.0",

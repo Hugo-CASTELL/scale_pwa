@@ -1,13 +1,12 @@
 import { z } from 'zod'
 
 const SEARCH_URL = 'https://search.openfoodfacts.org/search'
-const MAX_RESULTS = 10
 /** More than we show, to pick the best documented products among the most relevant ones. */
 const CANDIDATES = 30
 
-/** A product from Open Food Facts. Nutrition values are per 100 g. */
+/** A food from any source. Nutrition values are per 100 g. */
 export type Food = {
-  /** Barcode, the identifier on Open Food Facts. A string: leading zeros matter. */
+  /** Barcode on Open Food Facts (a string: leading zeros matter), or `usda:<fdcId>`. */
   code: string
   name: string
   brand?: string
@@ -73,8 +72,12 @@ function toFood({ code, product_name, brands, nutriments }: Hit): Food {
   }
 }
 
-/** Finds up to 10 foods with known calories and macros, best documented first. Throws if the search fails. */
-export async function searchFoods(text: string, signal?: AbortSignal): Promise<Food[]> {
+/** Finds up to `maxResults` foods with known calories and macros, best documented first. Throws if the search fails. */
+export async function searchOpenFoodFacts(
+  text: string,
+  maxResults: number,
+  signal?: AbortSignal,
+): Promise<Food[]> {
   const words = toPlainWords(text)
   if (!words) return []
 
@@ -93,6 +96,6 @@ export async function searchFoods(text: string, signal?: AbortSignal): Promise<F
     .flatMap((hit) => hitSchema.safeParse(hit).data ?? [])
     .map((hit) => ({ food: toFood(hit), extras: countExtras(hit) }))
     .sort((a, b) => b.extras - a.extras) // Stable: ties stay in order of relevance.
-    .slice(0, MAX_RESULTS)
+    .slice(0, maxResults)
     .map(({ food }) => food)
 }

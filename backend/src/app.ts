@@ -2,6 +2,7 @@ import { Hono } from 'hono'
 import { csrf } from 'hono/csrf'
 import { sessionMiddleware, type AuthEnv } from './auth/middleware.js'
 import { authRoutes } from './routes/auth.js'
+import { usdaRoutes } from './routes/usda.js'
 import { weightRoutes } from './routes/weights.js'
 
 const apiRoutes = new Hono<AuthEnv>()
@@ -10,6 +11,7 @@ const apiRoutes = new Hono<AuthEnv>()
   .use(sessionMiddleware)
   .route('/auth', authRoutes)
   .route('/weights', weightRoutes)
+  .route('/usda', usdaRoutes)
 
 const app = new Hono()
   .get('/', (c) => {

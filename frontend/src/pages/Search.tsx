@@ -42,7 +42,7 @@ export default function Search() {
           <X className="size-6" aria-hidden />
         </Button>
       </header>
-      <section className="flex min-h-0 flex-1 flex-col overflow-y-auto px-page">
+      <section className="flex min-h-0 flex-1 flex-col overflow-y-auto px-page scrollbar-none">
         {foods.length === 0 ? (
           <p className="m-auto text-sm text-ink-2">{t('search.empty')}</p>
         ) : (

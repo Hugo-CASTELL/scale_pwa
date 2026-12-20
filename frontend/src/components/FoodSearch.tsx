@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { Check } from 'lucide-react'
 import { Button } from 'react-aria-components'
 import { useTranslation } from 'react-i18next'
-import { searchFoods, type Food } from '../lib/openFoodFacts'
+import { searchFoods } from '../lib/foodSearch'
+import type { Food } from '../lib/openFoodFacts'
 import { useOnline } from '../lib/useOnline'
 import FoodInfo from './FoodInfo'
 import TextInput from './TextInput'
@@ -16,7 +17,7 @@ type FoodSearchProps = {
   selectedCodes: ReadonlySet<string>
 }
 
-/** Search bar and results from Open Food Facts. */
+/** Search bar and results from the USDA and Open Food Facts. */
 export default function FoodSearch({ onSelect, selectedCodes }: FoodSearchProps) {
   const { t } = useTranslation()
   const online = useOnline()
@@ -75,7 +76,7 @@ export default function FoodSearch({ onSelect, selectedCodes }: FoodSearchProps)
         {message()}
       </p>
       {foods && foods.length > 0 && (
-        <ul className="min-h-0 flex-1 divide-y divide-line overflow-y-auto px-page pb-3">
+        <ul className="min-h-0 flex-1 divide-y divide-line overflow-y-auto px-page pb-3 scrollbar-none">
           {foods.map((food) => (
             <li key={food.code}>
               <Button

@@ -1,0 +1,3 @@
+# Runs in the usda-sync container (compose.prod.yaml). Times are UTC.
+# The output goes to the container's logs: ./prod.sh logs
+0 4 * * * cd /app/backend && node dist/scripts/sync-usda.js >/proc/1/fd/1 2>/proc/1/fd/2

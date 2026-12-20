@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'b68e5336fc9ce9de70fc4dd552cd326f1b7118b575e67f9b2aabc5476c681190'>;
+  StorageHashBase<'d676241ebfc304d1d0e95100f2ca1cc38bd35722f90860973e5f18b3b2257d5d'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
@@ -323,6 +323,60 @@ export namespace Models {
     user: public_User;
     readonly [RelationKeys]?: 'user';
   };
+  export type public_USDADataset = {
+    dataType: FieldOutputTypes['public']['USDADataset']['dataType'];
+    file: FieldOutputTypes['public']['USDADataset']['file'];
+    importedAt: FieldOutputTypes['public']['USDADataset']['importedAt'];
+    readonly [RelationKeys]?: never;
+  };
+  export type public_USDAFoods = {
+    ash: FieldOutputTypes['public']['USDAFoods']['ash'];
+    calcium: FieldOutputTypes['public']['USDAFoods']['calcium'];
+    carbs: FieldOutputTypes['public']['USDAFoods']['carbs'];
+    category: FieldOutputTypes['public']['USDAFoods']['category'];
+    cholesterol: FieldOutputTypes['public']['USDAFoods']['cholesterol'];
+    choline: FieldOutputTypes['public']['USDAFoods']['choline'];
+    copper: FieldOutputTypes['public']['USDAFoods']['copper'];
+    dataType: FieldOutputTypes['public']['USDAFoods']['dataType'];
+    description: FieldOutputTypes['public']['USDAFoods']['description'];
+    fat: FieldOutputTypes['public']['USDAFoods']['fat'];
+    fdcId: FieldOutputTypes['public']['USDAFoods']['fdcId'];
+    fiber: FieldOutputTypes['public']['USDAFoods']['fiber'];
+    importedAt: FieldOutputTypes['public']['USDAFoods']['importedAt'];
+    iron: FieldOutputTypes['public']['USDAFoods']['iron'];
+    kcal: FieldOutputTypes['public']['USDAFoods']['kcal'];
+    magnesium: FieldOutputTypes['public']['USDAFoods']['magnesium'];
+    manganese: FieldOutputTypes['public']['USDAFoods']['manganese'];
+    monounsaturatedFat: FieldOutputTypes['public']['USDAFoods']['monounsaturatedFat'];
+    ndbNumber: FieldOutputTypes['public']['USDAFoods']['ndbNumber'];
+    phosphorus: FieldOutputTypes['public']['USDAFoods']['phosphorus'];
+    polyunsaturatedFat: FieldOutputTypes['public']['USDAFoods']['polyunsaturatedFat'];
+    potassium: FieldOutputTypes['public']['USDAFoods']['potassium'];
+    protein: FieldOutputTypes['public']['USDAFoods']['protein'];
+    publicationDate: FieldOutputTypes['public']['USDAFoods']['publicationDate'];
+    saturatedFat: FieldOutputTypes['public']['USDAFoods']['saturatedFat'];
+    scientificName: FieldOutputTypes['public']['USDAFoods']['scientificName'];
+    selenium: FieldOutputTypes['public']['USDAFoods']['selenium'];
+    sodium: FieldOutputTypes['public']['USDAFoods']['sodium'];
+    starch: FieldOutputTypes['public']['USDAFoods']['starch'];
+    sugars: FieldOutputTypes['public']['USDAFoods']['sugars'];
+    transFat: FieldOutputTypes['public']['USDAFoods']['transFat'];
+    vitaminA: FieldOutputTypes['public']['USDAFoods']['vitaminA'];
+    vitaminB1: FieldOutputTypes['public']['USDAFoods']['vitaminB1'];
+    vitaminB12: FieldOutputTypes['public']['USDAFoods']['vitaminB12'];
+    vitaminB2: FieldOutputTypes['public']['USDAFoods']['vitaminB2'];
+    vitaminB3: FieldOutputTypes['public']['USDAFoods']['vitaminB3'];
+    vitaminB5: FieldOutputTypes['public']['USDAFoods']['vitaminB5'];
+    vitaminB6: FieldOutputTypes['public']['USDAFoods']['vitaminB6'];
+    vitaminB9: FieldOutputTypes['public']['USDAFoods']['vitaminB9'];
+    vitaminC: FieldOutputTypes['public']['USDAFoods']['vitaminC'];
+    vitaminD: FieldOutputTypes['public']['USDAFoods']['vitaminD'];
+    vitaminE: FieldOutputTypes['public']['USDAFoods']['vitaminE'];
+    vitaminK: FieldOutputTypes['public']['USDAFoods']['vitaminK'];
+    water: FieldOutputTypes['public']['USDAFoods']['water'];
+    zinc: FieldOutputTypes['public']['USDAFoods']['zinc'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_User = {
     createdAt: FieldOutputTypes['public']['User']['createdAt'];
     email: FieldOutputTypes['public']['User']['email'];
@@ -336,6 +390,8 @@ export declare const models: {
   public: {
     LoginCode: Models.public_LoginCode;
     Session: Models.public_Session;
+    USDADataset: Models.public_USDADataset;
+    USDAFoods: Models.public_USDAFoods;
     User: Models.public_User;
   };
 };
@@ -496,6 +552,321 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly USDADataset: {
+              columns: {
+                readonly dataType: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly file: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly importedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['dataType'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly USDAFoods: {
+              columns: {
+                readonly ash: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly calcium: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly carbs: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly category: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly cholesterol: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly choline: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly copper: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly dataType: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly description: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly fat: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly fdcId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly fiber: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly importedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly iron: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly kcal: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly magnesium: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly manganese: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly monounsaturatedFat: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly ndbNumber: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly phosphorus: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly polyunsaturatedFat: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly potassium: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly protein: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly publicationDate: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly saturatedFat: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly scientificName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly selenium: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly sodium: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly starch: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly sugars: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly transFat: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly vitaminA: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly vitaminB1: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly vitaminB12: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly vitaminB2: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly vitaminB3: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly vitaminB5: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly vitaminB6: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly vitaminB9: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly vitaminC: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly vitaminD: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly vitaminE: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly vitaminK: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly water: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly zinc: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['fdcId'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'USDAFoods_category_idx_f2600f8e';
+                  readonly prefix: 'USDAFoods_category_idx';
+                  readonly columns: readonly ['category'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
+            };
             readonly User: {
               columns: {
                 readonly createdAt: {
@@ -541,6 +912,11 @@ type ContractBase = Omit<
   readonly roots: {
     readonly LoginCode: { readonly namespace: 'public' & NamespaceId; readonly model: 'LoginCode' };
     readonly Session: { readonly namespace: 'public' & NamespaceId; readonly model: 'Session' };
+    readonly USDADataset: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'USDADataset';
+    };
+    readonly USDAFoods: { readonly namespace: 'public' & NamespaceId; readonly model: 'USDAFoods' };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
   };
   readonly domain: {
@@ -665,6 +1041,280 @@ type ContractBase = Omit<
                 readonly lastSeenAt: { readonly column: 'lastSeenAt' };
                 readonly userAgent: { readonly column: 'userAgent' };
                 readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly USDADataset: {
+            readonly fields: {
+              readonly dataType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly file: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly importedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'USDADataset';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly dataType: { readonly column: 'dataType' };
+                readonly file: { readonly column: 'file' };
+                readonly importedAt: { readonly column: 'importedAt' };
+              };
+            };
+          };
+          readonly USDAFoods: {
+            readonly fields: {
+              readonly ash: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly calcium: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly carbs: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly category: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly cholesterol: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly choline: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly copper: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly dataType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly description: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly fat: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly fdcId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly fiber: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly importedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly iron: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly kcal: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly magnesium: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly manganese: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly monounsaturatedFat: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly ndbNumber: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly phosphorus: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly polyunsaturatedFat: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly potassium: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly protein: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly publicationDate: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly saturatedFat: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly scientificName: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly selenium: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly sodium: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly starch: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly sugars: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly transFat: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly vitaminA: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly vitaminB1: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly vitaminB12: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly vitaminB2: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly vitaminB3: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly vitaminB5: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly vitaminB6: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly vitaminB9: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly vitaminC: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly vitaminD: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly vitaminE: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly vitaminK: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly water: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly zinc: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'USDAFoods';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly ash: { readonly column: 'ash' };
+                readonly calcium: { readonly column: 'calcium' };
+                readonly carbs: { readonly column: 'carbs' };
+                readonly category: { readonly column: 'category' };
+                readonly cholesterol: { readonly column: 'cholesterol' };
+                readonly choline: { readonly column: 'choline' };
+                readonly copper: { readonly column: 'copper' };
+                readonly dataType: { readonly column: 'dataType' };
+                readonly description: { readonly column: 'description' };
+                readonly fat: { readonly column: 'fat' };
+                readonly fdcId: { readonly column: 'fdcId' };
+                readonly fiber: { readonly column: 'fiber' };
+                readonly importedAt: { readonly column: 'importedAt' };
+                readonly iron: { readonly column: 'iron' };
+                readonly kcal: { readonly column: 'kcal' };
+                readonly magnesium: { readonly column: 'magnesium' };
+                readonly manganese: { readonly column: 'manganese' };
+                readonly monounsaturatedFat: { readonly column: 'monounsaturatedFat' };
+                readonly ndbNumber: { readonly column: 'ndbNumber' };
+                readonly phosphorus: { readonly column: 'phosphorus' };
+                readonly polyunsaturatedFat: { readonly column: 'polyunsaturatedFat' };
+                readonly potassium: { readonly column: 'potassium' };
+                readonly protein: { readonly column: 'protein' };
+                readonly publicationDate: { readonly column: 'publicationDate' };
+                readonly saturatedFat: { readonly column: 'saturatedFat' };
+                readonly scientificName: { readonly column: 'scientificName' };
+                readonly selenium: { readonly column: 'selenium' };
+                readonly sodium: { readonly column: 'sodium' };
+                readonly starch: { readonly column: 'starch' };
+                readonly sugars: { readonly column: 'sugars' };
+                readonly transFat: { readonly column: 'transFat' };
+                readonly vitaminA: { readonly column: 'vitaminA' };
+                readonly vitaminB1: { readonly column: 'vitaminB1' };
+                readonly vitaminB12: { readonly column: 'vitaminB12' };
+                readonly vitaminB2: { readonly column: 'vitaminB2' };
+                readonly vitaminB3: { readonly column: 'vitaminB3' };
+                readonly vitaminB5: { readonly column: 'vitaminB5' };
+                readonly vitaminB6: { readonly column: 'vitaminB6' };
+                readonly vitaminB9: { readonly column: 'vitaminB9' };
+                readonly vitaminC: { readonly column: 'vitaminC' };
+                readonly vitaminD: { readonly column: 'vitaminD' };
+                readonly vitaminE: { readonly column: 'vitaminE' };
+                readonly vitaminK: { readonly column: 'vitaminK' };
+                readonly water: { readonly column: 'water' };
+                readonly zinc: { readonly column: 'zinc' };
               };
             };
           };

@@ -17,6 +17,13 @@ Builds and runs the whole stack from `compose.prod.yaml`: Postgres, the compiled
 
 Settings live in `.env.prod`, created from `.env.prod.example` on first run. The prod database is separate from the dev one.
 
+## USDA foods
+
+The `USDAFoods` table holds raw ingredients from the Foundation and SR Legacy datasets of [USDA FoodData Central](https://fdc.nal.usda.gov/download-datasets). No API key is needed.
+
+- **Prod:** the `usda-sync` container fills the table when it starts, then a daily cron job (`backend/crontab`) looks for a new release. It only downloads a release that isn't imported yet (`USDADataset` table), then adds, updates and removes foods to match it.
+- **Dev:** run `pnpm usda:sync` in `backend/` (needs `unzip`). Add `--force` to import again, e.g. after changing the categories or nutrients kept in `backend/src/scripts/sync-usda.ts`.
+
 ## Authentication
 
 Users sign in with a 6-digit code sent by email ([Resend](https://resend.com)), typed into the app. Signup and login are the same flow.
