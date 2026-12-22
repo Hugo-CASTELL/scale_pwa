@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import { zValidator } from '@hono/zod-validator'
 import { and } from '@prisma/orm-postgres/orm-client'
-import { usdaFood } from '@scale/shared'
+import { barcode, toGtin14, usdaBrandedFood, usdaFood } from '@scale/shared'
 import { z } from 'zod'
 import { requireAuth, type AuthEnv } from '../auth/middleware.js'
 import { db } from '../prisma/db.js'
@@ -10,6 +10,10 @@ const MAX_RESULTS = 10
 
 const searchInput = z.object({ name: z.string().trim().min(1).max(100) })
 const searchOutput = z.array(usdaFood).max(MAX_RESULTS)
+
+const barcodeInput = z.object({ code: barcode })
+/** Null when no product has this barcode: a 404 would look like a failure. */
+const barcodeOutput = usdaBrandedFood.nullable()
 
 /** Groups the USDA puts before the actual food: "Nuts, almonds", "Fish, salmon, raw". */
 const GROUPS = new Set(['cheese', 'crustacean', 'fish', 'mollusk', 'nut', 'seed', 'spice'])
@@ -92,5 +96,22 @@ export const usdaRoutes = new Hono<AuthEnv>()
         }))
       // Throws (HTTP 500) if the table and the DTO no longer match.
       return c.json(searchOutput.parse(foods), 200)
+    },
+  )
+  .get(
+    '/barcode/:code',
+    requireAuth,
+    zValidator('param', barcodeInput),
+    async (c) => {
+      const gtin = toGtin14(c.req.valid('param').code)
+      // A few barcodes are listed more than once: the newest publication wins.
+      const [row] = (await db.orm.public.USDABrandedFoods.where({ gtin }).all()).sort(
+        (a, b) => (b.publicationDate?.getTime() ?? 0) - (a.publicationDate?.getTime() ?? 0) || b.fdcId - a.fdcId,
+      )
+      const food = row
+        ? { ...row, publicationDate: row.publicationDate?.toISOString() ?? null, importedAt: row.importedAt.toISOString() }
+        : null
+      // Throws (HTTP 500) if the table and the DTO no longer match.
+      return c.json(barcodeOutput.parse(food), 200)
     },
   )

@@ -19,9 +19,14 @@ Settings live in `.env.prod`, created from `.env.prod.example` on first run. The
 
 ## USDA foods
 
-The `USDAFoods` table holds raw ingredients from the Foundation and SR Legacy datasets of [USDA FoodData Central](https://fdc.nal.usda.gov/download-datasets). No API key is needed.
+Two tables are filled from [USDA FoodData Central](https://fdc.nal.usda.gov/download-datasets). No API key is needed.
 
-- **Prod:** the `usda-sync` container fills the table when it starts, then a daily cron job (`backend/crontab`) looks for a new release. It only downloads a release that isn't imported yet (`USDADataset` table), then adds, updates and removes foods to match it.
+- `USDAFoods`: raw ingredients from the Foundation and SR Legacy datasets, for the text search.
+- `USDABrandedFoods`: packaged products from the Branded Foods dataset (about 200 MB zipped, 3 GB of JSON), for the barcode scanner. They are kept apart so that the ingredient search stays fast. Barcodes are stored as GTIN-14 (padded with zeros), so UPC-A and EAN-13 scans find the same product.
+
+A scanned barcode is looked up in Open Food Facts (from the browser) and in `USDABrandedFoods` (`GET /api/usda/barcode/:code`) at the same time. The first to find the product wins, and the other lookup is cancelled.
+
+- **Prod:** the `usda-sync` container fills the tables when it starts, then a daily cron job (`backend/crontab`) looks for a new release. It only downloads a release that isn't imported yet (`USDADataset` table). Ingredients are added, updated and removed to match the release. Branded foods are replaced in one transaction while the file streams in, and lookups keep seeing the previous release until it commits.
 - **Dev:** run `pnpm usda:sync` in `backend/` (needs `unzip`). Add `--force` to import again, e.g. after changing the categories or nutrients kept in `backend/src/scripts/sync-usda.ts`.
 
 ## Authentication

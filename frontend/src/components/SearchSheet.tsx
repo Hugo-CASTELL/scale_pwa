@@ -3,8 +3,8 @@ import { ChevronDown, ScanBarcode, Search, Zap } from 'lucide-react'
 import { Button, Tab, TabList, TabPanel, TabPanels, Tabs, type Key } from 'react-aria-components'
 import { useTranslation } from 'react-i18next'
 import type { Food } from '../lib/openFoodFacts'
+import BarcodeScan from './BarcodeScan'
 import FoodSearch from './FoodSearch'
-import { Scanner } from './Scanner'
 
 const tabs = [
   { id: 'search', icon: Search, titleKey: 'search.tabs.search' },
@@ -85,9 +85,10 @@ export default function SearchSheet({ onSelect, selectedCodes }: SearchSheetProp
           </TabPanel>
           <TabPanel
             id="scan"
-            className="flex flex-1 items-center justify-center overflow-y-auto px-page text-sm text-ink-2 outline-none data-[focus-visible]:outline-2 data-[focus-visible]:-outline-offset-2 data-[focus-visible]:outline-accent"
+            className="flex min-h-0 flex-1 overflow-y-auto px-page outline-none scrollbar-none data-[focus-visible]:outline-2 data-[focus-visible]:-outline-offset-2 data-[focus-visible]:outline-accent"
           >
-            <Scanner onCode={(code) => console.log(code)} />
+            {/* Stays mounted while collapsed (the tab is still selected), but the camera goes off. */}
+            <BarcodeScan onSelect={onSelect} selectedCodes={selectedCodes} active={expanded} />
           </TabPanel>
           <TabPanel
             id="quickAdd"

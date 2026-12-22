@@ -12,6 +12,10 @@
       "model": "Session",
       "namespace": "public"
     },
+    "USDABrandedFoods": {
+      "model": "USDABrandedFoods",
+      "namespace": "public"
+    },
     "USDADataset": {
       "model": "USDADataset",
       "namespace": "public"
@@ -214,6 +218,223 @@
               },
               "namespaceId": "public",
               "table": "Session"
+            }
+          },
+          "USDABrandedFoods": {
+            "fields": {
+              "brandName": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "brandOwner": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "carbs": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "category": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "cholesterol": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "description": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "fat": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "fdcId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "fiber": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "gtin": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "importedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "kcal": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "protein": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "publicationDate": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "saturatedFat": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "servingSize": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "servingSizeUnit": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sodium": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "sugars": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "transFat": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "brandName": {
+                  "column": "brandName"
+                },
+                "brandOwner": {
+                  "column": "brandOwner"
+                },
+                "carbs": {
+                  "column": "carbs"
+                },
+                "category": {
+                  "column": "category"
+                },
+                "cholesterol": {
+                  "column": "cholesterol"
+                },
+                "description": {
+                  "column": "description"
+                },
+                "fat": {
+                  "column": "fat"
+                },
+                "fdcId": {
+                  "column": "fdcId"
+                },
+                "fiber": {
+                  "column": "fiber"
+                },
+                "gtin": {
+                  "column": "gtin"
+                },
+                "importedAt": {
+                  "column": "importedAt"
+                },
+                "kcal": {
+                  "column": "kcal"
+                },
+                "protein": {
+                  "column": "protein"
+                },
+                "publicationDate": {
+                  "column": "publicationDate"
+                },
+                "saturatedFat": {
+                  "column": "saturatedFat"
+                },
+                "servingSize": {
+                  "column": "servingSize"
+                },
+                "servingSizeUnit": {
+                  "column": "servingSizeUnit"
+                },
+                "sodium": {
+                  "column": "sodium"
+                },
+                "sugars": {
+                  "column": "sugars"
+                },
+                "transFat": {
+                  "column": "transFat"
+                }
+              },
+              "namespaceId": "public",
+              "table": "USDABrandedFoods"
             }
           },
           "USDADataset": {
@@ -962,6 +1183,137 @@
               },
               "uniques": []
             },
+            "USDABrandedFoods": {
+              "columns": {
+                "brandName": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "brandOwner": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "carbs": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "nullable": true
+                },
+                "category": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "cholesterol": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "nullable": true
+                },
+                "description": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "fat": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "nullable": true
+                },
+                "fdcId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "fiber": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "nullable": true
+                },
+                "gtin": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "importedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "kcal": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "nullable": true
+                },
+                "protein": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "nullable": true
+                },
+                "publicationDate": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "saturatedFat": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "nullable": true
+                },
+                "servingSize": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "nullable": true
+                },
+                "servingSizeUnit": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "sodium": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "nullable": true
+                },
+                "sugars": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "nullable": true
+                },
+                "transFat": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "gtin"
+                  ],
+                  "name": "USDABrandedFoods_gtin_idx_94c40a8d",
+                  "prefix": "USDABrandedFoods_gtin_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "fdcId"
+                ]
+              },
+              "uniques": []
+            },
             "USDADataset": {
               "columns": {
                 "dataType": {
@@ -1298,7 +1650,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "d676241ebfc304d1d0e95100f2ca1cc38bd35722f90860973e5f18b3b2257d5d"
+    "storageHash": "8ae78ee498e82c983d3ae766ae1ab8be28b08fcd34681bc7e8744a80b1601628"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

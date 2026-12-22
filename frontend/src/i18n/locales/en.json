@@ -20,7 +20,7 @@
     "placeholder": "Food or brand",
     "per100g": "Values per 100 g",
     "nutrition": "{{kcal}} kcal · Protein {{protein}} g · Carbs {{carbs}} g · Fat {{fat}} g",
-    "hint": "Type a food name to search Open Food Facts.",
+    "hint": "Type a food name to search the USDA and Open Food Facts.",
     "searching": "Searching…",
     "noResults": "No foods found. Try other words.",
     "error": "The search failed. Try again in a moment.",
@@ -31,6 +31,19 @@
       "search": "Search",
       "scan": "Scan",
       "quickAdd": "Quick add"
+    },
+    "scan": {
+      "camera": "Camera",
+      "hint": "Point the camera at a barcode.",
+      "lookingUp": "Looking up {{code}}…",
+      "notFound": "No product found for barcode {{code}}.",
+      "failed": "The lookup failed. Check your connection and try again.",
+      "offline": "You're offline. Connect to the internet to scan.",
+      "add": "Add",
+      "scanAgain": "Scan again",
+      "tryAgain": "Try again",
+      "cameraDenied": "Camera access is blocked. Allow it in your browser settings to scan.",
+      "cameraUnavailable": "No camera is available on this device."
     }
   },
   "account": {

@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'d676241ebfc304d1d0e95100f2ca1cc38bd35722f90860973e5f18b3b2257d5d'>;
+  StorageHashBase<'8ae78ee498e82c983d3ae766ae1ab8be28b08fcd34681bc7e8744a80b1601628'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
@@ -323,6 +323,29 @@ export namespace Models {
     user: public_User;
     readonly [RelationKeys]?: 'user';
   };
+  export type public_USDABrandedFoods = {
+    brandName: FieldOutputTypes['public']['USDABrandedFoods']['brandName'];
+    brandOwner: FieldOutputTypes['public']['USDABrandedFoods']['brandOwner'];
+    carbs: FieldOutputTypes['public']['USDABrandedFoods']['carbs'];
+    category: FieldOutputTypes['public']['USDABrandedFoods']['category'];
+    cholesterol: FieldOutputTypes['public']['USDABrandedFoods']['cholesterol'];
+    description: FieldOutputTypes['public']['USDABrandedFoods']['description'];
+    fat: FieldOutputTypes['public']['USDABrandedFoods']['fat'];
+    fdcId: FieldOutputTypes['public']['USDABrandedFoods']['fdcId'];
+    fiber: FieldOutputTypes['public']['USDABrandedFoods']['fiber'];
+    gtin: FieldOutputTypes['public']['USDABrandedFoods']['gtin'];
+    importedAt: FieldOutputTypes['public']['USDABrandedFoods']['importedAt'];
+    kcal: FieldOutputTypes['public']['USDABrandedFoods']['kcal'];
+    protein: FieldOutputTypes['public']['USDABrandedFoods']['protein'];
+    publicationDate: FieldOutputTypes['public']['USDABrandedFoods']['publicationDate'];
+    saturatedFat: FieldOutputTypes['public']['USDABrandedFoods']['saturatedFat'];
+    servingSize: FieldOutputTypes['public']['USDABrandedFoods']['servingSize'];
+    servingSizeUnit: FieldOutputTypes['public']['USDABrandedFoods']['servingSizeUnit'];
+    sodium: FieldOutputTypes['public']['USDABrandedFoods']['sodium'];
+    sugars: FieldOutputTypes['public']['USDABrandedFoods']['sugars'];
+    transFat: FieldOutputTypes['public']['USDABrandedFoods']['transFat'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_USDADataset = {
     dataType: FieldOutputTypes['public']['USDADataset']['dataType'];
     file: FieldOutputTypes['public']['USDADataset']['file'];
@@ -390,6 +413,7 @@ export declare const models: {
   public: {
     LoginCode: Models.public_LoginCode;
     Session: Models.public_Session;
+    USDABrandedFoods: Models.public_USDABrandedFoods;
     USDADataset: Models.public_USDADataset;
     USDAFoods: Models.public_USDAFoods;
     User: Models.public_User;
@@ -551,6 +575,144 @@ type ContractBase = Omit<
                   };
                 },
               ];
+            };
+            readonly USDABrandedFoods: {
+              columns: {
+                readonly brandName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly brandOwner: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly carbs: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly category: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly cholesterol: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly description: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly fat: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly fdcId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly fiber: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly gtin: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly importedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly kcal: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly protein: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly publicationDate: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly saturatedFat: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly servingSize: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly servingSizeUnit: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly sodium: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly sugars: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly transFat: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['fdcId'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'USDABrandedFoods_gtin_idx_94c40a8d';
+                  readonly prefix: 'USDABrandedFoods_gtin_idx';
+                  readonly columns: readonly ['gtin'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
             };
             readonly USDADataset: {
               columns: {
@@ -912,6 +1074,10 @@ type ContractBase = Omit<
   readonly roots: {
     readonly LoginCode: { readonly namespace: 'public' & NamespaceId; readonly model: 'LoginCode' };
     readonly Session: { readonly namespace: 'public' & NamespaceId; readonly model: 'Session' };
+    readonly USDABrandedFoods: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'USDABrandedFoods';
+    };
     readonly USDADataset: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'USDADataset';
@@ -1041,6 +1207,125 @@ type ContractBase = Omit<
                 readonly lastSeenAt: { readonly column: 'lastSeenAt' };
                 readonly userAgent: { readonly column: 'userAgent' };
                 readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly USDABrandedFoods: {
+            readonly fields: {
+              readonly brandName: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly brandOwner: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly carbs: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly category: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly cholesterol: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly description: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly fat: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly fdcId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly fiber: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly gtin: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly importedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly kcal: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly protein: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly publicationDate: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly saturatedFat: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly servingSize: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly servingSizeUnit: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sodium: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly sugars: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly transFat: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'USDABrandedFoods';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly brandName: { readonly column: 'brandName' };
+                readonly brandOwner: { readonly column: 'brandOwner' };
+                readonly carbs: { readonly column: 'carbs' };
+                readonly category: { readonly column: 'category' };
+                readonly cholesterol: { readonly column: 'cholesterol' };
+                readonly description: { readonly column: 'description' };
+                readonly fat: { readonly column: 'fat' };
+                readonly fdcId: { readonly column: 'fdcId' };
+                readonly fiber: { readonly column: 'fiber' };
+                readonly gtin: { readonly column: 'gtin' };
+                readonly importedAt: { readonly column: 'importedAt' };
+                readonly kcal: { readonly column: 'kcal' };
+                readonly protein: { readonly column: 'protein' };
+                readonly publicationDate: { readonly column: 'publicationDate' };
+                readonly saturatedFat: { readonly column: 'saturatedFat' };
+                readonly servingSize: { readonly column: 'servingSize' };
+                readonly servingSizeUnit: { readonly column: 'servingSizeUnit' };
+                readonly sodium: { readonly column: 'sodium' };
+                readonly sugars: { readonly column: 'sugars' };
+                readonly transFat: { readonly column: 'transFat' };
               };
             };
           };

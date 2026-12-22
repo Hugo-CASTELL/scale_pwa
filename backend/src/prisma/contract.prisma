@@ -93,6 +93,37 @@ model USDAFoods {
   @@index([category])
 }
 
+// Packaged products from the USDA FoodData Central "Branded Foods" dataset, found by
+// barcode. Separate from USDAFoods on purpose: it is far bigger, and keeping it out
+// keeps the ingredient search fast. Values come from nutrition labels, converted by
+// the USDA to per 100 g (or 100 ml), so only label nutrients are kept.
+model USDABrandedFoods {
+  fdcId           Int       @id // FoodData Central id
+  gtin            String // gtinUpc, left-padded with zeros to 14 digits (GTIN-14)
+  description     String // "CHOCOLATE CHIP COOKIES"
+  brandOwner      String? // The company: "Mondelez International"
+  brandName       String? // The brand on the pack: "Chips Ahoy!"
+  category        String? // brandedFoodCategory: "Cookies & Biscuits"
+  servingSize     Float? // In servingSizeUnit
+  servingSizeUnit String? // "g", "ml"...
+  publicationDate DateTime?
+  importedAt      DateTime  @default(now())
+
+  kcal            Float? // 208
+  protein         Float? // g, 203
+  carbs           Float? // g, 205
+  fat             Float? // g, 204
+  fiber           Float? // g, 291
+  sugars          Float? // g, 269
+  saturatedFat    Float? // g, 606
+  transFat        Float? // g, 605
+  cholesterol     Float? // mg, 601
+  sodium          Float? // mg, 307
+
+  // Not unique: the USDA lists some barcodes more than once (several brand owners).
+  @@index([gtin])
+}
+
 // The release of each USDA dataset that USDAFoods currently holds, so that the
 // daily sync (src/scripts/sync-usda.ts) only downloads new ones.
 model USDADataset {

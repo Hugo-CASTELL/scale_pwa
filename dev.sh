@@ -34,6 +34,15 @@ fi
 
 echo "==> Syncing database schema with the Prisma contract…"
 (cd backend && pnpm prisma contract emit && pnpm prisma db update)
+# Each schema change leaves a contract snapshot behind: keep only the one the db ref uses.
+prune_snapshots() {
+  local dir=backend/migrations/snapshots ref=backend/migrations/app/refs/db.json current
+  [[ -d "$dir" && -f "$ref" ]] || return 0
+  current="$(sed -n 's/.*"hash": *"\([0-9a-f]*\)".*/\1/p' "$ref")"
+  [[ -n "$current" ]] || return 0
+  find "$dir" -mindepth 1 -maxdepth 1 -type d ! -name "$current" -exec rm -rf {} +
+}
+prune_snapshots
 
 PIDS=()
 cleanup() {

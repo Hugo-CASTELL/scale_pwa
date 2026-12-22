@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 const SEARCH_URL = 'https://search.openfoodfacts.org/search'
+const PRODUCT_URL = 'https://world.openfoodfacts.org/api/v2/product'
 /** More than we show, to pick the best documented products among the most relevant ones. */
 const CANDIDATES = 30
 
@@ -22,24 +23,38 @@ const EXTRA_NUTRIMENTS = ['fiber_100g', 'sugars_100g', 'saturated-fat_100g', 'sa
 const amount = z.number().nonnegative()
 const extra = z.number().nullish()
 
+const nutrimentsSchema = z.object({
+  'energy-kcal_100g': amount,
+  proteins_100g: amount,
+  carbohydrates_100g: amount,
+  fat_100g: amount,
+  fiber_100g: extra,
+  sugars_100g: extra,
+  'saturated-fat_100g': extra,
+  salt_100g: extra,
+})
+
 const hitSchema = z.object({
   code: z.string().min(1),
   product_name: z.string().trim().min(1),
   brands: z.array(z.string()).nullish(),
   allergens: z.array(z.string()).nullish(),
   labels: z.array(z.string()).nullish(),
-  nutriments: z.object({
-    'energy-kcal_100g': amount,
-    proteins_100g: amount,
-    carbohydrates_100g: amount,
-    fat_100g: amount,
-    fiber_100g: extra,
-    sugars_100g: extra,
-    'saturated-fat_100g': extra,
-    salt_100g: extra,
-  }),
+  nutriments: nutrimentsSchema,
 })
 type Hit = z.infer<typeof hitSchema>
+
+/** The product API is not the search one: there, brands are one comma-separated string. */
+const productSchema = z.object({
+  product_name: z.string().trim().min(1),
+  brands: z.string().nullish(),
+  nutriments: nutrimentsSchema,
+})
+const productResponseSchema = z.object({
+  code: z.string().min(1),
+  status: z.number(),
+  product: z.unknown().optional(),
+})
 
 const responseSchema = z.object({ hits: z.array(z.unknown()) })
 
@@ -60,7 +75,7 @@ function countExtras({ nutriments, allergens, labels }: Hit): number {
   return nutrients + (glutenKnown ? 1 : 0)
 }
 
-function toFood({ code, product_name, brands, nutriments }: Hit): Food {
+function toFood({ code, product_name, brands, nutriments }: Omit<Hit, 'allergens' | 'labels'>): Food {
   return {
     code,
     name: product_name,
@@ -98,4 +113,25 @@ export async function searchOpenFoodFacts(
     .sort((a, b) => b.extras - a.extras) // Stable: ties stay in order of relevance.
     .slice(0, maxResults)
     .map(({ food }) => food)
+}
+
+/**
+ * Finds the product with this barcode. Null if Open Food Facts doesn't have it, or doesn't
+ * know its calories and macros. Throws if the lookup fails.
+ */
+export async function lookupOpenFoodFacts(code: string, signal?: AbortSignal): Promise<Food | null> {
+  const params = new URLSearchParams({ fields: 'product_name,brands,nutriments' })
+  const res = await fetch(`${PRODUCT_URL}/${encodeURIComponent(code)}?${params}`, { signal })
+  if (res.status === 404) return null // Unknown barcode: the body also says status 0.
+  if (!res.ok) throw new Error(`Open Food Facts lookup failed: ${res.status}`)
+
+  const { code: knownCode, status, product } = productResponseSchema.parse(await res.json())
+  const found = status === 1 ? productSchema.safeParse(product).data : undefined
+  if (!found) return null
+  return toFood({
+    code: knownCode, // Open Food Facts' spelling (EAN-13 for a UPC-A), as in search results.
+    product_name: found.product_name,
+    brands: found.brands?.split(',').map((brand) => brand.trim()).filter(Boolean),
+    nutriments: found.nutriments,
+  })
 }
