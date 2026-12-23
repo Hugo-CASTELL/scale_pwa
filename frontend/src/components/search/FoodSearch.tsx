@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react'
 import { Check } from 'lucide-react'
 import { Button } from 'react-aria-components'
 import { useTranslation } from 'react-i18next'
-import { searchFoods } from '../lib/foodSearch'
-import type { Food } from '../lib/openFoodFacts'
-import { useOnline } from '../lib/useOnline'
+import { searchFoods } from '../../lib/foodSearch'
+import type { Food } from '../../lib/openFoodFacts'
+import { useOnline } from '../../lib/useOnline'
 import FoodInfo from './FoodInfo'
-import TextInput from './TextInput'
+import TextInput from '../TextInput'
 
 /** Open Food Facts asks apps not to search on every keystroke. */
 const TYPING_PAUSE_MS = 800

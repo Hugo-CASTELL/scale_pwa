@@ -17,6 +17,18 @@ export type Food = {
   fat: number
 }
 
+/** The food's nutrition for `grams` of it, instead of per 100 g. */
+export function scaleFood(food: Food, grams: number): Food {
+  const ratio = grams / 100
+  return {
+    ...food,
+    kcal: food.kcal * ratio,
+    protein: food.protein * ratio,
+    carbs: food.carbs * ratio,
+    fat: food.fat * ratio,
+  }
+}
+
 const REQUIRED_NUTRIMENTS = ['energy-kcal_100g', 'proteins_100g', 'carbohydrates_100g', 'fat_100g']
 const EXTRA_NUTRIMENTS = ['fiber_100g', 'sugars_100g', 'saturated-fat_100g', 'salt_100g'] as const
 

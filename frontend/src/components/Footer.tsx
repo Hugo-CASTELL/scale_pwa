@@ -1,8 +1,8 @@
 import { CookingPot, GraphPath, Plus, Settings2, Weight, type LucideIcon, BowlChopsticks } from 'lucide-react'
-import { Button } from 'react-aria-components'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink } from 'react-router'
 import { useOnline } from '../lib/useOnline'
+import { CircleButton } from './Buttons'
 
 const item = [
   'flex flex-1 flex-col items-center justify-center gap-1 text-xs outline-none transition duration-150',
@@ -20,22 +20,6 @@ function NavLinkItem({ to, icon: Icon, title }: NavItemProps & { to: string }) {
       <Icon className="size-6" aria-hidden />
       {title}
     </NavLink>
-  )
-}
-
-/** Round icon-only button. `label` is what screen readers announce. */
-function CircleButton({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
-  return (
-    <Button
-      aria-label={label}
-      className={[
-        'flex size-11 shrink-0 items-center justify-center rounded-full bg-ink text-paper',
-        'outline-none transition duration-150 data-[pressed]:scale-95',
-        'data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-accent',
-      ].join(' ')}
-    >
-      <Icon className="size-6" aria-hidden />
-    </Button>
   )
 }
 

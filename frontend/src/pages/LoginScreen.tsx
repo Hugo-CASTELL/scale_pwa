@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { requestCode, verifyCode, type AuthError } from '../lib/auth'
 import { useOnline } from '../lib/useOnline'
-import Button from '../components/Button'
+import { Button } from '../components/Buttons'
 import TextInput from '../components/TextInput'
 
 const RESEND_AFTER_S = 60
@@ -69,7 +69,7 @@ export function LoginScreen() {
             placeholder={t('login.emailPlaceholder')}
             onChange={(e) => setEmail(e.target.value)}
           />
-          <Button type="submit" isDisabled={busy || !online || !email}>
+          <Button type="submit" className="w-full" isDisabled={busy || !online || !email}>
             {busy ? t('login.sending') : t('login.sendCode')}
           </Button>
         </form>
@@ -90,7 +90,7 @@ export function LoginScreen() {
             value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
           />
-          <Button type="submit" isDisabled={busy || !online || code.length !== 6}>
+          <Button type="submit" className="w-full" isDisabled={busy || !online || code.length !== 6}>
             {busy ? t('login.checking') : t('login.submit')}
           </Button>
           <div className="flex justify-between text-sm">

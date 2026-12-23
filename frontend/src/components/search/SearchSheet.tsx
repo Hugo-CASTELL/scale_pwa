@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { ChevronDown, ScanBarcode, Search, Zap } from 'lucide-react'
 import { Button, Tab, TabList, TabPanel, TabPanels, Tabs, type Key } from 'react-aria-components'
 import { useTranslation } from 'react-i18next'
-import type { Food } from '../lib/openFoodFacts'
+import type { Food } from '../../lib/openFoodFacts'
 import BarcodeScan from './BarcodeScan'
 import FoodSearch from './FoodSearch'
 
@@ -18,7 +18,10 @@ const tabStyle = [
 ].join(' ')
 
 type SearchSheetProps = {
-  onSelect: (food: Food) => void
+  /** A search result was pressed: adds the food, or removes it if it was already added. */
+  onToggle: (food: Food) => void
+  /** A scanned product was confirmed. */
+  onAdd: (food: Food) => void
   selectedCodes: ReadonlySet<string>
 }
 
@@ -26,12 +29,13 @@ type SearchSheetProps = {
  * Bottom sheet of the search page. Collapsed, only the tab row shows; pressing a tab expands it.
  * Not a modal: the rest of the page stays usable while it is open.
  */
-export default function SearchSheet({ onSelect, selectedCodes }: SearchSheetProps) {
+export default function SearchSheet({ onToggle, onAdd, selectedCodes }: SearchSheetProps) {
   const { t } = useTranslation()
   const tabListRef = useRef<HTMLDivElement>(null)
   // Separate from `expanded`: React Aria always wants a selected tab, even when collapsed.
   const [tab, setTab] = useState<Key>('search')
-  const [expanded, setExpanded] = useState(false)
+  // Opens expanded: the page was opened to search.
+  const [expanded, setExpanded] = useState(true)
 
   function collapse() {
     // The panel becomes inert: keep the focus inside the sheet.
@@ -81,14 +85,14 @@ export default function SearchSheet({ onSelect, selectedCodes }: SearchSheetProp
             shouldForceMount
             className="flex min-h-0 flex-1 flex-col outline-none data-[inert]:hidden data-[focus-visible]:outline-2 data-[focus-visible]:-outline-offset-2 data-[focus-visible]:outline-accent"
           >
-            <FoodSearch onSelect={onSelect} selectedCodes={selectedCodes} />
+            <FoodSearch onSelect={onToggle} selectedCodes={selectedCodes} />
           </TabPanel>
           <TabPanel
             id="scan"
             className="flex min-h-0 flex-1 overflow-y-auto px-page outline-none scrollbar-none data-[focus-visible]:outline-2 data-[focus-visible]:-outline-offset-2 data-[focus-visible]:outline-accent"
           >
             {/* Stays mounted while collapsed (the tab is still selected), but the camera goes off. */}
-            <BarcodeScan onSelect={onSelect} selectedCodes={selectedCodes} active={expanded} />
+            <BarcodeScan onSelect={onAdd} selectedCodes={selectedCodes} active={expanded} />
           </TabPanel>
           <TabPanel
             id="quickAdd"

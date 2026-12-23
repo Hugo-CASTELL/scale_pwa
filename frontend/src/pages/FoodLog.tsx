@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { logout, useMe } from '../lib/auth'
 import { useOnline } from '../lib/useOnline'
-import Button from '../components/Button'
+import { Button } from '../components/Buttons'
 
 export default function FoodLog() {
   const { t } = useTranslation()

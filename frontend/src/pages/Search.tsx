@@ -1,11 +1,15 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { X } from 'lucide-react'
-import { Button } from 'react-aria-components'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router'
-import FoodInfo from '../components/FoodInfo'
-import SearchSheet from '../components/SearchSheet'
-import type { Food } from '../lib/openFoodFacts'
+import { Button, CircleButton } from '../components/Buttons'
+import FoodEntry, { DEFAULT_GRAMS } from '../components/search/FoodEntry'
+import NutritionSummary from '../components/search/NutritionSummary'
+import SearchSheet from '../components/search/SearchSheet'
+import { scaleFood, type Food } from '../lib/openFoodFacts'
+
+/** A food to log, and how much of it. `grams` is null while its field is empty. */
+type Entry = { food: Food; grams: number | null }
 
 /** Full-screen search, opened from the footer. No Header or Footer: the cross goes back. */
 export default function Search() {
@@ -13,11 +17,30 @@ export default function Search() {
   const navigate = useNavigate()
   const location = useLocation()
   // In memory only for now. Each food keeps its `code`, to save it to the database later.
-  const [foods, setFoods] = useState<Food[]>([])
+  const [entries, setEntries] = useState<Entry[]>([])
 
   useEffect(() => {
     document.title = t('search.title')
   }, [t])
+
+  const selectedCodes = useMemo(() => new Set(entries.map(({ food }) => food.code)), [entries])
+
+  const total = useMemo(
+    () =>
+      entries.reduce(
+        (sum, { food, grams }) => {
+          const scaled = scaleFood(food, grams ?? 0)
+          return {
+            kcal: sum.kcal + scaled.kcal,
+            protein: sum.protein + scaled.protein,
+            carbs: sum.carbs + scaled.carbs,
+            fat: sum.fat + scaled.fat,
+          }
+        },
+        { kcal: 0, protein: 0, carbs: 0, fat: 0 },
+      ),
+    [entries],
+  )
 
   function close() {
     // Opened by URL or after signing in: there is no app page to go back to.
@@ -26,39 +49,64 @@ export default function Search() {
     else void navigate('/food-log', { replace: true })
   }
 
+  function logFoods() {
+    // TODO: save the entries to the food log. For now, only leaves the page.
+    void navigate('/food-log', { replace: true })
+  }
+
   function addFood(food: Food) {
-    setFoods((foods) => (foods.some(({ code }) => code === food.code) ? foods : [...foods, food]))
+    setEntries((entries) =>
+      entries.some((entry) => entry.food.code === food.code) ? entries : [...entries, { food, grams: DEFAULT_GRAMS }],
+    )
+  }
+
+  function removeFood(code: string) {
+    setEntries((entries) => entries.filter((entry) => entry.food.code !== code))
+  }
+
+  function toggleFood(food: Food) {
+    if (selectedCodes.has(food.code)) removeFood(food.code)
+    else addFood(food)
+  }
+
+  function setGrams(code: string, grams: number | null) {
+    setEntries((entries) => entries.map((entry) => (entry.food.code === code ? { ...entry, grams } : entry)))
   }
 
   return (
-    <main className="flex h-svh flex-col pt-[max(0.75rem,env(safe-area-inset-top))]">
+    <main className="flex h-svh flex-col gap-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
       <h1 className="sr-only">{t('search.title')}</h1>
-      <header className="flex shrink-0 items-center justify-end px-page">
-        <Button
-          aria-label={t('search.close')}
-          onPress={close}
-          className="-mr-2.5 flex size-11 items-center justify-center rounded-full outline-none transition duration-150 data-[hovered]:bg-field data-[focus-visible]:outline-2 data-[focus-visible]:outline-accent"
-        >
-          <X className="size-6" aria-hidden />
+      <header className="flex shrink-0 items-center justify-between gap-3 px-page">
+        <CircleButton variant="solid" icon={X} label={t('search.close')} onPress={close} className="-ml-2.5" />
+        <p aria-live="polite" className="flex min-w-0 flex-1 justify-center text-sm text-ink">
+          <span className="sr-only">{t('search.total')} </span>
+          <NutritionSummary {...total} />
+        </p>
+        <Button className="shrink-0 px-4" isDisabled={entries.length === 0} onPress={logFoods}>
+          {t('search.logFoods')}
         </Button>
       </header>
-      <section className="flex min-h-0 flex-1 flex-col overflow-y-auto px-page scrollbar-none">
-        {foods.length === 0 ? (
-          <p className="m-auto text-sm text-ink-2">{t('search.empty')}</p>
-        ) : (
-          <>
-            <p className="text-xs text-ink-2">{t('search.per100g')}</p>
+      <div className="flex min-h-0 flex-1 flex-col px-page">
+        <section className="flex min-h-0 flex-1 flex-col overflow-y-auto rounded-lg border border-line scrollbar-none">
+          {entries.length === 0 ? (
+            <p className="m-auto text-sm text-ink-2">{t('search.empty')}</p>
+          ) : (
             <ul className="divide-y divide-line">
-              {foods.map((food) => (
-                <li key={food.code} className="flex py-3">
-                  <FoodInfo food={food} />
+              {entries.map(({ food, grams }) => (
+                <li key={food.code} className="rounded-lg m-2">
+                  <FoodEntry
+                    food={food}
+                    grams={grams}
+                    onGramsChange={(grams) => setGrams(food.code, grams)}
+                    onRemove={() => removeFood(food.code)}
+                  />
                 </li>
               ))}
             </ul>
-          </>
-        )}
-      </section>
-      <SearchSheet onSelect={addFood} selectedCodes={new Set(foods.map(({ code }) => code))} />
+          )}
+        </section>
+      </div>
+      <SearchSheet onToggle={toggleFood} onAdd={addFood} selectedCodes={selectedCodes} />
     </main>
   )
 }

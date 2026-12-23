@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { lookupBarcode } from '../lib/foodSearch'
-import type { Food } from '../lib/openFoodFacts'
-import { useOnline } from '../lib/useOnline'
-import Button from './Button'
+import { lookupBarcode } from '../../lib/foodSearch'
+import type { Food } from '../../lib/openFoodFacts'
+import { useOnline } from '../../lib/useOnline'
+import { Button } from '../Buttons'
 import FoodInfo from './FoodInfo'
 import { Scanner } from './Scanner'
 
@@ -73,6 +73,7 @@ export default function BarcodeScan({ onSelect, selectedCodes, active }: Barcode
         <div className="flex w-full flex-col gap-2">
           {step.kind === 'found' && (
             <Button
+              className="w-full"
               isDisabled={selectedCodes.has(step.food.code)}
               onPress={() => {
                 onSelect(step.food)
@@ -83,7 +84,7 @@ export default function BarcodeScan({ onSelect, selectedCodes, active }: Barcode
             </Button>
           )}
           {step.kind === 'failed' && (
-            <Button onPress={() => setStep({ kind: 'lookingUp', code: step.code })}>
+            <Button className="w-full" onPress={() => setStep({ kind: 'lookingUp', code: step.code })}>
               {t('search.scan.tryAgain')}
             </Button>
           )}
