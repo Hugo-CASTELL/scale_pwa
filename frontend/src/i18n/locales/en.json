@@ -15,7 +15,6 @@
     "close": "Close",
     "empty": "No foods yet",
     "collapse": "Collapse",
-    "comingSoon": "Coming soon",
     "gramsLabel": "Quantity of the food in grams",
     "inputLabel": "Search for a food",
     "placeholder": "Food or brand",
@@ -52,6 +51,16 @@
       "tryAgain": "Try again",
       "cameraDenied": "Camera access is blocked. Allow it in your browser settings to scan.",
       "cameraUnavailable": "No camera is available on this device."
+    },
+    "quickAdd": {
+      "name": "Quick add",
+      "kcal": "Calories",
+      "orMacros": "Or enter macros: calories are calculated from them.",
+      "fromMacros": "Calculated from the macros (4 kcal/g protein and carbs, 9 kcal/g fat).",
+      "protein": "Protein",
+      "carbs": "Carbs",
+      "fat": "Fat",
+      "add": "Add"
     }
   },
   "account": {

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import type { Food } from '../../lib/openFoodFacts'
 import BarcodeScan from './BarcodeScan'
 import FoodSearch from './FoodSearch'
+import QuickAdd from './QuickAdd'
 
 const tabs = [
   { id: 'search', icon: Search, titleKey: 'search.tabs.search' },
@@ -96,9 +97,9 @@ export default function SearchSheet({ onToggle, onAdd, selectedCodes }: SearchSh
           </TabPanel>
           <TabPanel
             id="quickAdd"
-            className="flex flex-1 items-center justify-center overflow-y-auto px-page text-sm text-ink-2 outline-none data-[focus-visible]:outline-2 data-[focus-visible]:-outline-offset-2 data-[focus-visible]:outline-accent"
+            className="flex min-h-0 flex-1 overflow-y-auto px-page outline-none scrollbar-none data-[focus-visible]:outline-2 data-[focus-visible]:-outline-offset-2 data-[focus-visible]:outline-accent"
           >
-            {t('search.comingSoon')}
+            <QuickAdd onAdd={onAdd} />
           </TabPanel>
         </TabPanels>
       </div>
