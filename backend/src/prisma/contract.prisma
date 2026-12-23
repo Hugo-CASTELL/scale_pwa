@@ -4,6 +4,9 @@ model User {
   email     String    @unique
   createdAt DateTime  @default(now())
   sessions  Session[]
+  foodLog   FoodLogEntry[]
+  // Raised by each sync that stores entries: FoodLogEntry.version takes its new value.
+  foodLogVersion Int @default(0)
 }
 
 // One row per signed-in device. `id` is sha256(token) in hex: the raw token
@@ -18,6 +21,34 @@ model Session {
   userAgent  String?
 
   @@index([userId])
+}
+
+// A food eaten, as logged on a device (shared/src/foodLog.ts). The device creates the
+// entry and its id; the server keeps a copy so the user's other devices get it too.
+// A deleted entry stays, with deletedAt set, so the deletion reaches them as well.
+model FoodLogEntry {
+  id        Uuid      @id // Created on the device
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      String // The local day it was eaten: "2026-12-23"
+  time      String // Local time: "13:40"
+  code      String // Barcode, usda:<fdcId> or quick:<uuid>
+  name      String
+  brand     String?
+  kcal      Float // Per 100 g, like protein, carbs and fat
+  protein   Float
+  carbs     Float
+  fat       Float
+  grams     Float
+  // From the device's clock. Of two versions of an entry, the latest updatedAt wins.
+  createdAt DateTime
+  updatedAt DateTime
+  deletedAt DateTime?
+  // User.foodLogVersion when the server last stored it: a device asks for what is
+  // newer than the last version it saw.
+  version   Int
+
+  @@index([userId, version])
 }
 
 // A 6-digit sign-in code sent by email. Only its sha256 hash is stored.

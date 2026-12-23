@@ -73,4 +73,17 @@
 html {
   background: var(--paper);
   color: var(--ink);
+  /* Height of the sticky Header (its h-13 title), for bars that stick right under it. */
+  --header-h: calc(3.25rem + env(safe-area-inset-top));
+}
+
+/* No scrollbars anywhere (not inherited, hence on every element): the page and every
+   list still scroll, by touch or wheel. */
+* {
+  scrollbar-width: none;
+}
+
+/* The same in browsers that don't know scrollbar-width yet (Safari before 18.2). */
+::-webkit-scrollbar {
+  display: none;
 }

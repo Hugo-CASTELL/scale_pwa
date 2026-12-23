@@ -1,12 +1,17 @@
 import { useEffect, useMemo, useState } from 'react'
 import { X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useLocation, useNavigate } from 'react-router'
+import { useLocation, useNavigate, useSearchParams } from 'react-router'
+import { localDate, localTime } from '@scale/shared'
 import { Button, CircleButton } from '../components/Buttons'
 import FoodEntry, { DEFAULT_GRAMS } from '../components/search/FoodEntry'
 import NutritionSummary from '../components/search/NutritionSummary'
+import LogTimePicker from '../components/search/LogTimePicker'
 import SearchSheet from '../components/search/SearchSheet'
-import { scaleFood, type Food } from '../lib/openFoodFacts'
+import { logFoods } from '../lib/foodLog'
+import { nowLocalTime, todayLocal } from '../lib/logTime'
+import { scaleFood, sumNutrition, type Food } from '../lib/openFoodFacts'
+import { isQuickAdd } from '../lib/quickAdd'
 
 /** A food to log, and how much of it. `grams` is null while its field is empty. */
 type Entry = { food: Food; grams: number | null }
@@ -16,8 +21,22 @@ export default function Search() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
-  // In memory only for now. Each food keeps its `code`, to save it to the database later.
+  // Only kept until they are logged.
   const [entries, setEntries] = useState<Entry[]>([])
+  const [logFailed, setLogFailed] = useState(false)
+
+  // When the foods will be logged, from the URL (`?date=2026-12-23&time=13:00`, set by the
+  // Food Log's hour rows), else when the page was opened: it doesn't move while searching.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const [opened] = useState(() => ({ date: todayLocal(), time: nowLocalTime() }))
+  const date = localDate.safeParse(searchParams.get('date')).data ?? opened.date
+  const time = localTime.safeParse(searchParams.get('time')).data ?? opened.time
+
+  function setLogTime(date: string, time: string) {
+    // Replaces the history entry instead of adding one: the cross must still leave the page.
+    // Keeps `state`, which tells `close` whether we came from the app.
+    void setSearchParams({ date, time }, { replace: true, state: location.state })
+  }
 
   useEffect(() => {
     document.title = t('search.title')
@@ -26,19 +45,7 @@ export default function Search() {
   const selectedCodes = useMemo(() => new Set(entries.map(({ food }) => food.code)), [entries])
 
   const total = useMemo(
-    () =>
-      entries.reduce(
-        (sum, { food, grams }) => {
-          const scaled = scaleFood(food, grams ?? 0)
-          return {
-            kcal: sum.kcal + scaled.kcal,
-            protein: sum.protein + scaled.protein,
-            carbs: sum.carbs + scaled.carbs,
-            fat: sum.fat + scaled.fat,
-          }
-        },
-        { kcal: 0, protein: 0, carbs: 0, fat: 0 },
-      ),
+    () => sumNutrition(entries.map(({ food, grams }) => scaleFood(food, grams ?? 0))),
     [entries],
   )
 
@@ -49,9 +56,29 @@ export default function Search() {
     else void navigate('/food-log', { replace: true })
   }
 
-  function logFoods() {
-    // TODO: save the entries to the food log. For now, only leaves the page.
-    void navigate('/food-log', { replace: true })
+  async function submit() {
+    try {
+      await logFoods(
+        entries.map(({ food, grams }) => ({
+          date,
+          time,
+          code: food.code,
+          name: food.name,
+          brand: food.brand,
+          kcal: food.kcal,
+          protein: food.protein,
+          carbs: food.carbs,
+          fat: food.fat,
+          // Quick adds: their values are totals, logged as 100 g. An empty or 0 field counts as the default.
+          grams: isQuickAdd(food) ? 100 : grams || DEFAULT_GRAMS,
+        })),
+      )
+    } catch (error) {
+      console.error('[search] could not log the foods', error)
+      setLogFailed(true)
+      return
+    }
+    void navigate(`/food-log?date=${date}`, { replace: true })
   }
 
   function addFood(food: Food) {
@@ -77,15 +104,23 @@ export default function Search() {
     <main className="flex h-svh flex-col gap-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
       <h1 className="sr-only">{t('search.title')}</h1>
       <header className="flex shrink-0 items-center justify-between gap-3 px-page">
-        <CircleButton variant="solid" icon={X} label={t('search.close')} onPress={close} className="-ml-2.5" />
+        <CircleButton variant="discrete" icon={X} label={t('search.close')} onPress={close} className="-ml-2.5" />
         <p aria-live="polite" className="flex min-w-0 flex-1 justify-center text-sm text-ink">
           <span className="sr-only">{t('search.total')} </span>
           <NutritionSummary {...total} />
         </p>
-        <Button className="shrink-0 px-4" isDisabled={entries.length === 0} onPress={logFoods}>
+        <Button className="shrink-0 px-4" isDisabled={entries.length === 0} onPress={() => void submit()}>
           {t('search.logFoods')}
         </Button>
       </header>
+      <div className="shrink-0 px-page">
+        <LogTimePicker date={date} time={time} onChange={setLogTime} />
+      </div>
+      {logFailed && (
+        <p role="alert" className="mx-page shrink-0 rounded-lg bg-alert-soft p-3 text-sm text-alert">
+          {t('search.logFailed')}
+        </p>
+      )}
       <div className="flex min-h-0 flex-1 flex-col px-page">
         <section className="flex min-h-0 flex-1 flex-col overflow-y-auto rounded-lg border border-line scrollbar-none">
           {entries.length === 0 ? (

@@ -82,14 +82,19 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') void revalidate()
 })
 
+/** Calls `fn` on every change of the auth state. Returns the unsubscribe function. */
+export function onAuthChange(fn: () => void): () => void {
+  subscribers.add(fn)
+  return () => subscribers.delete(fn)
+}
+
 export function useAuth(): AuthState {
-  return useSyncExternalStore(
-    (fn) => {
-      subscribers.add(fn)
-      return () => subscribers.delete(fn)
-    },
-    () => state,
-  )
+  return useSyncExternalStore(onAuthChange, () => state)
+}
+
+/** The signed-in user, or null. For code outside React (useMe is the hook). */
+export function signedInUser(): Me | null {
+  return state.status === 'signed-in' ? state.me : null
 }
 
 /** The signed-in user. Only call it below App's signed-in branch, which guarantees it. */

@@ -32,11 +32,22 @@ export function Button({ variant = 'primary', className, children, ...props }: B
   )
 }
 
-type CircleVariant = 'solid' | 'ghost'
+type CircleVariant = 'solid' | 'ghost' | 'discrete'
 
 const circleVariants: Record<CircleVariant, string> = {
   solid: 'bg-ink text-paper data-[pressed]:scale-95',
   ghost: 'text-ink data-[hovered]:bg-field',
+  /** Seen without standing out: a thin border on a background a shade off the page's. */
+  discrete: 'border border-line bg-field text-ink data-[hovered]:bg-line/40 data-[pressed]:scale-95',
+}
+
+type CircleSize = 'sm' | 'md' | 'lg'
+
+/** The circle, then its icon. md (44px) is the smallest comfortable touch target. */
+const circleSizes: Record<CircleSize, [string, string]> = {
+  sm: ['size-8', 'size-4'],
+  md: ['size-11', 'size-6'],
+  lg: ['size-14', 'size-7'],
 }
 
 type CircleButtonProps = Omit<AriaButtonProps, 'className' | 'children'> & {
@@ -44,18 +55,20 @@ type CircleButtonProps = Omit<AriaButtonProps, 'className' | 'children'> & {
   /** What screen readers announce. */
   label: string
   variant?: CircleVariant
+  size?: CircleSize
   className?: string
 }
 
 /** Round icon-only button. */
-export function CircleButton({ icon: Icon, label, variant = 'solid', className, ...props }: CircleButtonProps) {
+export function CircleButton({ icon: Icon, label, variant = 'solid', size = 'md', className, ...props }: CircleButtonProps) {
+  const [circle, icon] = circleSizes[size]
   return (
     <AriaButton
       {...props}
       aria-label={label}
-      className={`${base} flex size-11 shrink-0 items-center justify-center rounded-full ${circleVariants[variant]} ${className ?? ''}`}
+      className={`${base} flex ${circle} shrink-0 items-center justify-center rounded-full ${circleVariants[variant]} ${className ?? ''}`}
     >
-      <Icon className="size-6" aria-hidden />
+      <Icon className={icon} aria-hidden />
     </AriaButton>
   )
 }

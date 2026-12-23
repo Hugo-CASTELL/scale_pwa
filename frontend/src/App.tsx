@@ -63,7 +63,7 @@ const router = createBrowserRouter([
             element: <MainLayout />,
             children: [
               { path: '/track', element: <Track />, handle: { titleKey: 'nav.track' } satisfies RouteHandle },
-              { path: '/food-log', element: <FoodLog />, handle: { titleKey: 'nav.foodLog' } satisfies RouteHandle },
+              { path: '/food-log', element: <FoodLog />, handle: { titleKey: 'nav.foodLog', titleIsLogDate: true } satisfies RouteHandle },
               { path: '/kitchen', element: <Kitchen />, handle: { titleKey: 'nav.kitchen' } satisfies RouteHandle },
               { path: '/more', element: <More />, handle: { titleKey: 'nav.more' } satisfies RouteHandle },
             ],

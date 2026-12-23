@@ -20,6 +20,12 @@
     "placeholder": "Food or brand",
     "g": "g",
     "logFoods": "Log foods",
+    "logFailed": "The foods couldn't be saved on this device. Try again.",
+    "logTime": {
+      "label": "Log time:",
+      "date": "Date",
+      "time": "Time"
+    },
     "total": "Total",
     "remove": "Remove",
     "per100g": "Values per 100 g",
@@ -86,5 +92,20 @@
       "offline": "You're offline. Connect to the internet to sign in.",
       "unknown": "Something went wrong. Try again."
     }
+  },
+  "day": {
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "tomorrow": "Tomorrow"
+  },
+  "foodLog": {
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
+    "dayTotal": "Total of {{day}}:",
+    "hourTotal": "Total",
+    "readFailed": "This day couldn't be read from this device's storage. Reload the app to try again.",
+    "delete": "Delete",
+    "deleteFailed": "The food couldn't be deleted. Try again.",
+    "addFoodAt": "Add food at {{time}}"
   }
 }

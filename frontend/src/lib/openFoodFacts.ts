@@ -29,6 +29,21 @@ export function scaleFood(food: Food, grams: number): Food {
   }
 }
 
+type Nutrition = Pick<Food, 'kcal' | 'protein' | 'carbs' | 'fat'>
+
+/** Calories and macros of several foods together (already scaled to their quantities). */
+export function sumNutrition(foods: Nutrition[]): Nutrition {
+  return foods.reduce(
+    (sum, food) => ({
+      kcal: sum.kcal + food.kcal,
+      protein: sum.protein + food.protein,
+      carbs: sum.carbs + food.carbs,
+      fat: sum.fat + food.fat,
+    }),
+    { kcal: 0, protein: 0, carbs: 0, fat: 0 },
+  )
+}
+
 const REQUIRED_NUTRIMENTS = ['energy-kcal_100g', 'proteins_100g', 'carbohydrates_100g', 'fat_100g']
 const EXTRA_NUTRIMENTS = ['fiber_100g', 'sugars_100g', 'saturated-fat_100g', 'salt_100g'] as const
 
