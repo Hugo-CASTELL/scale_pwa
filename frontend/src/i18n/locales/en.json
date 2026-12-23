@@ -2,6 +2,7 @@
   "nav": {
     "label": "Main",
     "track": "Track",
+    "trackTitle": "Plan & Track",
     "foodLog": "Food Log",
     "kitchen": "Kitchen",
     "more": "More",
@@ -118,5 +119,27 @@
     "cancel": "Cancel",
     "add": "Add",
     "saveFailed": "The weight couldn't be saved on this device. Try again."
+  },
+  "track": {
+    "weightTrend": "Weight trend",
+    "kg": "{{value}} kg",
+    "trend": "Trend",
+    "scale": "Scale",
+    "showScale": "Show scale weights",
+    "rangeLabel": "Period shown",
+    "ranges": {
+      "3d": { "short": "3D", "label": "Last 3 days" },
+      "1w": { "short": "1W", "label": "Last week" },
+      "1m": { "short": "1M", "label": "Last month" },
+      "3m": { "short": "3M", "label": "Last 3 months" },
+      "6m": { "short": "6M", "label": "Last 6 months" },
+      "1y": { "short": "1Y", "label": "Last year" },
+      "all": { "short": "All", "label": "All time" }
+    },
+    "chartLabel": "Weight trend over the period. Use the left and right arrow keys to read each weighing.",
+    "chartRole": "chart",
+    "empty": "No weights yet. Log one with the scale button below to see your trend.",
+    "emptyRange": "No weights in this period. Pick a longer one.",
+    "readFailed": "Your weights couldn't be read from this device's storage. Reload the app to try again."
   }
 }

@@ -9,7 +9,7 @@ import { api } from './api'
 import { onAuthChange, signedInUser } from './auth'
 import { request, transaction, type StoredEntry, type StoredWeight } from './db'
 import { onLocalWrite, refreshDays } from './foodLog'
-import { onWeightWrite } from './weights'
+import { onWeightWrite, refreshWeights } from './weights'
 
 const cursorKey = (userId: number) => `syncCursor:${userId}`
 const weightCursorKey = (userId: number) => `weightSyncCursor:${userId}`
@@ -76,6 +76,7 @@ async function syncUserWeights(userId: number): Promise<void> {
     if (!res.ok) throw new Error(`Weight sync failed: ${res.status}`)
     const answer = await res.json()
 
+    let changed = false
     await transaction(['weights', 'meta'], 'readwrite', async (tx) => {
       const store = tx.objectStore('weights')
       for (const weight of sent) {
@@ -86,9 +87,11 @@ async function syncUserWeights(userId: number): Promise<void> {
         const current = await request<StoredWeight | undefined>(store.get([userId, weight.date]))
         if (current && current.updatedAt >= weight.updatedAt) continue
         store.put({ ...weight, userId, synced: 1 } satisfies StoredWeight)
+        changed = true
       }
       tx.objectStore('meta').put(answer.cursor, weightCursorKey(userId))
     })
+    if (changed) refreshWeights(userId)
 
     if (!answer.more && sent.length < SYNC_MAX_CHANGES) return
   }

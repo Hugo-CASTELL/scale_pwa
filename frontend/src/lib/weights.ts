@@ -1,7 +1,17 @@
 // The user's weights on this device, one per day. IndexedDB is the source of truth, like
 // the food log (foodLog.ts); sync.ts sends the changes to the server.
-import { signedInUser } from './auth'
+import { useEffect, useSyncExternalStore } from 'react'
+import { signedInUser, useMe } from './auth'
 import { request, transaction, type StoredWeight } from './db'
+
+/** A logged weight, as the UI shows it. */
+export type Weight = { date: string; weightKg: number }
+
+/** All of a user's weights, oldest first, once read from disk; or the read failed. */
+export type Weights = { status: 'ready'; weights: Weight[] } | { status: 'error' } | { status: 'loading' }
+
+/** Same object every time: React compares snapshots by identity. */
+const LOADING: Weights = { status: 'loading' }
 
 /** Called after each write of this device is on disk: the sync sends it. */
 const writeListeners = new Set<() => void>()
@@ -10,6 +20,66 @@ function currentUserId(): number {
   const me = signedInUser()
   if (!me) throw new Error('Not signed in')
   return me.id
+}
+
+// A user logs one weight a day, about 365 a year: all of them are read at once and kept
+// in memory, and read again whole after a change.
+const cache = new Map<number, Weights>()
+const subscribers = new Set<() => void>()
+/**
+ * Counts the changes on disk. A read that began before a change may miss it: if this
+ * moved while reading, the result is thrown away and the weights are read again.
+ */
+let changeCount = 0
+
+/** Every key of one user: arrays sort after strings, so [userId, []] is after any date. */
+const userRange = (userId: number) => IDBKeyRange.bound([userId, ''], [userId, []])
+
+async function loadWeights(userId: number): Promise<void> {
+  try {
+    for (;;) {
+      const changesBefore = changeCount
+      const stored = await transaction('weights', 'readonly', (tx) =>
+        request<StoredWeight[]>(tx.objectStore('weights').getAll(userRange(userId))),
+      )
+      if (changeCount !== changesBefore) continue
+      const weights = stored
+        .filter((weight) => weight.deletedAt === null)
+        .map(({ date, weightKg }) => ({ date, weightKg }))
+      cache.set(userId, { status: 'ready', weights })
+      break
+    }
+  } catch (error) {
+    cache.set(userId, { status: 'error' })
+    console.warn('[weights] could not read the weights', error)
+  }
+  subscribers.forEach((fn) => fn())
+}
+
+/** The user's weights changed on disk (here or by the sync): read them again if shown. */
+export function refreshWeights(userId: number): void {
+  changeCount++
+  if (cache.has(userId)) void loadWeights(userId)
+}
+
+function subscribe(fn: () => void) {
+  subscribers.add(fn)
+  return () => subscribers.delete(fn)
+}
+
+/** The signed-in user's weights, oldest first: loading until read from disk. */
+export function useWeights(): Weights {
+  const { id: userId } = useMe()
+  const weights = useSyncExternalStore(subscribe, () => cache.get(userId) ?? LOADING)
+
+  useEffect(() => {
+    if (!cache.has(userId)) {
+      cache.set(userId, LOADING)
+      void loadWeights(userId)
+    }
+  }, [userId])
+
+  return weights
 }
 
 /**
@@ -52,6 +122,7 @@ export async function logWeight(date: string, weightKg: number): Promise<void> {
     tx.objectStore('weights').put(weight)
   })
   askPersistence()
+  refreshWeights(userId)
   writeListeners.forEach((fn) => fn())
 }
 
@@ -65,6 +136,7 @@ export async function deleteWeight(date: string): Promise<void> {
     if (!weight || weight.deletedAt !== null) return
     store.put({ ...weight, deletedAt: now, updatedAt: now, synced: 0 } satisfies StoredWeight)
   })
+  refreshWeights(userId)
   writeListeners.forEach((fn) => fn())
 }
 
