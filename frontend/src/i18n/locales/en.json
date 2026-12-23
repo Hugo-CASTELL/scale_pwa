@@ -96,6 +96,11 @@
       "unknown": "Something went wrong. Try again."
     }
   },
+  "error": {
+    "title": "Something went wrong",
+    "body": "The app hit an unexpected error. Your logged food and weights are safe on this device. Reload to continue.",
+    "reload": "Reload"
+  },
   "day": {
     "today": "Today",
     "yesterday": "Yesterday",

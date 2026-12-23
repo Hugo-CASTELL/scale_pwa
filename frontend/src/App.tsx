@@ -6,6 +6,7 @@ import Kitchen from './pages/Kitchen'
 import More from './pages/More'
 import Search from './pages/Search'
 import AppShell from './components/AppShell'
+import ErrorScreen from './components/ErrorScreen'
 import Footer from './components/Footer'
 import Header, { type RouteHandle } from './components/Header'
 import Track from './pages/Track'
@@ -50,6 +51,7 @@ function GuestOnly() {
 const router = createBrowserRouter([
   {
     element: <AppShell />,
+    errorElement: <ErrorScreen />,
     children: [
       {
         element: <GuestOnly />,

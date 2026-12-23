@@ -1,7 +1,7 @@
 import { CookingPot, GraphPath, Plus, Settings2, Weight, type LucideIcon, BowlChopsticks } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { DialogTrigger } from 'react-aria-components'
-import { Link, NavLink } from 'react-router'
+import { Link, NavLink, useNavigate } from 'react-router'
 import { useOnline } from '../lib/useOnline'
 import { CircleButton } from './Buttons'
 import WeightDialog from './WeightDialog'
@@ -33,6 +33,7 @@ function NavLinkItem({ to, icon: Icon, title }: NavItemProps & { to: string }) {
 export default function Footer() {
   const { t } = useTranslation()
   const online = useOnline()
+  const navigate = useNavigate()
 
   return (
     <footer className="h-[calc(8rem+env(safe-area-inset-bottom))] shrink-0">
@@ -63,7 +64,11 @@ export default function Footer() {
           <NavLinkItem to="/track" icon={GraphPath} title={t('nav.track')} />
           <NavLinkItem to="/food-log" icon={BowlChopsticks} title={t('nav.foodLog')} />
           <div className="flex flex-1 items-center justify-center">
-            <CircleButton icon={Plus} label={t('nav.add')} />
+            <CircleButton
+              icon={Plus}
+              label={t('nav.add')}
+              onPress={() => void navigate('/search', { state: { fromApp: true } })}
+            />
           </div>
           <NavLinkItem to="/kitchen" icon={CookingPot} title={t('nav.kitchen')} />
           <NavLinkItem to="/more" icon={Settings2} title={t('nav.more')} />
