@@ -81,9 +81,9 @@ export default function Search() {
     void navigate(`/food-log?date=${date}`, { replace: true })
   }
 
-  function addFood(food: Food) {
+  function addFood(food: Food, grams = DEFAULT_GRAMS) {
     setEntries((entries) =>
-      entries.some((entry) => entry.food.code === food.code) ? entries : [...entries, { food, grams: DEFAULT_GRAMS }],
+      entries.some((entry) => entry.food.code === food.code) ? entries : [...entries, { food, grams }],
     )
   }
 
@@ -91,9 +91,10 @@ export default function Search() {
     setEntries((entries) => entries.filter((entry) => entry.food.code !== code))
   }
 
-  function toggleFood(food: Food) {
+  /** `grams`: for a recent food, the quantity it was last logged with. */
+  function toggleFood(food: Food, grams?: number) {
     if (selectedCodes.has(food.code)) removeFood(food.code)
-    else addFood(food)
+    else addFood(food, grams)
   }
 
   function setGrams(code: string, grams: number | null) {
@@ -141,7 +142,7 @@ export default function Search() {
           )}
         </section>
       </div>
-      <SearchSheet onToggle={toggleFood} onAdd={addFood} selectedCodes={selectedCodes} />
+      <SearchSheet onToggle={toggleFood} onAdd={(food) => addFood(food)} selectedCodes={selectedCodes} />
     </main>
   )
 }

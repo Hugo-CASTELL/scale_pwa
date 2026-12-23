@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
-import { Check } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { Check, History } from 'lucide-react'
 import { Button } from 'react-aria-components'
 import { useTranslation } from 'react-i18next'
 import { searchFoods } from '../../lib/foodSearch'
 import type { Food } from '../../lib/openFoodFacts'
+import { matchRecent, useRecentFoods } from '../../lib/recentFoods'
 import { useOnline } from '../../lib/useOnline'
 import FoodInfo from './FoodInfo'
 import TextInput from '../TextInput'
@@ -11,13 +12,41 @@ import TextInput from '../TextInput'
 /** Open Food Facts asks apps not to search on every keystroke. */
 const TYPING_PAUSE_MS = 800
 const MIN_LENGTH = 2
+/** Recent foods shown before typing, and above the results while searching. */
+const MAX_RECENT = 20
+const MAX_RECENT_MATCHES = 5
 
 type FoodSearchProps = {
-  onSelect: (food: Food) => void
+  /** `grams`: the quantity to add it with, for a recent food (its last one). */
+  onSelect: (food: Food, grams?: number) => void
   selectedCodes: ReadonlySet<string>
 }
 
-/** Search bar and results from the USDA and Open Food Facts. */
+const headingStyle = 'flex items-center gap-1.5 pt-3 pb-1 text-xs font-semibold text-ink-2 uppercase'
+
+type FoodRowProps = { food: Food; selected: boolean; onPress: () => void }
+
+function FoodRow({ food, selected, onPress }: FoodRowProps) {
+  const { t } = useTranslation()
+  return (
+    <li>
+      <Button
+        onPress={onPress}
+        className="flex w-full items-center gap-3 rounded-lg py-3 outline-none transition duration-150 data-[hovered]:bg-field data-[focus-visible]:outline-2 data-[focus-visible]:-outline-offset-2 data-[focus-visible]:outline-accent"
+      >
+        <FoodInfo food={food} />
+        {selected && (
+          <>
+            <Check className="size-5 shrink-0 text-accent" aria-hidden />
+            <span className="sr-only">{t('search.added')}</span>
+          </>
+        )}
+      </Button>
+    </li>
+  )
+}
+
+/** Search bar, the foods logged lately (from this device), then results from the USDA and Open Food Facts. */
 export default function FoodSearch({ onSelect, selectedCodes }: FoodSearchProps) {
   const { t } = useTranslation()
   const online = useOnline()
@@ -46,15 +75,31 @@ export default function FoodSearch({ onSelect, selectedCodes }: FoodSearchProps)
     }
   }, [query, canSearch])
 
+  const recents = useRecentFoods()
+  const recentShown = useMemo(
+    () =>
+      query.length < MIN_LENGTH
+        ? recents.slice(0, MAX_RECENT)
+        : matchRecent(recents, query).slice(0, MAX_RECENT_MATCHES),
+    [recents, query],
+  )
+
   const current = result?.query === query ? result : null
-  const foods = query.length >= MIN_LENGTH ? current?.foods : undefined
+  // Without the foods already shown as recent.
+  const foods = useMemo(() => {
+    if (query.length < MIN_LENGTH || !current?.foods) return undefined
+    const recentCodes = new Set(recentShown.map(({ food }) => food.code))
+    return current.foods.filter((food) => !recentCodes.has(food.code))
+  }, [query, current, recentShown])
 
   function message() {
     if (foods?.length) return null
     if (!online) return t('search.offline')
-    if (query.length < MIN_LENGTH) return t('search.hint')
+    // With recent foods to show, the hint and "nothing found" would only be noise.
+    if (query.length < MIN_LENGTH) return recentShown.length ? null : t('search.hint')
     if (!current) return t('search.searching')
-    return foods ? t('search.noResults') : t('search.error')
+    if (!foods) return t('search.error')
+    return recentShown.length ? null : t('search.noResults')
   }
 
   return (
@@ -75,25 +120,46 @@ export default function FoodSearch({ onSelect, selectedCodes }: FoodSearchProps)
       <p role="status" className="px-page text-center text-sm text-ink-2 empty:-mt-3">
         {message()}
       </p>
-      {foods && foods.length > 0 && (
-        <ul className="min-h-0 flex-1 divide-y divide-line overflow-y-auto px-page pb-3 scrollbar-none">
-          {foods.map((food) => (
-            <li key={food.code}>
-              <Button
-                onPress={() => onSelect(food)}
-                className="flex w-full items-center gap-3 rounded-lg py-3 outline-none transition duration-150 data-[hovered]:bg-field data-[focus-visible]:outline-2 data-[focus-visible]:-outline-offset-2 data-[focus-visible]:outline-accent"
-              >
-                <FoodInfo food={food} />
-                {selectedCodes.has(food.code) && (
-                  <>
-                    <Check className="size-5 shrink-0 text-accent" aria-hidden />
-                    <span className="sr-only">{t('search.added')}</span>
-                  </>
-                )}
-              </Button>
-            </li>
-          ))}
-        </ul>
+      {(recentShown.length > 0 || (foods && foods.length > 0)) && (
+        <div className="min-h-0 flex-1 overflow-y-auto px-page pb-3 scrollbar-none">
+          {recentShown.length > 0 && (
+            <section aria-labelledby="search-recent">
+              <h2 id="search-recent" className={headingStyle}>
+                <History className="size-4" aria-hidden />
+                {t('search.recent')}
+              </h2>
+              <ul className="divide-y divide-line">
+                {recentShown.map(({ food, grams }) => (
+                  <FoodRow
+                    key={food.code}
+                    food={food}
+                    selected={selectedCodes.has(food.code)}
+                    onPress={() => onSelect(food, grams)}
+                  />
+                ))}
+              </ul>
+            </section>
+          )}
+          {foods && foods.length > 0 && (
+            <section aria-labelledby={recentShown.length > 0 ? 'search-results' : undefined}>
+              {recentShown.length > 0 && (
+                <h2 id="search-results" className={headingStyle}>
+                  {t('search.results')}
+                </h2>
+              )}
+              <ul className="divide-y divide-line">
+                {foods.map((food) => (
+                  <FoodRow
+                    key={food.code}
+                    food={food}
+                    selected={selectedCodes.has(food.code)}
+                    onPress={() => onSelect(food)}
+                  />
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
       )}
     </div>
   )

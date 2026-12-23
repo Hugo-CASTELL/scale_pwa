@@ -39,6 +39,8 @@
     "error": "The search failed. Try again in a moment.",
     "offline": "You're offline. Connect to the internet to search.",
     "added": "Added",
+    "recent": "Recent",
+    "results": "Results",
     "tabsLabel": "Ways to add a food",
     "tabs": {
       "search": "Search",

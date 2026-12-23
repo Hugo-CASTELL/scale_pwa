@@ -19,8 +19,8 @@ const tabStyle = [
 ].join(' ')
 
 type SearchSheetProps = {
-  /** A search result was pressed: adds the food, or removes it if it was already added. */
-  onToggle: (food: Food) => void
+  /** A search result was pressed: adds the food (with `grams`, if given), or removes it if it was already added. */
+  onToggle: (food: Food, grams?: number) => void
   /** A scanned product was confirmed. */
   onAdd: (food: Food) => void
   selectedCodes: ReadonlySet<string>
