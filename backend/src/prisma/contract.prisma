@@ -7,6 +7,9 @@ model User {
   foodLog   FoodLogEntry[]
   // Raised by each sync that stores entries: FoodLogEntry.version takes its new value.
   foodLogVersion Int @default(0)
+  weights   Weight[]
+  // Raised by each sync that stores weights: Weight.version takes its new value.
+  weightVersion Int @default(0)
 }
 
 // One row per signed-in device. `id` is sha256(token) in hex: the raw token
@@ -48,6 +51,26 @@ model FoodLogEntry {
   // newer than the last version it saw.
   version   Int
 
+  @@index([userId, version])
+}
+
+// The user's weight on a local day, as logged on a device (shared/src/weight.ts). One
+// per day: the device knows a weight by its date, the id is only for the server. A
+// deleted weight stays, with deletedAt set, so the deletion reaches other devices too.
+model Weight {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      String // The local day: "2026-12-23"
+  weightKg  Float
+  // From the device's clock. Of two versions of a day, the latest updatedAt wins.
+  updatedAt DateTime
+  deletedAt DateTime?
+  // User.weightVersion when the server last stored it: a device asks for what is
+  // newer than the last version it saw.
+  version   Int
+
+  @@unique([userId, date])
   @@index([userId, version])
 }
 

@@ -1,10 +1,10 @@
 // The app's IndexedDB database, hand-written (no dependency). Separate from kv.ts's
 // `scale-pwa-auth`, which stays a simple key-value store for the auth cache.
-import type { FoodLogEntry } from '@scale/shared'
+import type { FoodLogEntry, WeightEntry } from '@scale/shared'
 
 const DB_NAME = 'scale-pwa'
 /** Raise it to change the stores or indexes, and add a step to `upgrade`. */
-const VERSION = 1
+const VERSION = 2
 
 /**
  * A food log entry as kept on this device. `userId`: entries of another account stay
@@ -13,7 +13,10 @@ const VERSION = 1
  */
 export type StoredEntry = FoodLogEntry & { userId: number; synced: 0 | 1 }
 
-export type StoreName = 'foodLog' | 'meta'
+/** A weight as kept on this device: one per user and day, so [userId, date] is its key. Same fields as StoredEntry. */
+export type StoredWeight = WeightEntry & { userId: number; synced: 0 | 1 }
+
+export type StoreName = 'foodLog' | 'weights' | 'meta'
 
 /**
  * Creates or migrates the stores. Runs once per version, before any transaction.
@@ -29,6 +32,11 @@ function upgrade(db: IDBDatabase, oldVersion: number) {
     foodLog.createIndex('byUserSynced', ['userId', 'synced'])
     // Small values under a key of our own, like the sync cursor of each user.
     db.createObjectStore('meta')
+  }
+  if (oldVersion < 2) {
+    // Weights by [userId, date]: one per day, and a user's weights in date order.
+    const weights = db.createObjectStore('weights', { keyPath: ['userId', 'date'] })
+    weights.createIndex('byUserSynced', ['userId', 'synced'])
   }
 }
 

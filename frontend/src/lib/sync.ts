@@ -1,16 +1,18 @@
-// Keeps the food log on this device and on the server the same. IndexedDB stays the
+// Keeps the food log and the weights on this device and on the server the same. IndexedDB stays the
 // source of truth for the UI: the sync runs in the background and never blocks it.
 //
 // One round: send the entries not synced yet (synced = 0) with the last version seen
 // (the cursor), and store what the server answers: the entries changed since, from any
 // device. Of two versions of an entry, the latest updatedAt wins, here as on the server.
-import { SYNC_MAX_CHANGES, type FoodLogEntry } from '@scale/shared'
+import { SYNC_MAX_CHANGES, type FoodLogEntry, type WeightEntry } from '@scale/shared'
 import { api } from './api'
 import { onAuthChange, signedInUser } from './auth'
-import { request, transaction, type StoredEntry } from './db'
+import { request, transaction, type StoredEntry, type StoredWeight } from './db'
 import { onLocalWrite, refreshDays } from './foodLog'
+import { onWeightWrite } from './weights'
 
 const cursorKey = (userId: number) => `syncCursor:${userId}`
+const weightCursorKey = (userId: number) => `weightSyncCursor:${userId}`
 
 /** Without what only this device needs. */
 function toWire({ userId: _userId, synced: _synced, ...entry }: StoredEntry): FoodLogEntry {
@@ -56,16 +58,52 @@ async function syncUser(userId: number): Promise<Set<string>> {
   }
 }
 
+function weightToWire({ userId: _userId, synced: _synced, ...weight }: StoredWeight): WeightEntry {
+  return weight
+}
+
+/** The same rounds for weights. A weight is known by [userId, date], so nothing moves between keys. */
+async function syncUserWeights(userId: number): Promise<void> {
+  for (;;) {
+    const { sent, cursor } = await transaction(['weights', 'meta'], 'readonly', async (tx) => ({
+      sent: await request<StoredWeight[]>(
+        tx.objectStore('weights').index('byUserSynced').getAll(IDBKeyRange.only([userId, 0]), SYNC_MAX_CHANGES),
+      ),
+      cursor: (await request<number | undefined>(tx.objectStore('meta').get(weightCursorKey(userId)))) ?? 0,
+    }))
+
+    const res = await api.weights.sync.$post({ json: { changes: sent.map(weightToWire), cursor } })
+    if (!res.ok) throw new Error(`Weight sync failed: ${res.status}`)
+    const answer = await res.json()
+
+    await transaction(['weights', 'meta'], 'readwrite', async (tx) => {
+      const store = tx.objectStore('weights')
+      for (const weight of sent) {
+        const current = await request<StoredWeight | undefined>(store.get([userId, weight.date]))
+        if (current?.synced === 0 && current.updatedAt === weight.updatedAt) store.put({ ...current, synced: 1 })
+      }
+      for (const weight of answer.entries) {
+        const current = await request<StoredWeight | undefined>(store.get([userId, weight.date]))
+        if (current && current.updatedAt >= weight.updatedAt) continue
+        store.put({ ...weight, userId, synced: 1 } satisfies StoredWeight)
+      }
+      tx.objectStore('meta').put(answer.cursor, weightCursorKey(userId))
+    })
+
+    if (!answer.more && sent.length < SYNC_MAX_CHANGES) return
+  }
+}
+
 let running: Promise<void> | null = null
 /** A sync was asked for while one was running: run again after it, for what it missed. */
 let requestedAgain = false
 
 /**
- * Syncs the signed-in user's food log, unless offline. One sync at a time: asked again
+ * Syncs the signed-in user's food log and weights, unless offline. One sync at a time: asked again
  * while running, it runs once more afterwards. Never rejects: on failure (offline,
  * server down), the entries wait for the next sync.
  */
-export function syncFoodLog(): Promise<void> {
+export function syncAll(): Promise<void> {
   if (running) {
     requestedAgain = true
     return running
@@ -75,13 +113,14 @@ export function syncFoodLog(): Promise<void> {
       requestedAgain = false
       const me = signedInUser()
       if (!me || !navigator.onLine) return
-      try {
-        const changedDates = await syncUser(me.id)
-        await refreshDays(me.id, changedDates)
-      } catch (error) {
-        console.warn('[sync] food log not synced, will retry', error)
-        return
-      }
+      // Each on its own: a failure of one doesn't keep the other from syncing.
+      const [foodLog, weights] = await Promise.allSettled([
+        syncUser(me.id).then((changedDates) => refreshDays(me.id, changedDates)),
+        syncUserWeights(me.id),
+      ])
+      if (foodLog.status === 'rejected') console.warn('[sync] food log not synced, will retry', foodLog.reason)
+      if (weights.status === 'rejected') console.warn('[sync] weights not synced, will retry', weights.reason)
+      if (foodLog.status === 'rejected' || weights.status === 'rejected') return
     } while (requestedAgain)
   })().finally(() => (running = null))
   return running
@@ -94,11 +133,12 @@ let syncedUserId: number | null = null
 onAuthChange(() => {
   const userId = signedInUser()?.id ?? null
   // The auth state is set again on each revalidation: only a new user starts a sync.
-  if (userId !== null && userId !== syncedUserId) void syncFoodLog()
+  if (userId !== null && userId !== syncedUserId) void syncAll()
   syncedUserId = userId
 })
-onLocalWrite(() => void syncFoodLog())
-window.addEventListener('online', () => void syncFoodLog())
+onLocalWrite(() => void syncAll())
+onWeightWrite(() => void syncAll())
+window.addEventListener('online', () => void syncAll())
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') void syncFoodLog()
+  if (document.visibilityState === 'visible') void syncAll()
 })

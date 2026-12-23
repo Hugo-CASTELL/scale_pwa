@@ -1,8 +1,10 @@
 import { CookingPot, GraphPath, Plus, Settings2, Weight, type LucideIcon, BowlChopsticks } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { DialogTrigger } from 'react-aria-components'
 import { Link, NavLink } from 'react-router'
 import { useOnline } from '../lib/useOnline'
 import { CircleButton } from './Buttons'
+import WeightDialog from './WeightDialog'
 
 const item = [
   'flex flex-1 flex-col items-center justify-center gap-1 text-xs outline-none transition duration-150',
@@ -52,7 +54,10 @@ export default function Footer() {
           >
             {t('nav.searchFood')}
           </Link>
-          <CircleButton icon={Weight} label={t('nav.logWeight')} />
+          <DialogTrigger>
+            <CircleButton icon={Weight} label={t('nav.logWeight')} />
+            <WeightDialog />
+          </DialogTrigger>
         </div>
         <div className="mx-auto flex h-16 max-w-sm border-t border-line">
           <NavLinkItem to="/track" icon={GraphPath} title={t('nav.track')} />

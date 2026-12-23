@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'078cb78ab07a7902573ff0cd7954d5801b21f5375ca260a546976eb604a84fd8'>;
+  StorageHashBase<'d44c349f125e9b2f804bba3dff922453003fb46b033538214c3c0727fa93bc52'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
@@ -425,9 +425,22 @@ export namespace Models {
     email: FieldOutputTypes['public']['User']['email'];
     foodLogVersion: FieldOutputTypes['public']['User']['foodLogVersion'];
     id: FieldOutputTypes['public']['User']['id'];
+    weightVersion: FieldOutputTypes['public']['User']['weightVersion'];
     foodLog: public_FoodLogEntry[];
     sessions: public_Session[];
-    readonly [RelationKeys]?: 'foodLog' | 'sessions';
+    weights: public_Weight[];
+    readonly [RelationKeys]?: 'foodLog' | 'sessions' | 'weights';
+  };
+  export type public_Weight = {
+    date: FieldOutputTypes['public']['Weight']['date'];
+    deletedAt: FieldOutputTypes['public']['Weight']['deletedAt'];
+    id: FieldOutputTypes['public']['Weight']['id'];
+    updatedAt: FieldOutputTypes['public']['Weight']['updatedAt'];
+    userId: FieldOutputTypes['public']['Weight']['userId'];
+    version: FieldOutputTypes['public']['Weight']['version'];
+    weightKg: FieldOutputTypes['public']['Weight']['weightKg'];
+    user: public_User;
+    readonly [RelationKeys]?: 'user';
   };
 }
 
@@ -440,6 +453,7 @@ export declare const models: {
     USDADataset: Models.public_USDADataset;
     USDAFoods: Models.public_USDAFoods;
     User: Models.public_User;
+    Weight: Models.public_Weight;
   };
 };
 
@@ -1221,11 +1235,103 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly weightVersion: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [{ readonly columns: readonly ['email'] }];
               indexes: readonly [];
               foreignKeys: readonly [];
+            };
+            readonly Weight: {
+              columns: {
+                readonly date: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly deletedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly version: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly weightKg: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['userId', 'date'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'Weight_userId_idx_a489d58a';
+                  readonly prefix: 'Weight_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Weight_userId_version_idx_1a80c6cd';
+                  readonly prefix: 'Weight_userId_version_idx';
+                  readonly columns: readonly ['userId', 'version'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Weight';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
           };
         };
@@ -1254,6 +1360,7 @@ type ContractBase = Omit<
     };
     readonly USDAFoods: { readonly namespace: 'public' & NamespaceId; readonly model: 'USDAFoods' };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+    readonly Weight: { readonly namespace: 'public' & NamespaceId; readonly model: 'Weight' };
   };
   readonly domain: {
     readonly namespaces: {
@@ -1908,6 +2015,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly weightVersion: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
             };
             readonly relations: {
               readonly foodLog: {
@@ -1932,6 +2043,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['userId'];
                 };
               };
+              readonly weights: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Weight';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'User';
@@ -1941,6 +2063,71 @@ type ContractBase = Omit<
                 readonly email: { readonly column: 'email' };
                 readonly foodLogVersion: { readonly column: 'foodLogVersion' };
                 readonly id: { readonly column: 'id' };
+                readonly weightVersion: { readonly column: 'weightVersion' };
+              };
+            };
+          };
+          readonly Weight: {
+            readonly fields: {
+              readonly date: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly version: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly weightKg: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+            };
+            readonly relations: {
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Weight';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly date: { readonly column: 'date' };
+                readonly deletedAt: { readonly column: 'deletedAt' };
+                readonly id: { readonly column: 'id' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly userId: { readonly column: 'userId' };
+                readonly version: { readonly column: 'version' };
+                readonly weightKg: { readonly column: 'weightKg' };
               };
             };
           };

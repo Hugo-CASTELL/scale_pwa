@@ -109,5 +109,14 @@
     "delete": "Delete",
     "deleteFailed": "The food couldn't be deleted. Try again.",
     "addFoodAt": "Add food at {{time}}"
+  },
+  "weight": {
+    "title": "Log weight",
+    "date": "Date",
+    "weight": "Weight",
+    "kg": "kg",
+    "cancel": "Cancel",
+    "add": "Add",
+    "saveFailed": "The weight couldn't be saved on this device. Try again."
   }
 }
