@@ -48,6 +48,19 @@
   --color-alert-soft: var(--alert-soft);
   --font-sans: "Host Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Bricolage Grotesque Variable", "Host Grotesk Variable", ui-sans-serif, sans-serif;
+  --animate-shockwave: shockwave 450ms ease-out forwards;
+
+  /* A faded plum disc that grows out from the centre and fades, behind a tapped nav item. */
+  @keyframes shockwave {
+    from {
+      transform: scale(0.3);
+      opacity: 0.4;
+    }
+    to {
+      transform: scale(1.6);
+      opacity: 0;
+    }
+  }
 }
 
 /* Side padding of page content, clear of the notch in landscape. */

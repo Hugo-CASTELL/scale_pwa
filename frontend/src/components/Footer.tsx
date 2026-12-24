@@ -1,4 +1,5 @@
 import { CookingPot, GraphPath, Plus, Settings2, Weight, type LucideIcon, BowlChopsticks } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DialogTrigger } from 'react-aria-components'
 import { Link, NavLink, useNavigate } from 'react-router'
@@ -7,7 +8,7 @@ import { CircleButton } from './Buttons'
 import WeightDialog from './WeightDialog'
 
 const item = [
-  'flex flex-1 flex-col items-center justify-center gap-1 text-xs outline-none transition duration-150',
+  'relative isolate overflow-hidden flex flex-1 flex-col items-center justify-center gap-1 text-xs outline-none transition duration-150',
   'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent',
 ].join(' ')
 
@@ -17,8 +18,22 @@ const active = 'font-black text-accent [&>svg]:fill-current'
 type NavItemProps = { icon: LucideIcon; title: string }
 
 function NavLinkItem({ to, icon: Icon, title }: NavItemProps & { to: string }) {
+  // Bumped on each tap: the new key remounts the ring, which replays its animation.
+  const [taps, setTaps] = useState(0)
+
   return (
-    <NavLink to={to} className={({ isActive }) => `${item} ${isActive ? active : inactive}`}>
+    <NavLink
+      to={to}
+      onClick={() => setTaps((n) => n + 1)}
+      className={({ isActive }) => `${item} ${isActive ? active : inactive}`}
+    >
+      {taps > 0 && (
+        <span
+          key={taps}
+          aria-hidden
+          className="pointer-events-none absolute top-1/2 left-1/2 -z-10 -mt-7 -ml-7 size-14 rounded-full bg-accent opacity-0 motion-safe:animate-shockwave"
+        />
+      )}
       <Icon className="size-6" aria-hidden />
       {title}
     </NavLink>
