@@ -64,8 +64,14 @@ export default function BarcodeScan({ onSelect, selectedCodes, active }: Barcode
       </p>
 
       {step.kind === 'found' && (
-        <div className="flex w-full items-center gap-3 rounded-xl border border-line p-3">
+        <div className="flex w-full flex-col gap-2 rounded-xl border border-line p-3">
           <FoodInfo food={step.food} />
+          {/* Open Food Facts' license (ODbL) asks for its name wherever its data is shown. */}
+          <p className="text-xs text-ink-2">
+            {t('search.scan.source', {
+              source: step.food.code.startsWith('usda:') ? 'USDA FoodData Central' : 'Open Food Facts',
+            })}
+          </p>
         </div>
       )}
 

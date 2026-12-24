@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router'
 import type { FoodLogEntry } from '@scale/shared'
 import { CircleButton } from '../components/Buttons'
+import EntryDialog from '../components/EntryDialog'
 import FoodInfo from '../components/search/FoodInfo'
 import NutritionSummary from '../components/search/NutritionSummary'
 import SwipeToRemove from '../components/SwipeToRemove'
@@ -17,12 +18,15 @@ import { useDayName, useLogDate } from '../lib/useLogDate'
  * A logged food, under its hour: what it brought for the quantity eaten. Swipe left to delete.
  * A grid of three columns, the time one as wide as the hour's (w-12, gap 3) so they line up.
  * `showTime`: its time differs from the food above (or it is the first), so the time is written.
+ * Tap it to edit it.
  */
-function EntryRow({ entry, showTime, onDelete }: { entry: FoodLogEntry; showTime: boolean; onDelete: () => void }) {
+type EntryRowProps = { entry: FoodLogEntry; showTime: boolean; onDelete: () => void; onEdit: () => void }
+
+function EntryRow({ entry, showTime, onDelete, onEdit }: EntryRowProps) {
   const { t } = useTranslation()
 
   return (
-    <SwipeToRemove label={t('foodLog.delete')} onRemove={onDelete}>
+    <SwipeToRemove label={t('foodLog.delete')} onRemove={onDelete} onPress={onEdit}>
       <div className="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-x-3 px-page">
         {/* The time, or for the same time again, a dot in its place. */}
         <div className="relative w-fit">
@@ -63,6 +67,9 @@ export default function FoodLog() {
   const dayName = useDayName(date, 'long')
   const day = useDay(date)
   const [deleteFailed, setDeleteFailed] = useState(false)
+  // The entry stays set after closing, so the dialog keeps its content while it fades out.
+  const [editing, setEditing] = useState<FoodLogEntry | null>(null)
+  const [editOpen, setEditOpen] = useState(false)
 
   const entries = useMemo(() => (day.status === 'ready' ? day.entries : []), [day])
   // 24 lists, one per hour. The entries come sorted by time, so each list is too.
@@ -167,6 +174,10 @@ export default function FoodLog() {
                           entry={entry}
                           showTime={entry.time !== hourEntries[i - 1]?.time}
                           onDelete={() => remove(entry.id)}
+                          onEdit={() => {
+                            setEditing(entry)
+                            setEditOpen(true)
+                          }}
                         />
                       </li>
                     ))}
@@ -177,6 +188,8 @@ export default function FoodLog() {
           })}
         </ol>
       )}
+
+      <EntryDialog entry={editing} isOpen={editOpen} onOpenChange={setEditOpen} />
     </main>
   )
 }

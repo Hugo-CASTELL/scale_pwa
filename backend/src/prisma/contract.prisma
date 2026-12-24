@@ -3,6 +3,9 @@ model User {
   id        Int       @id @default(autoincrement())
   email     String    @unique
   createdAt DateTime  @default(now())
+  // When the user last agreed to the privacy policy, health data included (GDPR art. 9):
+  // at each sign-in, where the box must be ticked. Null only for accounts made before it.
+  consentedAt DateTime?
   sessions  Session[]
   foodLog   FoodLogEntry[]
   // Raised by each sync that stores entries: FoodLogEntry.version takes its new value.

@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Dialog, Heading, Modal, ModalOverlay } from 'react-aria-components'
+import { Dialog, Heading } from 'react-aria-components'
 import { localDate } from '@scale/shared'
 import { todayLocal } from '../lib/logTime'
 import { parseDecimal } from '../lib/parseDecimal'
 import { logWeight, weightHint } from '../lib/weights'
 import { Button } from './Buttons'
+import CenteredModal from './CenteredModal'
 import TextInput from './TextInput'
 
 /** Up to 3 digits, then up to 2 decimals. A comma too: some keyboards only have that. */
@@ -115,21 +116,8 @@ function WeightForm({ close }: { close: () => void }) {
  */
 export default function WeightDialog() {
   return (
-    <ModalOverlay
-      isDismissable
-      className={[
-        'fixed inset-0 z-20 flex items-center justify-center bg-ink/40 px-page',
-        'transition-opacity duration-150 data-[entering]:opacity-0 data-[exiting]:opacity-0',
-      ].join(' ')}
-    >
-      <Modal
-        className={[
-          'w-full max-w-xs rounded-2xl border border-line bg-paper p-6 shadow-xl',
-          'transition duration-150 data-[entering]:scale-95 data-[exiting]:scale-95',
-        ].join(' ')}
-      >
-        <Dialog className="outline-none">{({ close }) => <WeightForm close={close} />}</Dialog>
-      </Modal>
-    </ModalOverlay>
+    <CenteredModal>
+      <Dialog className="outline-none">{({ close }) => <WeightForm close={close} />}</Dialog>
+    </CenteredModal>
   )
 }

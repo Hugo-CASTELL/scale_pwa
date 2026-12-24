@@ -10,7 +10,7 @@ import FoodInfo from './FoodInfo'
 export const DEFAULT_GRAMS = 100
 
 /** Up to 5 digits, then up to 3 decimals. A comma too: some keyboards only have that. */
-const GRAMS_PATTERN = /^\d{0,5}([.,]\d{0,3})?$/
+export const GRAMS_PATTERN = /^\d{0,5}([.,]\d{0,3})?$/
 
 type FoodEntryProps = {
   food: Food

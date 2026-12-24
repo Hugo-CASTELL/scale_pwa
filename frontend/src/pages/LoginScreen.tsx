@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { requestCode, verifyCode, type AuthError } from '../lib/auth'
 import { useOnline } from '../lib/useOnline'
 import { Button } from '../components/Buttons'
@@ -12,6 +13,8 @@ export function LoginScreen() {
   const online = useOnline()
   const [step, setStep] = useState<'email' | 'code'>('email')
   const [email, setEmail] = useState('')
+  // Required to sign in: the policy, and storing health data (GDPR art. 9). Sent with the code.
+  const [consent, setConsent] = useState(false)
   const [code, setCode] = useState('')
   const [error, setError] = useState<AuthError | null>(null)
   const [busy, setBusy] = useState(false)
@@ -69,7 +72,24 @@ export function LoginScreen() {
             placeholder={t('login.emailPlaceholder')}
             onChange={(e) => setEmail(e.target.value)}
           />
-          <Button type="submit" className="w-full" isDisabled={busy || !online || !email}>
+          <label className="flex items-start gap-3 text-sm">
+            <input
+              type="checkbox"
+              required
+              checked={consent}
+              onChange={(e) => setConsent(e.target.checked)}
+              className="mt-0.5 size-5 shrink-0 accent-accent"
+            />
+            <span>
+              <Trans
+                i18nKey="login.consent"
+                components={{
+                  link: <Link to="/legal" state={{ fromApp: true }} className="text-accent underline" />,
+                }}
+              />
+            </span>
+          </label>
+          <Button type="submit" className="w-full" isDisabled={busy || !online || !email || !consent}>
             {busy ? t('login.sending') : t('login.sendCode')}
           </Button>
         </form>

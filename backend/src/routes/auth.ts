@@ -92,9 +92,10 @@ export const authRoutes = new Hono<AuthEnv>()
       return c.json({ error: 'invalid_code' } as const, 400)
     }
 
+    // The consent box was ticked (verifyCodeInput requires it): keep when, as proof.
     const user = await db.orm.public.User.upsert({
-      create: { email },
-      update: {},
+      create: { email, consentedAt: now },
+      update: { consentedAt: now },
       conflictOn: { email },
     })
     const { token, expiresAt } = await createSession(user.id, c.req.header('user-agent'))
@@ -107,6 +108,18 @@ export const authRoutes = new Hono<AuthEnv>()
   .get('/me', requireAuth, (c) => {
     const me: Me = { id: c.var.user.id, email: c.var.user.email }
     return c.json(me, 200)
+  })
+
+  // GDPR right to erasure. The cascade removes the sessions, food log and weights with
+  // the user; the sign-in codes are only linked by email, so they go separately.
+  .delete('/account', requireAuth, async (c) => {
+    const { id, email } = c.var.user
+    await db.transaction(async (tx) => {
+      await tx.orm.public.LoginCode.where({ email }).deleteAll()
+      await tx.orm.public.User.where({ id }).delete()
+    })
+    clearSessionCookie(c)
+    return c.body(null, 204)
   })
 
   .post('/logout', async (c) => {

@@ -7,12 +7,17 @@ const base = [
   'data-[disabled]:opacity-50',
 ].join(' ')
 
-type Variant = 'primary' | 'secondary' | 'link'
+type Variant = 'primary' | 'danger' | 'secondary' | 'link'
 
 const variants: Record<Variant, string> = {
   primary: [
     'rounded-lg bg-accent text-paper py-2 font-semibold',
     'data-[hovered]:bg-accent/90 data-[pressed]:scale-98',
+  ].join(' '),
+  /** For what can't be undone, like deleting the account. */
+  danger: [
+    'rounded-lg bg-alert text-paper py-2 font-semibold',
+    'data-[hovered]:bg-alert/90 data-[pressed]:scale-98',
   ].join(' '),
   secondary: 'rounded-lg border border-line px-3 py-1 data-[hovered]:bg-field',
   link: 'rounded-sm text-accent data-[hovered]:underline data-[disabled]:text-ink-2 data-[disabled]:opacity-100',

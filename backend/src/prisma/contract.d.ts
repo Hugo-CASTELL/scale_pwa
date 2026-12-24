@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'d44c349f125e9b2f804bba3dff922453003fb46b033538214c3c0727fa93bc52'>;
+  StorageHashBase<'484a3a417b78ecec33cc52ce6aac070e4745e97f474c540f291866b25dce988e'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
@@ -421,6 +421,7 @@ export namespace Models {
     readonly [RelationKeys]?: never;
   };
   export type public_User = {
+    consentedAt: FieldOutputTypes['public']['User']['consentedAt'];
     createdAt: FieldOutputTypes['public']['User']['createdAt'];
     email: FieldOutputTypes['public']['User']['email'];
     foodLogVersion: FieldOutputTypes['public']['User']['foodLogVersion'];
@@ -1201,6 +1202,13 @@ type ContractBase = Omit<
             };
             readonly User: {
               columns: {
+                readonly consentedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
                 readonly createdAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -1995,6 +2003,14 @@ type ContractBase = Omit<
           };
           readonly User: {
             readonly fields: {
+              readonly consentedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -2059,6 +2075,7 @@ type ContractBase = Omit<
               readonly table: 'User';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly consentedAt: { readonly column: 'consentedAt' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly email: { readonly column: 'email' };
                 readonly foodLogVersion: { readonly column: 'foodLogVersion' };

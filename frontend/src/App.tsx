@@ -3,6 +3,7 @@ import { useAuth } from './lib/auth'
 import { LoginScreen } from './pages/LoginScreen'
 import FoodLog from './pages/FoodLog'
 import Kitchen from './pages/Kitchen'
+import Legal from './pages/Legal'
 import More from './pages/More'
 import Search from './pages/Search'
 import AppShell from './components/AppShell'
@@ -58,6 +59,8 @@ const router = createBrowserRouter([
         children: [{ path: '/login', element: <LoginScreen /> }],
         handle: { titleKey: 'login.title' } satisfies RouteHandle,
       },
+      // Signed in or not: the sign-in screen links to it.
+      { path: '/legal', element: <Legal /> },
       {
         element: <RequireAuth />,
         children: [

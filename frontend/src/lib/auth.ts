@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 import type { Me } from '@scale/shared'
 import { api, onUnauthorized } from './api'
 import { kv } from './kv'
+import { clearUserData } from './localData'
 
 /**
  * Auth state for an offline-capable PWA.
@@ -120,9 +121,10 @@ export async function requestCode(email: string): Promise<AuthError | null> {
   }
 }
 
+/** Only called once the consent box is ticked: the server refuses a sign-in without it. */
 export async function verifyCode(email: string, code: string): Promise<AuthError | null> {
   try {
-    const res = await api.auth['verify-code'].$post({ json: { email, code } })
+    const res = await api.auth['verify-code'].$post({ json: { email, code, consent: true } })
     if (res.ok) {
       await kv.del(PENDING_LOGOUT_KEY).catch(() => {})
       await signedIn(await res.json())
@@ -133,6 +135,20 @@ export async function verifyCode(email: string, code: string): Promise<AuthError
   } catch (e) {
     return failure(e)
   }
+}
+
+/**
+ * Deletes the account on the server, with everything in it, then wipes it from this device
+ * and signs out. Needs the network: offline, it fails and nothing is deleted.
+ */
+export async function deleteAccount(): Promise<void> {
+  const me = signedInUser()
+  if (!me) throw new Error('Not signed in')
+  const res = await api.auth.account.$delete()
+  if (!res.ok) throw new Error(`Account deletion failed: ${res.status}`)
+  // Gone on the server: if the device can't be wiped now, at least nothing will sync back.
+  await clearUserData(me.id).catch((error: unknown) => console.warn('[auth] could not wipe this device', error))
+  await signedOut()
 }
 
 export async function logout(): Promise<void> {

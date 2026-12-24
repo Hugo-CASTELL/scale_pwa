@@ -10,6 +10,8 @@ export type RequestCodeInput = z.infer<typeof requestCodeInput>
 export const verifyCodeInput = z.object({
   email: emailField,
   code: z.string().regex(/^\d{6}$/),
+  /** Ticked on the sign-in screen: the privacy policy, and storing the health data logged. */
+  consent: z.literal(true),
 })
 export type VerifyCodeInput = z.infer<typeof verifyCodeInput>
 

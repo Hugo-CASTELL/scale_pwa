@@ -1155,6 +1155,16 @@
           },
           "User": {
             "fields": {
+              "consentedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -1243,6 +1253,9 @@
             },
             "storage": {
               "fields": {
+                "consentedAt": {
+                  "column": "consentedAt"
+                },
                 "createdAt": {
                   "column": "createdAt"
                 },
@@ -2101,6 +2114,14 @@
             },
             "User": {
               "columns": {
+                "consentedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -2270,7 +2291,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "d44c349f125e9b2f804bba3dff922453003fb46b033538214c3c0727fa93bc52"
+    "storageHash": "484a3a417b78ecec33cc52ce6aac070e4745e97f474c540f291866b25dce988e"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

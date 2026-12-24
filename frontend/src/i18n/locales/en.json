@@ -59,7 +59,8 @@
       "scanAgain": "Scan again",
       "tryAgain": "Try again",
       "cameraDenied": "Camera access is blocked. Allow it in your browser settings to scan.",
-      "cameraUnavailable": "No camera is available on this device."
+      "cameraUnavailable": "No camera is available on this device.",
+      "source": "Source: {{source}}"
     },
     "quickAdd": {
       "name": "Quick add",
@@ -75,7 +76,23 @@
   "account": {
     "signedInAs": "Signed in as",
     "signOut": "Sign out",
-    "offline": "You're offline. You stay signed in."
+    "offline": "You're offline. You stay signed in.",
+    "dataHeading": "Your data",
+    "export": "Export my data",
+    "exportHint": "A JSON file with your food log and weights.",
+    "exporting": "Preparing…",
+    "exportFailed": "The export failed. Try again.",
+    "delete": "Delete account",
+    "deleteHint": "Deletes your account and everything in it, here and on our server.",
+    "deleteTitle": "Delete your account?",
+    "deleteBody": "Your account, food log and weights will be deleted from our server and from this device. This can't be undone. Export your data first if you want to keep it.",
+    "deleteOffline": "You're offline. Connect to the internet to delete your account.",
+    "deleteFailed": "The account couldn't be deleted. Try again.",
+    "deleteConfirm": "Delete",
+    "deleting": "Deleting…",
+    "cancel": "Cancel",
+    "aboutHeading": "About",
+    "legal": "Privacy policy & terms"
   },
   "login": {
     "title": "Sign in",
@@ -89,6 +106,7 @@
     "changeEmail": "Change email",
     "resendCode": "Resend code",
     "resendIn": "Resend in {{seconds}}s",
+    "consent": "I agree to the <link>privacy policy and terms</link>, and to Scale storing the food and weights I log, which are health data.",
     "errors": {
       "invalid_code": "That code is wrong or has expired.",
       "rate_limited": "Too many attempts. Wait a minute and try again.",
@@ -100,6 +118,56 @@
     "title": "Something went wrong",
     "body": "The app hit an unexpected error. Your logged food and weights are safe on this device. Reload to continue.",
     "reload": "Reload"
+  },
+  "legal": {
+    "title": "Privacy & terms",
+    "back": "Back",
+    "updated": "Last updated: {{date}}",
+    "privacy": "Privacy policy",
+    "who": {
+      "heading": "Who we are",
+      "body": "Scale is run by {{owner}}, who is responsible for your data (the data controller). Contact: {{contact}}."
+    },
+    "what": {
+      "heading": "What we store",
+      "account": "Your email address, to sign you in, and when you last agreed to this policy.",
+      "sessions": "For each device you sign in on: a random session key (we keep only a fingerprint of it), the browser's name, and when it was last used.",
+      "health": "The food you log (name, brand, quantity, calories, macros, date and time) and your weights. This is health data: we only store it with the explicit consent you give when you sign in.",
+      "codes": "The sign-in codes we email you, kept only as a fingerprint and valid for 15 minutes."
+    },
+    "why": {
+      "heading": "Why",
+      "body": "Only to run the app: to sign you in and to keep your log the same on all your devices. No ads, no analytics, no tracking. Your data is never sold or shared for marketing.",
+      "basis": "Legal basis (GDPR): your consent (articles 6(1)(a) and 9(2)(a)) and providing the service you signed up for (article 6(1)(b))."
+    },
+    "where": {
+      "heading": "Where it goes",
+      "server": "Our server and database, hosted by {{hosting}}.",
+      "resend": "Resend, a company in the United States, sends the sign-in emails: it receives your email address and the code.",
+      "openFoodFacts": "When you search or scan, your device asks Open Food Facts directly. It sees your search or the barcode and your IP address, but not your account.",
+      "device": "Your device keeps a copy of your log, so the app works offline. It's deleted with your account."
+    },
+    "cookies": {
+      "heading": "Cookies",
+      "body": "One cookie keeps you signed in, and another remembers your language if you choose one. Both are needed for the app to work. There are no tracking cookies."
+    },
+    "retention": {
+      "heading": "How long we keep it",
+      "body": "Until you delete your account. A device's session ends after 90 days without use."
+    },
+    "rights": {
+      "heading": "Your rights",
+      "body": "You can see and correct your data in the app, export it (More → Export my data), and delete your account with everything in it (More → Delete account), which also withdraws your consent. For anything else, write to {{contact}}.",
+      "complaint": "You can also complain to the data protection authority of your country."
+    },
+    "termsHeading": "Terms of use",
+    "terms": {
+      "asIs": "Scale is provided as is, without any warranty. It may change or stop at any time.",
+      "notMedical": "Nutrition values come from public databases and from the contributors of Open Food Facts, and can be wrong. Scale is not a medical device and doesn't give medical advice: talk to a professional before changing your diet.",
+      "use": "Your account is for you alone. Don't misuse the service, for example with automated requests."
+    },
+    "sourcesHeading": "Data sources",
+    "sources": "Ingredients come from <usda>USDA FoodData Central</usda> (public domain). Products come from <off>Open Food Facts</off>, available under the <odbl>Open Database License</odbl>."
   },
   "day": {
     "today": "Today",
@@ -114,7 +182,17 @@
     "readFailed": "This day couldn't be read from this device's storage. Reload the app to try again.",
     "delete": "Delete",
     "deleteFailed": "The food couldn't be deleted. Try again.",
-    "addFoodAt": "Add food at {{time}}"
+    "addFoodAt": "Add food at {{time}}",
+    "edit": {
+      "title": "Edit food",
+      "grams": "Quantity",
+      "date": "Date",
+      "time": "Time",
+      "cancel": "Cancel",
+      "save": "Save",
+      "delete": "Delete this food",
+      "saveFailed": "The changes couldn't be saved on this device. Try again."
+    }
   },
   "weight": {
     "title": "Log weight",

@@ -170,7 +170,46 @@ export async function deleteEntry(id: string): Promise<void> {
   writeListeners.forEach((fn) => fn())
 }
 
-/** Calls `fn` after each log or delete made on this device, once it is on disk. */
+/** What can change in a logged entry. All three are given, changed or not. */
+export type EntryChanges = Pick<FoodLogEntry, 'date' | 'time' | 'grams'>
+
+/**
+ * Changes the quantity, day or time of an entry. A new date moves it to another day: out of
+ * the old one, into the new one if that day is in memory (otherwise it finds it on disk).
+ */
+export async function updateEntry(id: string, changes: EntryChanges): Promise<void> {
+  const userId = currentUserId()
+  const now = Date.now()
+
+  writeCount++
+  for (const key of days.keys()) {
+    const day = entriesOf(key)
+    const entry = key.startsWith(`${userId}:`) ? day?.find((entry) => entry.id === id) : undefined
+    if (!day || !entry) continue
+    const edited: FoodLogEntry = { ...entry, ...changes, updatedAt: now }
+    setDay(key, { status: 'ready', entries: day.filter((entry) => entry.id !== id) })
+    // Read after the line above: on the same day, it is the list without the old copy.
+    const target = dayKey(userId, edited.date)
+    const targetDay = entriesOf(target)
+    if (targetDay) setDay(target, { status: 'ready', entries: [...targetDay, edited].sort(byTime) })
+    break
+  }
+
+  try {
+    await transaction('foodLog', 'readwrite', async (tx) => {
+      const store = tx.objectStore('foodLog')
+      const entry = await request<StoredEntry | undefined>(store.get(id))
+      if (!entry || entry.userId !== userId || entry.deletedAt !== null) return
+      store.put({ ...entry, ...changes, updatedAt: now, synced: 0 } satisfies StoredEntry)
+    })
+  } catch (error) {
+    await rollback(userId)
+    throw error
+  }
+  writeListeners.forEach((fn) => fn())
+}
+
+/** Calls `fn` after each log, edit or delete made on this device, once it is on disk. */
 export function onLocalWrite(fn: () => void): () => void {
   writeListeners.add(fn)
   return () => writeListeners.delete(fn)
