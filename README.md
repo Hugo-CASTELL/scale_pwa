@@ -17,6 +17,34 @@ Builds and runs the whole stack from `compose.prod.yaml`: Postgres, the compiled
 
 Settings live in `.env.prod`, created from `.env.prod.example` on first run. The prod database is separate from the dev one.
 
+### Cloudflare Tunnel (public access)
+The app is published through a [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/): the `cloudflared` service connects out to Cloudflare, so no port is opened on the server or the router. Cloudflare serves HTTPS; inside Docker, traffic stays on this machine in plain HTTP.
+
+1. In Cloudflare Zero Trust → Networks → Tunnels, create a tunnel and copy its token into `TUNNEL_TOKEN` in `.env.prod`. `./prod.sh` then starts `cloudflared` too.
+2. Add a public hostname to the tunnel, with the service `http://frontend:80`.
+3. For that zone, turn off Rocket Loader and Email Address Obfuscation: they rewrite the app's HTML and JS. Don't add a "Cache Everything" rule: `/api` and `index.html` must not be cached. HSTS and "Always Use HTTPS" can be turned on.
+
+Keep `COOKIE_SECURE=true`: the browser sees HTTPS. nginx takes the visitor's address from `CF-Connecting-IP`, for the sign-in rate limits; that's why its port is bound to `127.0.0.1` only.
+
+### Backups
+The `backup` service dumps the database every day at 03:00 UTC into `BACKUP_DIR` (`./backups` by default), and deletes dumps older than `BACKUP_KEEP_DAYS` (14). The USDA tables are dumped empty: `usda-sync` imports them again after a restore.
+
+- `./prod.sh backup`: make a dump now.
+- `./prod.sh restore backups/scale-<date>.dump`: replace the database with a dump (asks first).
+
+The dumps contain users' health data, and they're only on this server. Copy them elsewhere encrypted, e.g. with `age` or an rclone `crypt` remote, and test a restore from time to time.
+
+## Database migrations
+
+The schema is `backend/src/prisma/contract.prisma`. Changes reach the databases through migrations (`backend/migrations/`), the same ones in dev and prod: `./dev.sh` and the prod backend run `prisma db migrate` when they start. To change the schema, in `backend/`:
+
+1. Edit `contract.prisma`.
+2. `pnpm prisma contract emit`
+3. `pnpm prisma migration plan --name <what-changed>`. If the change would lose data, it asks you to confirm with `--rename` or `--delete`.
+4. `pnpm prisma db migrate`, then commit the new folder under `backend/migrations/app/` and its snapshot under `backend/migrations/snapshots/`.
+
+Don't use `prisma db update`: it changes the database without a migration, so prod would never get the change.
+
 ## USDA foods
 
 Two tables are filled from [USDA FoodData Central](https://fdc.nal.usda.gov/download-datasets). No API key is needed.

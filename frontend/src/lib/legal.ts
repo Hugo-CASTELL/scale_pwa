@@ -4,9 +4,9 @@
  * Change `updated` whenever the policy's text changes.
  */
 export const LEGAL = {
-  owner: 'TODO: your name or company',
-  contact: 'TODO: a contact email address',
-  hosting: 'TODO: your hosting provider and country',
+  owner: 'Hugo CASTELL',
+  contact: 'hugo.castell@outlook.fr',
+  hosting: 'Hostinger, France',
   updated: '2026-12-24',
 } as const
 

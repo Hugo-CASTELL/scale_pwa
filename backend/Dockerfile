@@ -21,6 +21,7 @@ FROM base AS runtime
 ENV NODE_ENV=production
 COPY backend/prisma.config.ts ./
 COPY backend/src/prisma ./src/prisma
+COPY backend/migrations ./migrations
 COPY --from=build /app/backend/dist ./dist
 COPY backend/docker-entrypoint.sh backend/crontab ./
 EXPOSE 3000

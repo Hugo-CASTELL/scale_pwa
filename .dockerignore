@@ -7,7 +7,7 @@ postgres
 **/*.log
 **/.env
 **/.env.*
-backend/migrations
+backend/migrations/app/refs
 backend/.agents
 backend/.claude
 backend/.cursor

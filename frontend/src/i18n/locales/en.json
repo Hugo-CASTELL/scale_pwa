@@ -143,6 +143,7 @@
     "where": {
       "heading": "Where it goes",
       "server": "Our server and database, hosted by {{hosting}}.",
+      "cloudflare": "Cloudflare, a company in the United States, carries all traffic between your device and our server. It protects the connection with HTTPS, and handles it under its data processing terms.",
       "resend": "Resend, a company in the United States, sends the sign-in emails: it receives your email address and the code.",
       "openFoodFacts": "When you search or scan, your device asks Open Food Facts directly. It sees your search or the barcode and your IP address, but not your account.",
       "device": "Your device keeps a copy of your log, so the app works offline. It's deleted with your account."

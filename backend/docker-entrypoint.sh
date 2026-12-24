@@ -1,6 +1,6 @@
 #!/bin/sh
 set -e
-# Bring the database schema in line with the Prisma contract, then start the server.
-# Once real migrations exist (prisma migration plan), switch this to `prisma db migrate`.
-pnpm prisma db update --no-advance-ref --no-interactive
+# Apply the migrations the database hasn't run yet (backend/migrations), then start the
+# server. Only planned migrations run: never `db update`, which could drop data to match.
+pnpm prisma db migrate --no-advance-ref
 exec node dist/index.js

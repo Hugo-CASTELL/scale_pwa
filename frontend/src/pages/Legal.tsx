@@ -18,7 +18,7 @@ const PRIVACY: { heading: ParseKeys; paragraphs: ParseKeys[]; list?: true }[] = 
   { heading: 'legal.why.heading', paragraphs: ['legal.why.body', 'legal.why.basis'] },
   {
     heading: 'legal.where.heading',
-    paragraphs: ['legal.where.server', 'legal.where.resend', 'legal.where.openFoodFacts', 'legal.where.device'],
+    paragraphs: ['legal.where.server', 'legal.where.cloudflare', 'legal.where.resend', 'legal.where.openFoodFacts', 'legal.where.device'],
     list: true,
   },
   { heading: 'legal.cookies.heading', paragraphs: ['legal.cookies.body'] },

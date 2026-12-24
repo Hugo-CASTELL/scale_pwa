@@ -58,10 +58,47 @@ services:
       context: .
       dockerfile: frontend/Dockerfile
     restart: unless-stopped
+    # Loopback only, for testing on this machine. The public way in is the tunnel: an open
+    # port would let anyone send a fake CF-Connecting-IP (see nginx.conf).
     ports:
-      - "${APP_PORT:-8080}:80"
+      - "127.0.0.1:${APP_PORT:-8080}:80"
     depends_on:
       backend:
+        condition: service_healthy
+
+  # The public entry: a Cloudflare Tunnel to nginx (README, "Cloudflare Tunnel"). It connects
+  # out to Cloudflare, so no port is opened. ./prod.sh starts it when TUNNEL_TOKEN is set.
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.2
+    profiles: [tunnel]
+    restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on:
+      - frontend
+
+  # Dumps the database every day at 03:00 UTC into BACKUP_DIR (backup/backup.sh), before the
+  # USDA sync at 04:00. Same image as postgres, so pg_dump matches the server's version.
+  backup:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    init: true
+    entrypoint:
+      - sh
+      - -c
+      - echo '0 3 * * * sh /backup/backup.sh >/proc/1/fd/1 2>/proc/1/fd/2' | crontab - && exec crond -f
+    environment:
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+    volumes:
+      - ./backup:/backup:ro
+      - ${BACKUP_DIR:-./backups}:/backups
+    depends_on:
+      postgres:
         condition: service_healthy
 
 volumes:
