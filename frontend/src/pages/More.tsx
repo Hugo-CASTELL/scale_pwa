@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, Download, LogOut, Scale, Trash2, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Dialog, DialogTrigger, Heading } from 'react-aria-components'
+import { Button as AriaButton, Dialog, DialogTrigger, Heading } from 'react-aria-components'
 import { Link } from 'react-router'
 import { deleteAccount, logout, useMe } from '../lib/auth'
 import { readUserData } from '../lib/localData'
@@ -15,15 +15,61 @@ import Dot from '../components/Dot'
 
 function Section({ title, children }: { title?: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border border-line p-4">
+    <section>
       {title && (
-        <h2 className="font-display text-xl font-semibold tracking-[-0.03em]">
+        <h2 className="font-display text-xl font-semibold tracking-[-0.03em] mb-2">
           {title}
           <Dot />
         </h2>
       )}
+      <div className="flex flex-col gap-4 rounded-2xl bg-field p-4 *:not-last:border-b *:not-last:border-line *:not-last:pb-4">
       {children}
+      </div>
     </section>
+  )
+}
+
+type MenuRowProps = {
+  icon: LucideIcon
+  label: string
+  tone?: 'default' | 'danger'
+} & (
+  | { to: string; state?: unknown; onPress?: never; isDisabled?: never }
+  | { to?: never; state?: never; onPress?: () => void; isDisabled?: boolean }
+)
+
+const rowClass = '-mx-1 flex w-full items-center gap-3 rounded-sm px-1 py-1 text-left outline-none transition duration-150'
+
+/** Settings row: icon, label, then a chevron when it opens a page (nothing for an action). */
+function MenuRow({ icon: Icon, label, tone = 'default', to, state, onPress, isDisabled }: MenuRowProps) {
+  const danger = tone === 'danger'
+  const inner = (
+    <>
+      <Icon aria-hidden className={`size-5 shrink-0 ${danger ? 'text-alert' : 'text-ink-2'}`} />
+      <span className={`flex-1 ${danger ? 'text-alert' : ''}`}>{label}</span>
+      {to && <ChevronRight aria-hidden className="size-5 shrink-0 text-ink-2" />}
+    </>
+  )
+
+  if (to) {
+    return (
+      <Link
+        to={to}
+        state={state}
+        className={`${rowClass} focus-visible:outline-2 focus-visible:outline-accent active:opacity-70`}
+      >
+        {inner}
+      </Link>
+    )
+  }
+  return (
+    <AriaButton
+      onPress={onPress}
+      isDisabled={isDisabled}
+      className={`${rowClass} data-[focus-visible]:outline-2 data-[focus-visible]:outline-accent data-[pressed]:opacity-70 data-[disabled]:opacity-50`}
+    >
+      {inner}
+    </AriaButton>
   )
 }
 
@@ -75,12 +121,15 @@ function ExportButton() {
 
   return (
     <div className="flex flex-col gap-1">
-      <Button variant="secondary" className="w-full py-2!" isDisabled={busy} onPress={() => void exportData()}>
-        {busy ? t('account.exporting') : t('account.export')}
-      </Button>
-      <p className="text-xs text-ink-2">{t('account.exportHint')}</p>
+      <MenuRow
+        icon={Download}
+        label={busy ? t('account.exporting') : t('account.export')}
+        isDisabled={busy}
+        onPress={() => void exportData()}
+      />
+      <p className="pl-8 text-xs text-ink-2">{t('account.exportHint')}</p>
       {failed && (
-        <p role="alert" className="text-sm text-alert">
+        <p role="alert" className="pl-8 text-sm text-alert">
           {t('account.exportFailed')}
         </p>
       )}
@@ -137,44 +186,39 @@ export default function More() {
 
   return (
     <main className="flex flex-1 flex-col gap-6 px-page py-6">
-      <Section>
+      <div className="flex items-center gap-4">
+        <div className="h-12 w-12 shrink-0 rounded-full bg-field flex items-center justify-center font-display text-lg text-ink-2">
+          <p className="font-extrabold">{me.email.substring(0, 2).toUpperCase()}</p>
+        </div>
         <div className="min-w-0">
           <p className="text-sm text-ink-2">{t('account.signedInAs')}</p>
           <p className="truncate font-semibold">{me.email}</p>
         </div>
+      </div>
+
+      <Section title={t('account.accountHeading')}>
         {/* Works offline too: the server is told on the next connection (auth.ts). */}
-        <Button variant="secondary" className="w-full py-2!" onPress={() => void logout()}>
-          {t('account.signOut')}
-        </Button>
+        <MenuRow icon={LogOut} label={t('account.signOut')} onPress={() => void logout()} />
       </Section>
 
       <Section title={t('account.dataHeading')}>
         <ExportButton />
         <div className="flex flex-col gap-1">
           <DialogTrigger>
-            <Button variant="secondary" className="w-full py-2! text-alert">
-              {t('account.delete')}
-            </Button>
+            <MenuRow icon={Trash2} label={t('account.delete')} tone="danger" />
             <CenteredModal>
               <Dialog role="alertdialog" className="outline-none">
                 {({ close }) => <DeleteAccountForm close={close} />}
               </Dialog>
             </CenteredModal>
           </DialogTrigger>
-          <p className="text-xs text-ink-2">{t('account.deleteHint')}</p>
+          <p className="pl-8 text-xs text-ink-2">{t('account.deleteHint')}</p>
         </div>
       </Section>
 
       <Section title={t('account.aboutHeading')}>
         <DataSources className="text-sm text-ink-2" />
-        <Link
-          to="/legal"
-          state={{ fromApp: true }}
-          className="-mx-1 flex items-center justify-between rounded-sm px-1 py-1 outline-none focus-visible:outline-2 focus-visible:outline-accent"
-        >
-          {t('account.legal')}
-          <ChevronRight aria-hidden className="size-5 text-ink-2" />
-        </Link>
+        <MenuRow icon={Scale} label={t('account.legal')} to="/legal" state={{ fromApp: true }} />
       </Section>
     </main>
   )

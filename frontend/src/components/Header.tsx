@@ -30,7 +30,7 @@ export default function Header() {
   return (
     <header className="sticky w-full top-0 z-10 bg-paper pt-[env(safe-area-inset-top)]">
       {/* Fixed height (--header-h in style.css): sticky bars of the pages go right under it. */}
-      <h1 className="h-13 truncate px-page font-display text-2xl leading-13 font-semibold tracking-[-0.04em] text-ink">
+      <h1 className="h-13 truncate px-page font-display text-2xl leading-13 font-extrabold tracking-[-0.04em] text-ink">
         {title}
         <Dot />
       </h1>

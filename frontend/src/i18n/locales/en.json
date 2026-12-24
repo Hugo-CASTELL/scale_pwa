@@ -77,6 +77,7 @@
     "signedInAs": "Signed in as",
     "signOut": "Sign out",
     "offline": "You're offline. You stay signed in.",
+    "accountHeading": "Your account",
     "dataHeading": "Your data",
     "export": "Export my data",
     "exportHint": "A JSON file with your food log and weights.",
