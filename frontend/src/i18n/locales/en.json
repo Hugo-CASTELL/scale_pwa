@@ -206,6 +206,7 @@
     "saveFailed": "The weight couldn't be saved on this device. Try again."
   },
   "track": {
+    "graphsHeading": "Your graphs",
     "weightTrend": "Weight trend",
     "kg": "{{value}} kg",
     "trend": "Trend",

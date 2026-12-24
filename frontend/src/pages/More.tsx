@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { ChevronRight, Download, LogOut, Scale, Trash2, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button as AriaButton, Dialog, DialogTrigger, Heading } from 'react-aria-components'
@@ -11,23 +11,7 @@ import { useOnline } from '../lib/useOnline'
 import { Button } from '../components/Buttons'
 import CenteredModal from '../components/CenteredModal'
 import DataSources from '../components/DataSources'
-import Dot from '../components/Dot'
-
-function Section({ title, children }: { title?: string; children: ReactNode }) {
-  return (
-    <section>
-      {title && (
-        <h2 className="font-display text-xl font-semibold tracking-[-0.03em] mb-2">
-          {title}
-          <Dot />
-        </h2>
-      )}
-      <div className="flex flex-col gap-4 rounded-2xl bg-field p-4 *:not-last:border-b *:not-last:border-line *:not-last:pb-4">
-      {children}
-      </div>
-    </section>
-  )
-}
+import Section from '../components/Section'
 
 type MenuRowProps = {
   icon: LucideIcon
