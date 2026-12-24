@@ -52,7 +52,7 @@ export default function SearchSheet({ onToggle, onAdd, selectedCodes }: SearchSh
         setTab(key)
         setExpanded(true)
       }}
-      className="shrink-0 rounded-t-2xl border border-b-0 border-line bg-paper pb-[env(safe-area-inset-bottom)]"
+      className="shrink-0 rounded-t-[28px] border border-b-0 border-line bg-paper pb-[env(safe-area-inset-bottom)]"
     >
       <TabList ref={tabListRef} aria-label={t('search.tabsLabel')} className="flex h-16">
         {tabs.map(({ id, icon: Icon, titleKey }) => (

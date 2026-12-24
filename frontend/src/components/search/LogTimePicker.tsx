@@ -31,7 +31,7 @@ export default function LogTimePicker({ date, time, onChange }: LogTimePickerPro
         variant="secondary"
         aria-expanded={open}
         onPress={() => setOpen((open) => !open)}
-        className="flex items-center gap-1.5 rounded-full! text-sm"
+        className="flex items-center gap-1.5 text-sm"
       >
         <Clock aria-hidden className="size-4" />
         <span className="sr-only">{t('search.logTime.label')} </span>

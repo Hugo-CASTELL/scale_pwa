@@ -5,6 +5,7 @@ import { requestCode, verifyCode, type AuthError } from '../lib/auth'
 import { useOnline } from '../lib/useOnline'
 import { Button } from '../components/Buttons'
 import TextInput from '../components/TextInput'
+import Dot from '../components/Dot'
 
 const RESEND_AFTER_S = 60
 
@@ -54,10 +55,13 @@ export function LoginScreen() {
 
   return (
     <main className="flex flex-1 flex-col justify-center gap-6 px-page pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-      <h1 className="text-3xl font-display font-bold">{t('login.title')}</h1>
+      <h1 className="font-display text-4xl font-semibold tracking-[-0.045em]">
+        {t('login.title')}
+        <Dot />
+      </h1>
 
       {!online && (
-        <p className="rounded-lg bg-alert-soft p-3 text-alert">{t('login.errors.offline')}</p>
+        <p className="rounded-xl bg-alert-soft p-3 text-alert">{t('login.errors.offline')}</p>
       )}
 
       {step === 'email' ? (
@@ -82,9 +86,10 @@ export function LoginScreen() {
             />
             <span>
               <Trans
+                // Not <link>: i18next takes it for the empty HTML element and drops its text.
                 i18nKey="login.consent"
                 components={{
-                  link: <Link to="/legal" state={{ fromApp: true }} className="text-accent underline" />,
+                  policy: <Link to="/legal" state={{ fromApp: true }} className="text-accent underline" />,
                 }}
               />
             </span>

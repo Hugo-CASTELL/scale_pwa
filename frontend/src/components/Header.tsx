@@ -3,6 +3,7 @@ import type { ParseKeys } from "i18next"
 import { useTranslation } from "react-i18next"
 import { useMatches } from "react-router"
 import { useDayName, useLogDate } from "../lib/useLogDate"
+import Dot from "./Dot"
 
 /**
  * Route `handle` read by the Header: which translation names the page. With
@@ -29,10 +30,9 @@ export default function Header() {
   return (
     <header className="sticky w-full top-0 z-10 bg-paper pt-[env(safe-area-inset-top)]">
       {/* Fixed height (--header-h in style.css): sticky bars of the pages go right under it. */}
-      <h1 className="h-13 truncate px-page leading-13 \
-                     text-xl text-ink font-black font-display \
-                     uppercase tracking-wide">
+      <h1 className="h-13 truncate px-page font-display text-2xl leading-13 font-semibold tracking-[-0.04em] text-ink">
         {title}
+        <Dot />
       </h1>
     </header>
   )

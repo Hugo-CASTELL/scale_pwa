@@ -32,7 +32,7 @@ function FoodRow({ food, selected, onPress }: FoodRowProps) {
     <li>
       <Button
         onPress={onPress}
-        className="flex w-full items-center gap-3 rounded-lg py-3 outline-none transition duration-150 data-[hovered]:bg-field data-[focus-visible]:outline-2 data-[focus-visible]:-outline-offset-2 data-[focus-visible]:outline-accent"
+        className="flex w-full items-center gap-3 rounded-xl py-3 outline-none transition duration-150 data-[hovered]:bg-field data-[focus-visible]:outline-2 data-[focus-visible]:-outline-offset-2 data-[focus-visible]:outline-accent"
       >
         <FoodInfo food={food} />
         {selected && (

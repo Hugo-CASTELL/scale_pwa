@@ -106,7 +106,7 @@
     "changeEmail": "Change email",
     "resendCode": "Resend code",
     "resendIn": "Resend in {{seconds}}s",
-    "consent": "I agree to the <link>privacy policy and terms</link>, and to Scale storing the food and weights I log, which are health data.",
+    "consent": "I agree to the <policy>privacy policy and terms</policy>, and to Scale storing the food and weights I log, which are health data.",
     "errors": {
       "invalid_code": "That code is wrong or has expired.",
       "rate_limited": "Too many attempts. Wait a minute and try again.",

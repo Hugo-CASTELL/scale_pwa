@@ -129,12 +129,12 @@ export default function FoodLog() {
       </div>
 
       {day.status === 'error' && (
-        <p role="alert" className="mx-page rounded-lg bg-alert-soft p-3 text-sm text-alert">
+        <p role="alert" className="mx-page rounded-xl bg-alert-soft p-3 text-sm text-alert">
           {t('foodLog.readFailed')}
         </p>
       )}
       {deleteFailed && (
-        <p role="alert" className="mx-page rounded-lg bg-alert-soft p-3 text-sm text-alert">
+        <p role="alert" className="mx-page rounded-xl bg-alert-soft p-3 text-sm text-alert">
           {t('foodLog.deleteFailed')}
         </p>
       )}

@@ -88,12 +88,12 @@ export function Scanner({ onCode, paused = false }: ScannerProps) {
   }
 
   return (
-    <div className="relative w-full overflow-hidden rounded-2xl bg-black">
+    <div className="relative w-full overflow-hidden rounded-3xl bg-black">
       <video ref={video} playsInline muted aria-label={t('search.scan.camera')} className="block max-h-[35svh] w-full object-cover" />
       {/* Aiming frame: its huge shadow dims everything around it, clipped by the parent. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute top-1/2 left-1/2 aspect-2/1 w-4/5 -translate-1/2 rounded-xl border-2 border-white shadow-[0_0_0_100vmax_rgb(0_0_0/0.5)]"
+        className="pointer-events-none absolute top-1/2 left-1/2 aspect-2/1 w-4/5 -translate-1/2 rounded-2xl border-2 border-white shadow-[0_0_0_100vmax_rgb(0_0_0/0.5)]"
       />
     </div>
   )

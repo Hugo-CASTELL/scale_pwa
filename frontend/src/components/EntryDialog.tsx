@@ -8,6 +8,7 @@ import { parseDecimal } from '../lib/parseDecimal'
 import { isQuickAdd } from '../lib/quickAdd'
 import { Button } from './Buttons'
 import CenteredModal from './CenteredModal'
+import Dot from './Dot'
 import { GRAMS_PATTERN } from './search/FoodEntry'
 import FoodInfo from './search/FoodInfo'
 import TextInput from './TextInput'
@@ -48,8 +49,9 @@ function EntryForm({ entry, close }: { entry: FoodLogEntry; close: () => void })
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
-      <Heading slot="title" className="font-display text-xl font-bold">
+      <Heading slot="title" className="font-display text-2xl font-semibold tracking-[-0.03em]">
         {t('foodLog.edit.title')}
+        <Dot />
       </Heading>
       <FoodInfo food={scaleFood(entry, grams ?? 0)} scaled />
       {!quick && (
@@ -90,7 +92,7 @@ function EntryForm({ entry, close }: { entry: FoodLogEntry; close: () => void })
         </label>
       </div>
       {failed && (
-        <p role="alert" className="rounded-lg bg-alert-soft px-3 py-2 text-sm text-alert">
+        <p role="alert" className="rounded-xl bg-alert-soft px-3 py-2 text-sm text-alert">
           {t(failed === 'save' ? 'foodLog.edit.saveFailed' : 'foodLog.deleteFailed')}
         </p>
       )}

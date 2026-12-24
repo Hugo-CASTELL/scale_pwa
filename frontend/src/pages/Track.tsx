@@ -70,10 +70,10 @@ function WeightSection() {
 
   if (weights.status === 'loading') return null
   if (weights.status === 'error') {
-    return <p className="rounded-lg bg-alert-soft p-3 text-sm text-alert">{t('track.readFailed')}</p>
+    return <p className="rounded-xl bg-alert-soft p-3 text-sm text-alert">{t('track.readFailed')}</p>
   }
   if (allPoints.length === 0) {
-    return <p className="rounded-lg border border-line p-4 text-sm text-ink-2">{t('track.empty')}</p>
+    return <p className="rounded-2xl border border-line p-4 text-sm text-ink-2">{t('track.empty')}</p>
   }
 
   const today = dayNumber(todayLocal())
@@ -92,7 +92,7 @@ function WeightSection() {
       <RangePicker range={range} onChange={setRange} />
 
       {points.length === 0 ? (
-        <p className="rounded-lg border border-line p-4 text-sm text-ink-2">{t('track.emptyRange')}</p>
+        <p className="rounded-2xl border border-line p-4 text-sm text-ink-2">{t('track.emptyRange')}</p>
       ) : (
         <WeightChart points={points} fromDay={fromDay} toDay={lastDay} showScale={showScale} />
       )}

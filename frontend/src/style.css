@@ -2,45 +2,36 @@
 @import "@fontsource-variable/host-grotesk";
 @import "@fontsource-variable/bricolage-grotesque";
 
-/* Light by default, dark when the system asks for it. */
+/*
+ * Plum on a faintly pink paper, plum-tinted inks. Light by default, dark when the system asks
+ * for it. Contrast ratios are for text on paper (on field, ink-2 is 5.7:1 light, 7.1:1 dark).
+ */
 :root {
   color-scheme: light dark;
-  --paper: #f8f5ee;
-  --ink: #161514;
-  --ink-2: #5f5b55; /* 6.2:1 on paper */
-  --line: #ddd2bf;
-  --field: #f1ebe0;
-  --accent: #0f7a77; /* 4.7:1 on paper */
-  --accent-soft: #d9ece8;
-  --warm: #e9b44c;
-  --alert: #a8432d;
-  --alert-soft: #f6e2da;
-  --panel: #ebe3d3;
-  --panel-ink: #161514;
-  --panel-ink-2: #57534c; /* 6.0:1 on panel */
-  --panel-line: #d3c7b0;
-  --panel-warm: #7a4f06; /* warm as text on the panel, 5.6:1 */
-  --panel-shadow: rgb(60 45 20 / 0.25);
+  --paper: #f8f5f7;
+  --ink: #1b1620;
+  --ink-2: #615a63; /* 6.2:1 */
+  --line: #e2d8e1;
+  --field: #f1ebf0;
+  --accent: #7a3e8f; /* 6.7:1, and paper on it too */
+  --accent-soft: #efe2f3;
+  --warm: #e0a33a;
+  --alert: #a61e3a; /* 6.8:1, a crimson clearly apart from the plum */
+  --alert-soft: #fae3e7;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #0f0e0d;
-    --ink: #f3eee5;
-    --ink-2: #a9a39a;
-    --line: #34322f;
-    --field: #1a1917;
-    --accent: #45c4be;
-    --accent-soft: #10302e;
+    --paper: #121014;
+    --ink: #f3edf4;
+    --ink-2: #aaa2ad; /* 7.6:1 */
+    --line: #352e38;
+    --field: #1c181f;
+    --accent: #d39be6; /* 8.6:1 */
+    --accent-soft: #2d1b35;
     --warm: #efbf5b;
-    --alert: #e59a86;
-    --alert-soft: #3a1d16;
-    --panel: #1d1c1a;
-    --panel-ink: #f3eee5;
-    --panel-ink-2: #b3ada4;
-    --panel-line: #3d3b38;
-    --panel-warm: #efbf5b;
-    --panel-shadow: rgb(0 0 0 / 0.5);
+    --alert: #f29aa9; /* 9.0:1 */
+    --alert-soft: #3b1720;
   }
 }
 
@@ -55,11 +46,6 @@
   --color-warm: var(--warm);
   --color-alert: var(--alert);
   --color-alert-soft: var(--alert-soft);
-  --color-panel: var(--panel);
-  --color-panel-ink: var(--panel-ink);
-  --color-panel-ink-2: var(--panel-ink-2);
-  --color-panel-line: var(--panel-line);
-  --color-panel-warm: var(--panel-warm);
   --font-sans: "Host Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Bricolage Grotesque Variable", "Host Grotesk Variable", ui-sans-serif, sans-serif;
 }

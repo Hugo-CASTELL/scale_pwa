@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router'
 import { CircleButton } from '../components/Buttons'
 import DataSources from '../components/DataSources'
+import Dot from '../components/Dot'
 import { LEGAL } from '../lib/legal'
 
 /** Each section: its heading, then its paragraphs (or list items, with `list`). */
@@ -52,12 +53,18 @@ export default function Legal() {
     <main className="flex flex-1 flex-col gap-6 px-page pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
       <header className="flex items-center gap-2">
         <CircleButton variant="ghost" icon={ChevronLeft} label={t('legal.back')} onPress={back} className="-ml-2.5" />
-        <h1 className="font-display text-xl font-black tracking-wide uppercase">{t('legal.title')}</h1>
+        <h1 className="font-display text-2xl font-semibold tracking-[-0.04em]">
+          {t('legal.title')}
+          <Dot />
+        </h1>
       </header>
       <p className="text-sm text-ink-2">{t('legal.updated', { date: LEGAL.updated })}</p>
 
       <section className="flex flex-col gap-4">
-        <h2 className="font-display text-lg font-bold">{t('legal.privacy')}</h2>
+        <h2 className="font-display text-xl font-semibold tracking-[-0.03em]">
+          {t('legal.privacy')}
+          <Dot />
+        </h2>
         {PRIVACY.map(({ heading, paragraphs, list }) => (
           <div key={heading} className="flex flex-col gap-1.5">
             <h3 className="font-semibold">{t(heading)}</h3>
@@ -75,7 +82,10 @@ export default function Legal() {
       </section>
 
       <section className="flex flex-col gap-1.5">
-        <h2 className="mb-2.5 font-display text-lg font-bold">{t('legal.termsHeading')}</h2>
+        <h2 className="mb-2.5 font-display text-xl font-semibold tracking-[-0.03em]">
+          {t('legal.termsHeading')}
+          <Dot />
+        </h2>
         <ul className="flex list-disc flex-col gap-1.5 pl-5">
           {TERMS.map((key) => (
             <li key={key}>{t(key)}</li>
@@ -84,7 +94,10 @@ export default function Legal() {
       </section>
 
       <section className="flex flex-col gap-1.5">
-        <h2 className="mb-2.5 font-display text-lg font-bold">{t('legal.sourcesHeading')}</h2>
+        <h2 className="mb-2.5 font-display text-xl font-semibold tracking-[-0.03em]">
+          {t('legal.sourcesHeading')}
+          <Dot />
+        </h2>
         <DataSources />
       </section>
     </main>

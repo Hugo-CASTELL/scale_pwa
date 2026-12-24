@@ -51,7 +51,7 @@ export default function Footer() {
           <Link
             to="/search"
             state={{ fromApp: true }}
-            className="flex-1 rounded-lg border border-line bg-field px-3 py-2 text-ink-2 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="flex-1 rounded-full border border-line bg-field px-4 py-2 text-ink-2 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             {t('nav.searchFood')}
           </Link>

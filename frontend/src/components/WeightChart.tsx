@@ -116,7 +116,7 @@ export default function WeightChart({ points, fromDay, toDay, showScale }: Weigh
   return (
     <div
       ref={ref}
-      className="relative rounded-lg outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+      className="relative rounded-2xl outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
       tabIndex={0}
       role="group"
       aria-label={t('track.chartLabel')}

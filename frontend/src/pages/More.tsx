@@ -11,11 +11,17 @@ import { useOnline } from '../lib/useOnline'
 import { Button } from '../components/Buttons'
 import CenteredModal from '../components/CenteredModal'
 import DataSources from '../components/DataSources'
+import Dot from '../components/Dot'
 
 function Section({ title, children }: { title?: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-4 rounded-lg border border-line p-4">
-      {title && <h2 className="font-display text-lg font-bold">{title}</h2>}
+    <section className="flex flex-col gap-4 rounded-2xl border border-line p-4">
+      {title && (
+        <h2 className="font-display text-xl font-semibold tracking-[-0.03em]">
+          {title}
+          <Dot />
+        </h2>
+      )}
       {children}
     </section>
   )
@@ -103,13 +109,13 @@ function DeleteAccountForm({ close }: { close: () => void }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <Heading slot="title" className="font-display text-xl font-bold">
+      <Heading slot="title" className="font-display text-2xl font-semibold tracking-[-0.03em]">
         {t('account.deleteTitle')}
       </Heading>
       <p className="text-sm">{t('account.deleteBody')}</p>
-      {!online && <p className="rounded-lg bg-alert-soft px-3 py-2 text-sm text-alert">{t('account.deleteOffline')}</p>}
+      {!online && <p className="rounded-xl bg-alert-soft px-3 py-2 text-sm text-alert">{t('account.deleteOffline')}</p>}
       {failed && (
-        <p role="alert" className="rounded-lg bg-alert-soft px-3 py-2 text-sm text-alert">
+        <p role="alert" className="rounded-xl bg-alert-soft px-3 py-2 text-sm text-alert">
           {t('account.deleteFailed')}
         </p>
       )}

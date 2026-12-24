@@ -118,18 +118,18 @@ export default function Search() {
         <LogTimePicker date={date} time={time} onChange={setLogTime} />
       </div>
       {logFailed && (
-        <p role="alert" className="mx-page shrink-0 rounded-lg bg-alert-soft p-3 text-sm text-alert">
+        <p role="alert" className="mx-page shrink-0 rounded-xl bg-alert-soft p-3 text-sm text-alert">
           {t('search.logFailed')}
         </p>
       )}
       <div className="flex min-h-0 flex-1 flex-col px-page">
-        <section className="flex min-h-0 flex-1 flex-col overflow-y-auto rounded-lg border border-line scrollbar-none">
+        <section className="flex min-h-0 flex-1 flex-col overflow-y-auto rounded-2xl border border-line scrollbar-none">
           {entries.length === 0 ? (
             <p className="m-auto text-sm text-ink-2">{t('search.empty')}</p>
           ) : (
             <ul className="divide-y divide-line">
               {entries.map(({ food, grams }) => (
-                <li key={food.code} className="rounded-lg m-2">
+                <li key={food.code} className="m-2 rounded-xl">
                   <FoodEntry
                     food={food}
                     grams={grams}

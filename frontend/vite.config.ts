@@ -1,6 +1,5 @@
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { minimal2023Preset } from '@vite-pwa/assets-generator/config'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vite'
 
@@ -12,28 +11,19 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
-      // PNG icons for installing (iOS ignores SVG), made from icon.svg at build time, and their
-      // <link> tags added to index.html. No padding: icon.svg is full bleed, and its drawing
-      // already sits inside the maskable safe zone (the centre circle of 80%).
-      pwaAssets: {
-        image: 'public/icon.svg',
-        preset: {
-          ...minimal2023Preset,
-          transparent: { ...minimal2023Preset.transparent, padding: 0 },
-          maskable: { ...minimal2023Preset.maskable, padding: 0 },
-          apple: { ...minimal2023Preset.apple, padding: 0 },
-        },
-        overrideManifestIcons: true,
-        // index.html sets theme-color for light and dark already.
-        injectThemeColor: false,
-      },
       manifest: {
         name: 'Scale',
         short_name: 'Scale',
         start_url: '/',
         display: 'standalone',
-        background_color: '#f8f5ee',
-        theme_color: '#f8f5ee',
+        background_color: '#f8f5f7',
+        theme_color: '#f8f5f7',
+        // PNGs rendered from the SVGs in public/ by `pnpm icons` (scripts/icons.mjs).
+        icons: [
+          { src: '/pwa-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: '/pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: '/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
       },
       workbox: {
         // Precache the app shell so the PWA opens offline.

@@ -25,7 +25,7 @@ export default function CenteredModal({ children, isOpen, onOpenChange }: Center
     >
       <Modal
         className={[
-          'w-full max-w-xs rounded-2xl border border-line bg-paper p-6 shadow-xl',
+          'w-full max-w-xs rounded-[28px] border border-line bg-paper p-6 shadow-xl',
           'transition duration-150 data-[entering]:scale-95 data-[exiting]:scale-95',
         ].join(' ')}
       >

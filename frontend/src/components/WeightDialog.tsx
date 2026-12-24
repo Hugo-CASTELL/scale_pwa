@@ -7,6 +7,7 @@ import { parseDecimal } from '../lib/parseDecimal'
 import { logWeight, weightHint } from '../lib/weights'
 import { Button } from './Buttons'
 import CenteredModal from './CenteredModal'
+import Dot from './Dot'
 import TextInput from './TextInput'
 
 /** Up to 3 digits, then up to 2 decimals. A comma too: some keyboards only have that. */
@@ -58,8 +59,9 @@ function WeightForm({ close }: { close: () => void }) {
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
-      <Heading slot="title" className="font-display text-xl font-bold">
+      <Heading slot="title" className="font-display text-2xl font-semibold tracking-[-0.03em]">
         {t('weight.title')}
+        <Dot />
       </Heading>
       <label className="flex flex-col gap-1 text-sm text-ink-2">
         {t('weight.date')}
@@ -94,7 +96,7 @@ function WeightForm({ close }: { close: () => void }) {
         </span>
       </label>
       {failed && (
-        <p role="alert" className="rounded-lg bg-alert-soft px-3 py-2 text-sm text-alert">
+        <p role="alert" className="rounded-xl bg-alert-soft px-3 py-2 text-sm text-alert">
           {t('weight.saveFailed')}
         </p>
       )}
