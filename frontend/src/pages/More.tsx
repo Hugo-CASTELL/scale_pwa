@@ -1,8 +1,7 @@
 import { useState } from 'react'
-import { ChevronRight, Download, LogOut, Scale, Trash2, type LucideIcon } from 'lucide-react'
+import { Download, LogOut, Scale, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Button as AriaButton, Dialog, DialogTrigger, Heading } from 'react-aria-components'
-import { Link } from 'react-router'
+import { Dialog, DialogTrigger, Heading } from 'react-aria-components'
 import { deleteAccount, logout, useMe } from '../lib/auth'
 import { readUserData } from '../lib/localData'
 import { todayLocal } from '../lib/logTime'
@@ -11,51 +10,9 @@ import { useOnline } from '../lib/useOnline'
 import { Button } from '../components/Buttons'
 import CenteredModal from '../components/CenteredModal'
 import DataSources from '../components/DataSources'
+import MenuRow from '../components/MenuRow'
+import QuizLinks from '../components/QuizLinks'
 import Section from '../components/Section'
-
-type MenuRowProps = {
-  icon: LucideIcon
-  label: string
-  tone?: 'default' | 'danger'
-} & (
-  | { to: string; state?: unknown; onPress?: never; isDisabled?: never }
-  | { to?: never; state?: never; onPress?: () => void; isDisabled?: boolean }
-)
-
-const rowClass = '-mx-1 flex w-full items-center gap-3 rounded-sm px-1 py-1 text-left outline-none transition duration-150'
-
-/** Settings row: icon, label, then a chevron when it opens a page (nothing for an action). */
-function MenuRow({ icon: Icon, label, tone = 'default', to, state, onPress, isDisabled }: MenuRowProps) {
-  const danger = tone === 'danger'
-  const inner = (
-    <>
-      <Icon aria-hidden className={`size-5 shrink-0 ${danger ? 'text-alert' : 'text-ink-2'}`} />
-      <span className={`flex-1 ${danger ? 'text-alert' : ''}`}>{label}</span>
-      {to && <ChevronRight aria-hidden className="size-5 shrink-0 text-ink-2" />}
-    </>
-  )
-
-  if (to) {
-    return (
-      <Link
-        to={to}
-        state={state}
-        className={`${rowClass} focus-visible:outline-2 focus-visible:outline-accent active:opacity-70`}
-      >
-        {inner}
-      </Link>
-    )
-  }
-  return (
-    <AriaButton
-      onPress={onPress}
-      isDisabled={isDisabled}
-      className={`${rowClass} data-[focus-visible]:outline-2 data-[focus-visible]:outline-accent data-[pressed]:opacity-70 data-[disabled]:opacity-50`}
-    >
-      {inner}
-    </AriaButton>
-  )
-}
 
 /**
  * Saves the export as a file. On phones, the share sheet ("Save to Files", send it…): an
@@ -180,6 +137,10 @@ export default function More() {
         </div>
       </div>
 
+      {/* The same quizzes as on Track: to take them for someone else, or to see the answers again. */}
+      <Section title={t('account.quizzesHeading')}>
+        <QuizLinks />
+      </Section>
       <Section title={t('account.accountHeading')}>
         {/* Works offline too: the server is told on the next connection (auth.ts). */}
         <MenuRow icon={LogOut} label={t('account.signOut')} onPress={() => void logout()} />
