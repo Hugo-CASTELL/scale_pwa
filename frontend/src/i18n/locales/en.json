@@ -209,6 +209,7 @@
   "track": {
     "planHeading": "Your plan",
     "calorieGoalQuiz": "Find my calorie goal",
+    "refineGoalQuiz": "Refine my calorie goal",
     "macrosQuiz": "Split my macros",
     "graphsHeading": "Your graphs",
     "weightTrend": "Weight trend",
@@ -250,7 +251,8 @@
       "in": "in",
       "years": "years",
       "kcalPerDay": "kcal/day",
-      "steps": "steps/day"
+      "steps": "steps/day",
+      "kcal": "kcal"
     },
     "calorieGoal": {
       "title": "Calorie goal quiz",
@@ -349,6 +351,94 @@
             "description": "About 0.5% a week (classic build)"
           }
         }
+      }
+    },
+    "refineGoal": {
+      "title": "Refine calorie goal quiz",
+      "yes": "Yes",
+      "no": "No",
+      "bodyFat": {
+        "title": "Peek under the hood",
+        "hint": "A reliable body fat figure (DEXA scan, bod pod, calipers by a professional) lets us work from your lean mass. Home scales and visual estimates are often off by ±5%: if that's yours, say no.",
+        "knows": "I know my body fat percentage",
+        "label": "Body fat"
+      },
+      "athlete": {
+        "title": "Do you hit the weights",
+        "hint": "Lifters burn a little more at rest than older equations think. It counts most when you know your body fat.",
+        "label": "Strength training",
+        "yes": "Yes, regularly",
+        "yesDescription": "Lifting is part of my week",
+        "no": "Not really",
+        "noDescription": "Rarely or never"
+      },
+      "exercise": {
+        "title": "Pick your playground",
+        "hint": "Tick everything you do in a usual week. Nothing to tick? Leave it empty and go on.",
+        "label": "Types of exercise",
+        "lifting": "Lifting",
+        "liftingDescription": "Weights, machines, bodyweight training",
+        "cardio": "Cardio",
+        "cardioDescription": "Running, cycling, swimming, classes"
+      },
+      "split": {
+        "title": "Same plate every day",
+        "hint": "One number to aim for every day, or a number that follows what you do that day.",
+        "label": "How to spread your calories",
+        "even": "Same every day",
+        "evenDescription": "One daily target, workouts averaged over the week",
+        "byDay": "By type of day",
+        "byDayDescription": "A target for rest days, gym days, cardio days and days with both"
+      },
+      "steps": {
+        "title": "Count your steps",
+        "hint": "Your phone's health app shows a weekly average. Steps from runs count here too, so don't add those runs again as cardio.",
+        "label": "Average steps per day",
+        "minHint": "The steps you take even on your laziest day: they count on every type of day.",
+        "minLabel": "Minimum steps per day"
+      },
+      "gym": {
+        "title": "Tell us about your lifting",
+        "hint": "How you usually train. Somewhere in between? Pick the lighter one.",
+        "styles": {
+          "strength": {
+            "label": "Strength",
+            "description": "Heavy weights, few reps, long rests"
+          },
+          "hypertrophy": {
+            "label": "Hypertrophy",
+            "description": "Moderate weights, 8–15 reps, short rests"
+          },
+          "circuit": {
+            "label": "Circuit",
+            "description": "CrossFit, circuits, little rest"
+          }
+        }
+      },
+      "cardio": {
+        "title": "Tell us about your cardio",
+        "hint": "Think of most of your sessions, not your hardest.",
+        "styles": {
+          "zone12": {
+            "label": "Zone 1–2",
+            "description": "Easy, you can hold a conversation"
+          },
+          "zone3": {
+            "label": "Zone 3",
+            "description": "Steady, a few words at a time"
+          },
+          "zone45": {
+            "label": "Zone 4–5",
+            "description": "Intervals, hard to all-out"
+          }
+        }
+      },
+      "session": {
+        "perWeek": "Sessions per week",
+        "perWeekUnit": "per week",
+        "watch": "A watch or machine gives me the calories",
+        "kcal": "Calories per session",
+        "style": "Style"
       }
     },
     "macros": {

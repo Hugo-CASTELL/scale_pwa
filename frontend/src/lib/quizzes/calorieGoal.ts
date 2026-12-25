@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next'
 import type { Quiz, QuizField } from '.'
+import { ACTIVITY_LEVELS, STEPS_LIMITS, stepsLevelHint } from './activity'
 
 const LB_PER_KG = 2.20462
 
@@ -11,28 +12,7 @@ const LIMITS = {
   heightIn: { min: 0, max: 11 },
   weightKg: { min: 30, max: 300 },
   weightLb: { min: Math.ceil(30 * LB_PER_KG), max: Math.floor(300 * LB_PER_KG) },
-  steps: { min: 0, max: 50000 },
-}
-
-const ACTIVITY_LEVELS = ['sedentary', 'light', 'moderate', 'very', 'extra'] as const
-type ActivityLevel = (typeof ACTIVITY_LEVELS)[number]
-
-/**
- * The least average daily steps of each level, from the lowest up: a rough mapping of the
- * levels' descriptions to walking, about 5,000 steps a level.
- */
-const STEP_LEVELS: readonly { level: ActivityLevel; minSteps: number }[] = [
-  { level: 'sedentary', minSteps: 0 },
-  { level: 'light', minSteps: 5000 },
-  { level: 'moderate', minSteps: 10000 },
-  { level: 'very', minSteps: 15000 },
-  { level: 'extra', minSteps: 20000 },
-]
-
-/** The activity level that daily steps land in, or null for a number out of range. */
-function levelForSteps(steps: number): ActivityLevel | null {
-  if (!Number.isInteger(steps) || steps < LIMITS.steps.min || steps > LIMITS.steps.max) return null
-  return STEP_LEVELS.findLast(({ minSteps }) => steps >= minSteps)?.level ?? null
+  steps: STEPS_LIMITS,
 }
 
 /** Weekly pace, as a share of body weight. */
@@ -46,7 +26,6 @@ export function calorieGoalQuiz(t: TFunction): Quiz {
     initialAnswers: { unit: 'metric', sex: 'male', activityBy: 'steps', level: 'moderate', steps: 7000, goal: 'maintain' },
     questions: (answers) => {
       const metric = answers.unit !== 'imperial'
-      const stepsLevel = typeof answers.steps === 'number' ? levelForSteps(answers.steps) : null
       const height: QuizField[] = metric
         ? [{ id: 'heightCm', kind: 'number', label: t('quizzes.calorieGoal.height.label'), hideLabel: true, unit: t('quizzes.units.cm'), integer: true, ...LIMITS.heightCm }]
         : [
@@ -135,9 +114,7 @@ export function calorieGoalQuiz(t: TFunction): Quiz {
                   unit: t('quizzes.units.steps'),
                   integer: true,
                   ...LIMITS.steps,
-                  hint: stepsLevel
-                    ? t('quizzes.calorieGoal.activity.stepsLevel', { level: t(`quizzes.calorieGoal.activity.levels.${stepsLevel}.label`) })
-                    : undefined,
+                  hint: stepsLevelHint(t, answers.steps),
                 }
               : {
                   id: 'level',

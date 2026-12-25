@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next'
 import { calorieGoalQuiz } from './calorieGoal'
 import { macrosQuiz } from './macros'
+import { refineGoalQuiz } from './refineGoal'
 
 export type QuizOption = {
   value: string
@@ -105,5 +106,6 @@ export function shownAnswers(questions: QuizQuestion[], answers: QuizAnswers): Q
 /** Every quiz, by the id in its URL (`/quizz/:quizId`). Built with `t` so that its text is translated. */
 export const quizzes: Record<string, (t: TFunction) => Quiz> = {
   'calorie-goal': calorieGoalQuiz,
+  'refine-goal': refineGoalQuiz,
   macros: macrosQuiz,
 }
