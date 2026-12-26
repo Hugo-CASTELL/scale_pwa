@@ -25,6 +25,8 @@ export default function PlanFigures({ plan, result, withKcal = false, className 
   const { t } = useTranslation()
   const rows: [string, string][] = []
   if (withKcal) rows.push([t('quizResult.goal'), t('quizResult.kcal', { value: result.kcal })])
+  // Set by hand: what the quizzes alone gave, to compare.
+  if (result.computedKcal !== null) rows.push([t('quizResult.computedGoal'), t('quizResult.kcal', { value: result.computedKcal })])
   if (result.macros) {
     rows.push(
       [t('quizResult.protein'), t('quizResult.grams', { value: result.macros.protein })],

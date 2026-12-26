@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { kcalFromGrams } from './computePlan.ts'
 import { localDate, SYNC_MAX_CHANGES } from './foodLog.ts'
 
 /** Weekly pace, from the fastest cut to the fastest bulk. */
@@ -26,6 +27,9 @@ export const LIMITS = {
   proteinPerKg: { min: 0.8, max: 3.3 },
   fatPerKg: { min: 0.3, max: 2.5 },
   fatPct: { min: 15, max: 80 },
+  /** A daily goal set by hand, and its macros in grams. */
+  manualKcal: { min: 800, max: 10000 },
+  manualGrams: { min: 0, max: 1000 },
 } as const
 
 const range = ({ min, max }: { min: number; max: number }) => z.number().min(min).max(max)
@@ -71,6 +75,23 @@ function moveRefineSteps(input: unknown): unknown {
   return { ...input, activity: { by: 'steps', steps }, refine: rest }
 }
 
+const manualGrams = intRange(LIMITS.manualGrams)
+
+/**
+ * Set by hand on Track, over what the quizzes found: the calories alone (the macro rules split
+ * them), or the macros in grams, the calories following from them.
+ */
+export const planManual = z.discriminatedUnion('by', [
+  z.object({ by: z.literal('kcal'), kcal: intRange(LIMITS.manualKcal) }),
+  z
+    .object({ by: z.literal('macros'), protein: manualGrams, fat: manualGrams, carbs: manualGrams })
+    .refine((grams) => {
+      const kcal = kcalFromGrams(grams)
+      return kcal >= LIMITS.manualKcal.min && kcal <= LIMITS.manualKcal.max
+    }, 'The calories of these macros are out of range'),
+])
+export type PlanManual = z.infer<typeof planManual>
+
 const planFields = z.object({
   /** Only for display and to prefill the quizzes: the maths is metric. */
   unit: z.enum(['metric', 'imperial']),
@@ -104,6 +125,8 @@ const planFields = z.object({
       ]),
     })
     .nullable(),
+  /** Defaults to null: plans saved before 2026-12-26 didn't have it. */
+  manual: planManual.nullable().default(null),
 })
 
 /**
@@ -148,6 +171,8 @@ export const planResult = z.object({
   /** Whole grams. */
   macros: macroSplit.nullable(),
   warnings: macroWarnings,
+  /** What the quizzes alone give, when the goal is set by hand. */
+  computedKcal: z.number().int().nullable().default(null),
 })
 export type PlanResult = z.infer<typeof planResult>
 

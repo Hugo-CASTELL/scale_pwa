@@ -181,7 +181,8 @@ export function refineGoalQuiz(t: TFunction, { plan }: QuizContext & { plan: Pla
       }
       // Steps asked here, for want of them, replace the activity level.
       const activity = knownSteps === null ? { by: 'steps' as const, steps: answers.steps as number } : plan.activity
-      return { ...plan, activity, refine }
+      // Its new calories replace a goal set by hand.
+      return { ...plan, activity, refine, manual: null }
     },
   }
 }

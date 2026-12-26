@@ -132,7 +132,9 @@ export function macrosQuiz(t: TFunction, { plan }: QuizContext & { plan: PlanDat
         answers.fatBy === 'percent'
           ? { by: 'percent', value: answers.fatPctPreset === 'custom' ? (answers.fatPct as number) : FAT_PCT_PRESETS[answers.fatPctPreset as FatPctPreset] }
           : { by: 'perKg', value: answers.fatKg === 'custom' ? (answers.fatPerKg as number) : FAT_KG_PRESETS[answers.fatKg as FatKgPreset] }
-      return { ...plan, macros: { proteinPerKg, fat } }
+      // Calories set by hand stay, split by the new rules; macros set by hand give way to them.
+      const manual = plan.manual?.by === 'kcal' ? plan.manual : null
+      return { ...plan, macros: { proteinPerKg, fat }, manual }
     },
   }
 }

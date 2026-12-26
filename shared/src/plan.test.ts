@@ -12,6 +12,7 @@ const data: PlanData = {
   activity: { by: 'steps', steps: 7000 },
   refine: null,
   macros: null,
+  manual: null,
 }
 const base = { from: '2026-12-25', updatedAt: 1, deletedAt: null }
 
@@ -66,5 +67,24 @@ describe('steps of a refined plan', () => {
     const parsed = planData.parse(older)
     expect(parsed.activity).toEqual({ by: 'steps', steps: 9000 })
     expect(parsed.refine).toEqual(refine)
+  })
+})
+
+describe('goal set by hand', () => {
+  const { manual: _, ...older } = data
+
+  it('is null in older plans', () => {
+    expect(planData.parse(older).manual).toBeNull()
+  })
+
+  it('takes calories or macros within the limits', () => {
+    expect(planData.safeParse({ ...data, manual: { by: 'kcal', kcal: 2000 } }).success).toBe(true)
+    expect(planData.safeParse({ ...data, manual: { by: 'macros', protein: 150, fat: 70, carbs: 250 } }).success).toBe(true)
+  })
+
+  it('refuses calories out of range, from grams too', () => {
+    expect(planData.safeParse({ ...data, manual: { by: 'kcal', kcal: 500 } }).success).toBe(false)
+    expect(planData.safeParse({ ...data, manual: { by: 'kcal', kcal: 1800.5 } }).success).toBe(false)
+    expect(planData.safeParse({ ...data, manual: { by: 'macros', protein: 50, fat: 10, carbs: 50 } }).success).toBe(false)
   })
 })

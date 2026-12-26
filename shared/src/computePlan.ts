@@ -1,3 +1,4 @@
+// Types only: plan.ts imports this file's values.
 import type { ActivityLevel, CardioStyle, GymStyle, MacroSplit, MacroWarnings, Pace, PlanData, PlanMacros, PlanResult, Session } from './plan.ts'
 
 /** Weekly rate of each pace, in % of body weight. */
@@ -89,6 +90,46 @@ function maintenanceOf(data: PlanData, bmr: number): number {
   return bmr * BASE_FACTOR + stepsKcal(kg, cm, steps) + sessionsKcal(kg, refine?.gym ?? null) + sessionsKcal(kg, refine?.cardio ?? null)
 }
 
+/** The calories of macros in grams. */
+export function kcalFromGrams({ protein, fat, carbs }: MacroSplit): number {
+  return protein * KCAL_PER_G.protein + fat * KCAL_PER_G.fat + carbs * KCAL_PER_G.carbs
+}
+
+const NO_WARNINGS: MacroWarnings = { proteinCapped: false, fatTrimmed: false, lowFat: false }
+
+/** Signed weekly pace, in % of body weight, of a daily surplus or deficit. `|| 0`: never -0. */
+function ratePctOf(delta: number, kg: number): number {
+  return Math.round(((delta * 7) / KCAL_PER_KG / kg) * 100 * 100) / 100 || 0
+}
+
+/**
+ * The goal set by hand, over the computed one: the pace is the one it gives, nothing is limited.
+ * Calories alone are split by the macro rules; macros in grams give the calories.
+ */
+function manualResult(data: PlanData, manual: NonNullable<PlanData['manual']>, bmr: number, maintenance: number, computedKcal: number): PlanResult {
+  const kg = data.weightKg
+  let kcal: number
+  let split: { macros: MacroSplit; warnings: MacroWarnings } | null
+  if (manual.by === 'kcal') {
+    kcal = manual.kcal
+    split = data.macros ? splitMacros(kcal, kg, data.macros) : null
+  } else {
+    const { protein, fat, carbs } = manual
+    kcal = kcalFromGrams(manual)
+    split = { macros: { protein, fat, carbs }, warnings: { ...NO_WARNINGS, lowFat: fat < MIN_FAT_G_PER_KG * kg } }
+  }
+  return {
+    bmr: Math.round(bmr),
+    maintenance: Math.round(maintenance),
+    kcal,
+    ratePct: ratePctOf(kcal - maintenance, kg),
+    limited: null,
+    macros: split?.macros ?? null,
+    warnings: split?.warnings ?? NO_WARNINGS,
+    computedKcal,
+  }
+}
+
 /**
  * Protein, fat and carbs from a daily target. Each takes what it asks for from what the ones
  * before it left: protein and fat are essential, carbs are not.
@@ -141,8 +182,8 @@ export function computePlan(data: PlanData, year: number): PlanResult {
   }
 
   const kcal = Math.round(maintenance + delta)
-  // `|| 0`: a rate rounded from a tiny deficit would be -0.
-  const ratePct = Math.round(((delta * 7) / KCAL_PER_KG / kg) * 100 * 100) / 100 || 0
+  if (data.manual) return manualResult(data, data.manual, bmr, maintenance, kcal)
+  const ratePct = ratePctOf(delta, kg)
   const split = data.macros ? splitMacros(kcal, kg, data.macros) : null
 
   return {
@@ -152,6 +193,7 @@ export function computePlan(data: PlanData, year: number): PlanResult {
     ratePct,
     limited,
     macros: split?.macros ?? null,
-    warnings: split?.warnings ?? { proteinCapped: false, fatTrimmed: false, lowFat: false },
+    warnings: split?.warnings ?? NO_WARNINGS,
+    computedKcal: null,
   }
 }

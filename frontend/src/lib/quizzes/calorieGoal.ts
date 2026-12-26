@@ -199,7 +199,7 @@ export function calorieGoalQuiz(t: TFunction, context: QuizContext): Quiz {
         },
       ]
     },
-    // Keeps what the other quizzes set: refine and macros.
+    // Keeps what the other quizzes set: refine and macros. A goal set by hand gives way to the new one.
     toPlan: (answers) => {
       const measured = body(answers)
       if (!measured) throw new Error('No height or weight')
@@ -217,6 +217,7 @@ export function calorieGoalQuiz(t: TFunction, context: QuizContext): Quiz {
         activity,
         refine: plan?.refine ?? null,
         macros: plan?.macros ?? null,
+        manual: null,
       }
     },
     // The weight typed is today's weight: log it, unless today already has it.

@@ -16,6 +16,7 @@ const M: PlanData = {
   activity: { by: 'steps', steps: 7000 },
   refine: null,
   macros: null,
+  manual: null,
 }
 /** A woman, 35, 160 cm, 55 kg. */
 const W: PlanData = { ...M, sex: 'female', birthYear: YEAR - 35, heightCm: 160, weightKg: 55 }
@@ -106,6 +107,42 @@ describe('computePlan', () => {
 
   it('has no macros without rules', () => {
     expect(computePlan(M, YEAR).macros).toBeNull()
+  })
+})
+
+describe('computePlan, set by hand', () => {
+  const rules = { proteinPerKg: 2, fat: { by: 'perKg', value: 1 } } as const
+
+  it('takes the calories, keeps the computed ones, and gives their pace', () => {
+    const r = computePlan({ ...M, manual: { by: 'kcal', kcal: 2000 } }, YEAR)
+    // Maintenance 2481: 481 kcal a day under it.
+    expect(r).toMatchObject({ bmr: 1805, maintenance: 2481, kcal: 2000, computedKcal: 2481, limited: null, macros: null })
+    expect(r.ratePct).toBe(-0.55)
+  })
+
+  it('splits the calories by the macro rules', () => {
+    const r = computePlan({ ...M, macros: rules, manual: { by: 'kcal', kcal: 2000 } }, YEAR)
+    expect(r.macros).toEqual({ protein: 160, fat: 80, carbs: 160 })
+  })
+
+  it('takes no limit: a cut under the floor stays', () => {
+    const r = computePlan({ ...M, pace: 'aggressiveCut', manual: { by: 'kcal', kcal: 1000 } }, YEAR)
+    expect(r).toMatchObject({ kcal: 1000, limited: null })
+  })
+
+  it('gives the calories of macros in grams, over the rules', () => {
+    const r = computePlan({ ...M, macros: rules, manual: { by: 'macros', protein: 150, fat: 70, carbs: 250 } }, YEAR)
+    expect(r).toMatchObject({ kcal: 2230, macros: { protein: 150, fat: 70, carbs: 250 }, computedKcal: 2481 })
+    expect(r.warnings).toEqual({ proteinCapped: false, fatTrimmed: false, lowFat: false })
+  })
+
+  it('warns of little fat in grams', () => {
+    const r = computePlan({ ...M, manual: { by: 'macros', protein: 150, fat: 30, carbs: 300 } }, YEAR)
+    expect(r.warnings.lowFat).toBe(true)
+  })
+
+  it('has no computed calories when nothing is set by hand', () => {
+    expect(computePlan(M, YEAR).computedKcal).toBeNull()
   })
 })
 
