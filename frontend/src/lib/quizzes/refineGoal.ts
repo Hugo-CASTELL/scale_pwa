@@ -1,27 +1,15 @@
 import type { TFunction } from 'i18next'
-import type { Quiz, QuizAnswers, QuizField, QuizOption, QuizQuestion } from '.'
-import { STEPS_LIMITS, stepsLevelHint } from './activity'
+import { CARDIO_STYLES, GYM_STYLES, LIMITS, type CardioStyle, type GymStyle, type PlanData, type PlanRefine, type Session } from '@scale/shared'
+import type { Quiz, QuizAnswers, QuizContext, QuizField, QuizOption, QuizQuestion } from '.'
 
-/** Ranges the calorie maths accepts. */
-const LIMITS = {
-  bodyFat: { min: 3, max: 60 },
-  steps: STEPS_LIMITS,
-  // At least one: the kind of workout was ticked.
-  sessionsPerWeek: { min: 1, max: 14 },
-  sessionKcal: { min: 0, max: 3000 },
-}
-
-type Session = 'gym' | 'cardio'
+type Kind = 'gym' | 'cardio'
 
 /**
- * The styles of each kind of workout, lightest first. For the calorie maths, they are scale's
- * light, moderate and hard intensities (MET gym 3.5 / 5 / 6, cardio 5 / 7 / 10), for sessions
- * of scale's default length: 60 min of lifting, 45 min of cardio.
+ * The styles of each kind of workout, lightest first. Their intensity is in shared's MET; the
+ * minutes are asked, 60 for lifting and 45 for cardio to start with.
  */
-const STYLES = {
-  gym: ['strength', 'hypertrophy', 'circuit'],
-  cardio: ['zone12', 'zone3', 'zone45'],
-} as const satisfies Record<Session, readonly string[]>
+const STYLES = { gym: GYM_STYLES, cardio: CARDIO_STYLES } as const satisfies Record<Kind, readonly string[]>
+const DEFAULT_MINUTES = { gym: 60, cardio: 45 } as const satisfies Record<Kind, number>
 
 /** A yes/no pill switch. */
 function yesNo(t: TFunction, id: string, label: string): QuizField {
@@ -38,8 +26,8 @@ function yesNo(t: TFunction, id: string, label: string): QuizField {
 }
 
 /** The style cards of a kind of workout. Apart for each kind, so that every text key is checked. */
-function styleOptions(t: TFunction, session: Session): QuizOption[] {
-  return session === 'gym'
+function styleOptions(t: TFunction, kind: Kind): QuizOption[] {
+  return kind === 'gym'
     ? STYLES.gym.map((style) => ({
         value: style,
         label: t(`quizzes.refineGoal.gym.styles.${style}.label`),
@@ -53,53 +41,91 @@ function styleOptions(t: TFunction, session: Session): QuizOption[] {
 }
 
 /**
- * One kind of workout: how often, then the calories a watch gives or, without one, the style.
- * The fields that stay come first, so only the bottom of the question changes with the switch.
+ * One kind of workout: how often, then the active calories a watch gives or, without one, the
+ * style and length. The fields that stay come first, so only the bottom of the question changes
+ * with the switch.
  */
-function sessionQuestion(t: TFunction, session: Session, answers: QuizAnswers): QuizQuestion {
-  const k = `quizzes.refineGoal.${session}` as const
+function sessionQuestion(t: TFunction, kind: Kind, answers: QuizAnswers): QuizQuestion {
+  const k = `quizzes.refineGoal.${kind}` as const
+  const watch = answers[`${kind}Watch`] === 'yes'
   const fields: QuizField[] = [
-    { id: `${session}PerWeek`, kind: 'number', label: t('quizzes.refineGoal.session.perWeek'), unit: t('quizzes.refineGoal.session.perWeekUnit'), integer: true, ...LIMITS.sessionsPerWeek },
-    yesNo(t, `${session}Watch`, t('quizzes.refineGoal.session.watch')),
-    answers[`${session}Watch`] === 'yes'
-      ? { id: `${session}Kcal`, kind: 'number', label: t('quizzes.refineGoal.session.kcal'), unit: t('quizzes.units.kcal'), integer: true, ...LIMITS.sessionKcal }
-      : {
-          id: `${session}Style`,
-          kind: 'choice',
-          label: t('quizzes.refineGoal.session.style'),
-          hideLabel: true,
-          options: styleOptions(t, session),
-        },
+    { id: `${kind}PerWeek`, kind: 'number', label: t('quizzes.refineGoal.session.perWeek'), unit: t('quizzes.refineGoal.session.perWeekUnit'), integer: true, ...LIMITS.sessionsPerWeek },
+    yesNo(t, `${kind}Watch`, t('quizzes.refineGoal.session.watch')),
+    ...(watch
+      ? [
+          {
+            id: `${kind}Kcal`,
+            kind: 'number',
+            label: t('quizzes.refineGoal.session.kcal'),
+            unit: t('quizzes.units.kcal'),
+            integer: true,
+            ...LIMITS.sessionKcal,
+            hint: t('quizzes.refineGoal.session.kcalHint'),
+          } as const,
+        ]
+      : [
+          { id: `${kind}Style`, kind: 'choice', label: t('quizzes.refineGoal.session.style'), hideLabel: true, options: styleOptions(t, kind) } as const,
+          { id: `${kind}Minutes`, kind: 'number', label: t('quizzes.refineGoal.session.minutes'), unit: t('quizzes.units.min'), integer: true, ...LIMITS.sessionMinutes } as const,
+        ]),
   ]
-  return { id: session, title: t(`${k}.title`), hint: t(`${k}.hint`), fields }
+  return { id: kind, title: t(`${k}.title`), hint: t(`${k}.hint`), fields }
 }
 
-/**
- * Sharper calorie maths than the calorie goal quiz: body fat, strength training, steps and
- * workouts, and whether the target is the same every day or follows the type of day.
- */
-export function refineGoalQuiz(t: TFunction): Quiz {
+/** Ticked kinds of workout. Nothing ticked leaves no answer: an empty list. */
+function exerciseOf(answers: QuizAnswers): string[] {
+  return Array.isArray(answers.exercise) ? answers.exercise : []
+}
+
+/** The answers of a kind of workout the plan has, to start from. */
+function sessionAnswers(kind: Kind, session: Session<string> | null): QuizAnswers {
+  if (!session) return {}
+  return session.by === 'watch'
+    ? { [`${kind}PerWeek`]: session.perWeek, [`${kind}Watch`]: 'yes', [`${kind}Kcal`]: session.kcal }
+    : { [`${kind}PerWeek`]: session.perWeek, [`${kind}Watch`]: 'no', [`${kind}Style`]: session.style, [`${kind}Minutes`]: session.minutes }
+}
+
+/** The first answers: the plan's refine, else the defaults. */
+function initialAnswers(plan: PlanData): QuizAnswers {
+  const answers: QuizAnswers = {
+    knowsBodyFat: 'no',
+    steps: plan.activity.by === 'steps' ? plan.activity.steps : 7000,
+    gymPerWeek: 3,
+    gymStyle: 'steady',
+    gymMinutes: DEFAULT_MINUTES.gym,
+    gymWatch: 'no',
+    cardioPerWeek: 2,
+    cardioStyle: 'easy',
+    cardioMinutes: DEFAULT_MINUTES.cardio,
+    cardioWatch: 'no',
+  }
+  const { refine } = plan
+  if (!refine) return answers
+  return {
+    ...answers,
+    ...(refine.bodyFat === null ? {} : { knowsBodyFat: 'yes', bodyFat: refine.bodyFat }),
+    exercise: [...(refine.gym ? ['lifting'] : []), ...(refine.cardio ? ['cardio'] : [])],
+    ...sessionAnswers('gym', refine.gym),
+    ...sessionAnswers('cardio', refine.cardio),
+  }
+}
+
+function sessionOf<Style extends string>(kind: Kind, answers: QuizAnswers): Session<Style> {
+  const perWeek = answers[`${kind}PerWeek`] as number
+  return answers[`${kind}Watch`] === 'yes'
+    ? { by: 'watch', perWeek, kcal: answers[`${kind}Kcal`] as number }
+    : { by: 'style', perWeek, style: answers[`${kind}Style`] as Style, minutes: answers[`${kind}Minutes`] as number }
+}
+
+/** Sharper calorie maths than the calorie goal quiz: body fat, strength training, steps and workouts. */
+export function refineGoalQuiz(t: TFunction, { plan }: QuizContext & { plan: PlanData }): Quiz {
+  // Given in the calorie goal quiz, and not asked again. Picking a level there gave no steps: ask them here.
+  const knownSteps = plan.activity.by === 'steps' ? plan.activity.steps : null
   return {
     title: t('quizzes.refineGoal.title'),
-    doneTo: '/track',
-    initialAnswers: {
-      knowsBodyFat: 'no',
-      split: 'even',
-      steps: 7000,
-      minSteps: 6000,
-      gymPerWeek: 3,
-      gymStyle: 'hypertrophy',
-      gymWatch: 'no',
-      cardioPerWeek: 2,
-      cardioStyle: 'zone3',
-      cardioWatch: 'no',
-    },
+    intro: { title: t('quizzes.refineGoal.intro.title'), body: t('quizzes.refineGoal.intro.body') },
+    initialAnswers: initialAnswers(plan),
     questions: (answers) => {
-      const exercise = Array.isArray(answers.exercise) ? answers.exercise : []
-      const lifting = exercise.includes('lifting')
-      const cardio = exercise.includes('cardio')
-      const byDay = answers.split === 'byDay'
-
+      const exercise = exerciseOf(answers)
       const questions: QuizQuestion[] = [
         {
           id: 'bodyFat',
@@ -110,23 +136,6 @@ export function refineGoalQuiz(t: TFunction): Quiz {
             ...(answers.knowsBodyFat === 'yes'
               ? [{ id: 'bodyFat', kind: 'number', label: t('quizzes.refineGoal.bodyFat.label'), unit: '%', ...LIMITS.bodyFat } as const]
               : []),
-          ],
-        },
-        {
-          id: 'athlete',
-          title: t('quizzes.refineGoal.athlete.title'),
-          hint: t('quizzes.refineGoal.athlete.hint'),
-          fields: [
-            {
-              id: 'athlete',
-              kind: 'choice',
-              label: t('quizzes.refineGoal.athlete.label'),
-              hideLabel: true,
-              options: [
-                { value: 'yes', label: t('quizzes.refineGoal.athlete.yes'), description: t('quizzes.refineGoal.athlete.yesDescription') },
-                { value: 'no', label: t('quizzes.refineGoal.athlete.no'), description: t('quizzes.refineGoal.athlete.noDescription') },
-              ],
-            },
           ],
         },
         {
@@ -147,55 +156,32 @@ export function refineGoalQuiz(t: TFunction): Quiz {
             },
           ],
         },
-        {
-          id: 'split',
-          title: t('quizzes.refineGoal.split.title'),
-          hint: t('quizzes.refineGoal.split.hint'),
-          fields: [
-            {
-              id: 'split',
-              kind: 'choice',
-              label: t('quizzes.refineGoal.split.label'),
-              hideLabel: true,
-              options: [
-                { value: 'even', label: t('quizzes.refineGoal.split.even'), description: t('quizzes.refineGoal.split.evenDescription') },
-                { value: 'byDay', label: t('quizzes.refineGoal.split.byDay'), description: t('quizzes.refineGoal.split.byDayDescription') },
-              ],
-            },
-          ],
-        },
-        byDay
-          ? {
-              id: 'steps',
-              title: t('quizzes.refineGoal.steps.title'),
-              hint: t('quizzes.refineGoal.steps.minHint'),
-              fields: [{ id: 'minSteps', kind: 'number', label: t('quizzes.refineGoal.steps.minLabel'), unit: t('quizzes.units.steps'), integer: true, ...LIMITS.steps }],
-            }
-          : {
-              id: 'steps',
-              title: t('quizzes.refineGoal.steps.title'),
-              hint: t('quizzes.refineGoal.steps.hint'),
-              fields: [
-                {
-                  id: 'steps',
-                  kind: 'number',
-                  label: t('quizzes.refineGoal.steps.label'),
-                  unit: t('quizzes.units.steps'),
-                  integer: true,
-                  ...LIMITS.steps,
-                  hint: stepsLevelHint(t, answers.steps),
-                },
-              ],
-            },
       ]
-
-      if (lifting) questions.push(sessionQuestion(t, 'gym', answers))
-      if (cardio) questions.push(sessionQuestion(t, 'cardio', answers))
+      if (knownSteps === null) {
+        questions.push({
+          id: 'steps',
+          title: t('quizzes.refineGoal.steps.title'),
+          hint: t('quizzes.refineGoal.steps.hint'),
+          fields: [{ id: 'steps', kind: 'number', label: t('quizzes.refineGoal.steps.label'), unit: t('quizzes.units.steps'), integer: true, ...LIMITS.steps }],
+        })
+      }
+      if (exercise.includes('lifting')) questions.push(sessionQuestion(t, 'gym', answers))
+      if (exercise.includes('cardio')) questions.push(sessionQuestion(t, 'cardio', answers))
       return questions
     },
-    // TODO: compute the refined target and save it.
-    save: async (answers) => {
-      console.log('[quiz] refine goal answers', answers)
+    // Only refine changes, and the steps if asked: the body, the pace and the macros rules stay.
+    toPlan: (answers) => {
+      const exercise = exerciseOf(answers)
+      const refine: PlanRefine = {
+        bodyFat: answers.knowsBodyFat === 'yes' ? (answers.bodyFat as number) : null,
+        // Ticking lifting says it: Tinsley's equation, and more protein suggested.
+        lifts: exercise.includes('lifting'),
+        gym: exercise.includes('lifting') ? sessionOf<GymStyle>('gym', answers) : null,
+        cardio: exercise.includes('cardio') ? sessionOf<CardioStyle>('cardio', answers) : null,
+      }
+      // Steps asked here, for want of them, replace the activity level.
+      const activity = knownSteps === null ? { by: 'steps' as const, steps: answers.steps as number } : plan.activity
+      return { ...plan, activity, refine }
     },
   }
 }

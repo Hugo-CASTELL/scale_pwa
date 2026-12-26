@@ -9,6 +9,9 @@ export function toLocalDate(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 
+/** The local year, for ages and birth years. */
+export const thisYear = () => new Date().getFullYear()
+
 /** The local time of `date`, to the minute: "13:40". */
 export function toLocalTime(date: Date): string {
   return `${pad(date.getHours())}:${pad(date.getMinutes())}`

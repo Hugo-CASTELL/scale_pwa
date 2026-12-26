@@ -2,7 +2,7 @@ import { db } from '../prisma/db.js'
 import { randomToken, sha256Hex } from './crypto.js'
 import { SESSION_RENEW_BELOW_MS, SESSION_TOUCH_EVERY_MS, SESSION_TTL_MS } from './config.js'
 
-export type SessionUser = { id: number; email: string }
+export type SessionUser = { id: number; email: string; consentVersion: number }
 export type SessionInfo = { id: string; userId: number; expiresAt: Date }
 
 export async function createSession(userId: number, userAgent: string | undefined) {
@@ -43,7 +43,7 @@ export async function validateSession(token: string): Promise<
   }
 
   return {
-    user: { id: row.user.id, email: row.user.email },
+    user: { id: row.user.id, email: row.user.email, consentVersion: row.user.consentVersion },
     session: { id, userId: row.userId, expiresAt },
     renewed,
   }

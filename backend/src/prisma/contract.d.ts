@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'484a3a417b78ecec33cc52ce6aac070e4745e97f474c540f291866b25dce988e'>;
+  StorageHashBase<'b62c61f765fd4d1bba05b2e14c675c4fa7254a7fdd34edcff975a57d8f86f0d7'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
@@ -333,6 +333,18 @@ export namespace Models {
     id: FieldOutputTypes['public']['LoginCode']['id'];
     readonly [RelationKeys]?: never;
   };
+  export type public_Plan = {
+    data: FieldOutputTypes['public']['Plan']['data'];
+    deletedAt: FieldOutputTypes['public']['Plan']['deletedAt'];
+    from: FieldOutputTypes['public']['Plan']['from'];
+    id: FieldOutputTypes['public']['Plan']['id'];
+    result: FieldOutputTypes['public']['Plan']['result'];
+    updatedAt: FieldOutputTypes['public']['Plan']['updatedAt'];
+    userId: FieldOutputTypes['public']['Plan']['userId'];
+    version: FieldOutputTypes['public']['Plan']['version'];
+    user: public_User;
+    readonly [RelationKeys]?: 'user';
+  };
   export type public_Session = {
     createdAt: FieldOutputTypes['public']['Session']['createdAt'];
     expiresAt: FieldOutputTypes['public']['Session']['expiresAt'];
@@ -421,16 +433,19 @@ export namespace Models {
     readonly [RelationKeys]?: never;
   };
   export type public_User = {
+    consentVersion: FieldOutputTypes['public']['User']['consentVersion'];
     consentedAt: FieldOutputTypes['public']['User']['consentedAt'];
     createdAt: FieldOutputTypes['public']['User']['createdAt'];
     email: FieldOutputTypes['public']['User']['email'];
     foodLogVersion: FieldOutputTypes['public']['User']['foodLogVersion'];
     id: FieldOutputTypes['public']['User']['id'];
+    planVersion: FieldOutputTypes['public']['User']['planVersion'];
     weightVersion: FieldOutputTypes['public']['User']['weightVersion'];
     foodLog: public_FoodLogEntry[];
+    plans: public_Plan[];
     sessions: public_Session[];
     weights: public_Weight[];
-    readonly [RelationKeys]?: 'foodLog' | 'sessions' | 'weights';
+    readonly [RelationKeys]?: 'foodLog' | 'plans' | 'sessions' | 'weights';
   };
   export type public_Weight = {
     date: FieldOutputTypes['public']['Weight']['date'];
@@ -449,6 +464,7 @@ export declare const models: {
   public: {
     FoodLogEntry: Models.public_FoodLogEntry;
     LoginCode: Models.public_LoginCode;
+    Plan: Models.public_Plan;
     Session: Models.public_Session;
     USDABrandedFoods: Models.public_USDABrandedFoods;
     USDADataset: Models.public_USDADataset;
@@ -677,6 +693,94 @@ type ContractBase = Omit<
                 },
               ];
               foreignKeys: readonly [];
+            };
+            readonly Plan: {
+              columns: {
+                readonly data: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly deletedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly from: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly result: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly version: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['userId', 'from'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'Plan_userId_idx_a489d58a';
+                  readonly prefix: 'Plan_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Plan_userId_version_idx_1a80c6cd';
+                  readonly prefix: 'Plan_userId_version_idx';
+                  readonly columns: readonly ['userId', 'version'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Plan';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly Session: {
               columns: {
@@ -1202,6 +1306,16 @@ type ContractBase = Omit<
             };
             readonly User: {
               columns: {
+                readonly consentVersion: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 1>;
+                  };
+                  readonly many: false;
+                };
                 readonly consentedAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -1240,6 +1354,16 @@ type ContractBase = Omit<
                   readonly default: {
                     readonly kind: 'function';
                     readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly planVersion: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
                   };
                   readonly many: false;
                 };
@@ -1357,6 +1481,7 @@ type ContractBase = Omit<
       readonly model: 'FoodLogEntry';
     };
     readonly LoginCode: { readonly namespace: 'public' & NamespaceId; readonly model: 'LoginCode' };
+    readonly Plan: { readonly namespace: 'public' & NamespaceId; readonly model: 'Plan' };
     readonly Session: { readonly namespace: 'public' & NamespaceId; readonly model: 'Session' };
     readonly USDABrandedFoods: {
       readonly namespace: 'public' & NamespaceId;
@@ -1542,6 +1667,75 @@ type ContractBase = Omit<
                 readonly email: { readonly column: 'email' };
                 readonly expiresAt: { readonly column: 'expiresAt' };
                 readonly id: { readonly column: 'id' };
+              };
+            };
+          };
+          readonly Plan: {
+            readonly fields: {
+              readonly data: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly from: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly result: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly version: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Plan';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly data: { readonly column: 'data' };
+                readonly deletedAt: { readonly column: 'deletedAt' };
+                readonly from: { readonly column: 'from' };
+                readonly id: { readonly column: 'id' };
+                readonly result: { readonly column: 'result' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly userId: { readonly column: 'userId' };
+                readonly version: { readonly column: 'version' };
               };
             };
           };
@@ -2003,6 +2197,10 @@ type ContractBase = Omit<
           };
           readonly User: {
             readonly fields: {
+              readonly consentVersion: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly consentedAt: {
                 readonly nullable: true;
                 readonly type: {
@@ -2031,6 +2229,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly planVersion: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly weightVersion: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -2042,6 +2244,14 @@ type ContractBase = Omit<
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'FoodLogEntry';
                 };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly plans: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Plan' };
                 readonly cardinality: '1:N';
                 readonly on: {
                   readonly localFields: readonly ['id'];
@@ -2075,11 +2285,13 @@ type ContractBase = Omit<
               readonly table: 'User';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly consentVersion: { readonly column: 'consentVersion' };
                 readonly consentedAt: { readonly column: 'consentedAt' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly email: { readonly column: 'email' };
                 readonly foodLogVersion: { readonly column: 'foodLogVersion' };
                 readonly id: { readonly column: 'id' };
+                readonly planVersion: { readonly column: 'planVersion' };
                 readonly weightVersion: { readonly column: 'weightVersion' };
               };
             };

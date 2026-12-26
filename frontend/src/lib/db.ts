@@ -1,10 +1,10 @@
 // The app's IndexedDB database, hand-written (no dependency). Separate from kv.ts's
 // `scale-pwa-auth`, which stays a simple key-value store for the auth cache.
-import type { FoodLogEntry, WeightEntry } from '@scale/shared'
+import type { FoodLogEntry, PlanEntry, WeightEntry } from '@scale/shared'
 
 const DB_NAME = 'scale-pwa'
 /** Raise it to change the stores or indexes, and add a step to `upgrade`. */
-const VERSION = 2
+const VERSION = 3
 
 /**
  * A food log entry as kept on this device. `userId`: entries of another account stay
@@ -16,7 +16,13 @@ export type StoredEntry = FoodLogEntry & { userId: number; synced: 0 | 1 }
 /** A weight as kept on this device: one per user and day, so [userId, date] is its key. Same fields as StoredEntry. */
 export type StoredWeight = WeightEntry & { userId: number; synced: 0 | 1 }
 
-export type StoreName = 'foodLog' | 'weights' | 'meta'
+/** A calorie plan as kept on this device: one per user and start day, so [userId, from] is its key. Same fields as StoredEntry. */
+export type StoredPlan = PlanEntry & { userId: number; synced: 0 | 1 }
+
+export type StoreName = 'foodLog' | 'weights' | 'plans' | 'meta'
+
+/** Every key of one user in a store keyed [userId, day]: arrays sort after strings, so [userId, []] is after any day. */
+export const dayKeyRange = (userId: number) => IDBKeyRange.bound([userId, ''], [userId, []])
 
 /**
  * Creates or migrates the stores. Runs once per version, before any transaction.
@@ -37,6 +43,11 @@ function upgrade(db: IDBDatabase, oldVersion: number) {
     // Weights by [userId, date]: one per day, and a user's weights in date order.
     const weights = db.createObjectStore('weights', { keyPath: ['userId', 'date'] })
     weights.createIndex('byUserSynced', ['userId', 'synced'])
+  }
+  if (oldVersion < 3) {
+    // Plans by [userId, from]: one per start day, and a user's plans in date order.
+    const plans = db.createObjectStore('plans', { keyPath: ['userId', 'from'] })
+    plans.createIndex('byUserSynced', ['userId', 'synced'])
   }
 }
 

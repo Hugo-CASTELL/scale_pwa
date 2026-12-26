@@ -11,6 +11,7 @@ import SwipeToRemove from '../components/SwipeToRemove'
 import { deleteEntry, useDay } from '../lib/foodLog'
 import { addDays, hourLabel, hourOf, nowLocalTime, todayLocal } from '../lib/logTime'
 import { scaleFood, sumNutrition } from '../lib/openFoodFacts'
+import { planOn, usePlans } from '../lib/plans'
 import { isQuickAdd } from '../lib/quickAdd'
 import { useDayName, useLogDate } from '../lib/useLogDate'
 
@@ -66,6 +67,9 @@ export default function FoodLog() {
   const date = useLogDate()
   const dayName = useDayName(date, 'long')
   const day = useDay(date)
+  const plans = usePlans()
+  // The plan in force that day: a past day keeps the goal it had.
+  const plan = plans.status === 'ready' ? planOn(plans.plans, date) : null
   const [deleteFailed, setDeleteFailed] = useState(false)
   // The entry stays set after closing, so the dialog keeps its content while it fades out.
   const [editing, setEditing] = useState<FoodLogEntry | null>(null)
@@ -117,7 +121,7 @@ export default function FoodLog() {
         <p aria-live="polite" className="flex min-w-0 flex-1 justify-center font-semibold">
           {/* The Header shows the day's name, but a screen reader should hear which day this total is for. */}
           <span className="sr-only">{t('foodLog.dayTotal', { day: dayName })} </span>
-          <NutritionSummary {...dayTotal} />
+          <NutritionSummary {...dayTotal} target={plan?.result} />
         </p>
         <CircleButton
           variant="ghost"

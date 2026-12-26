@@ -2,7 +2,7 @@
 // the food log (foodLog.ts); sync.ts sends the changes to the server.
 import { useEffect, useSyncExternalStore } from 'react'
 import { signedInUser, useMe } from './auth'
-import { request, transaction, type StoredWeight } from './db'
+import { dayKeyRange, request, transaction, type StoredWeight } from './db'
 
 /** A logged weight, as the UI shows it. */
 export type Weight = { date: string; weightKg: number }
@@ -32,15 +32,12 @@ const subscribers = new Set<() => void>()
  */
 let changeCount = 0
 
-/** Every key of one user: arrays sort after strings, so [userId, []] is after any date. */
-const userRange = (userId: number) => IDBKeyRange.bound([userId, ''], [userId, []])
-
 async function loadWeights(userId: number): Promise<void> {
   try {
     for (;;) {
       const changesBefore = changeCount
       const stored = await transaction('weights', 'readonly', (tx) =>
-        request<StoredWeight[]>(tx.objectStore('weights').getAll(userRange(userId))),
+        request<StoredWeight[]>(tx.objectStore('weights').getAll(dayKeyRange(userId))),
       )
       if (changeCount !== changesBefore) continue
       const weights = stored

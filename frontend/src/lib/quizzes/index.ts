@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next'
+import type { PlanData } from '@scale/shared'
 import { calorieGoalQuiz } from './calorieGoal'
 import { macrosQuiz } from './macros'
 import { refineGoalQuiz } from './refineGoal'
@@ -54,19 +55,31 @@ export type QuizAnswer = string | string[] | number
 /** Answers by field id. A field not answered yet has no key. */
 export type QuizAnswers = Record<string, QuizAnswer>
 
+/** What a quiz starts from: its first answers come from the current plan. */
+export type QuizContext = {
+  plan: PlanData | null
+  /** Today's logged weight, else the latest one. */
+  weightKg: number | null
+}
+
 export type Quiz = {
   title: string
+  /** The first slide, with no question: what this part is about, in the quiz's playful tone. */
+  intro: { title: string; body: string }
   /** Answers already given when the quiz opens: preselected choices, starting numbers. */
-  initialAnswers?: QuizAnswers
+  initialAnswers: QuizAnswers
   /**
    * The questions, from the answers so far: a field can depend on an earlier answer (cm or ft
    * and in, after the units), and a question's fields on its own choice (level or steps).
    */
   questions: (answers: QuizAnswers) => QuizQuestion[]
-  /** Called once, on the last question, with the answers to the fields shown. Throw to show an error and stay. */
-  save: (answers: QuizAnswers) => Promise<void>
-  /** Where to go once saved. */
-  doneTo: string
+  /**
+   * The plan with this quiz's part changed, from the answers to the fields shown. Only the
+   * answers: the maths is computePlan's, on the whole plan.
+   */
+  toPlan: (answers: QuizAnswers) => PlanData
+  /** Done on "Use this goal", once the plan is saved. Throw to show an error. */
+  afterSave?: (plan: PlanData) => Promise<void>
 }
 
 /** Whether a number is a valid answer to the field. */
@@ -103,9 +116,36 @@ export function shownAnswers(questions: QuizQuestion[], answers: QuizAnswers): Q
   return shown
 }
 
+/** The calorie goal quiz creates the plan; the others change a part of it, so they need one. */
+export type QuizEntry =
+  | { needsPlan?: false; build: (t: TFunction, context: QuizContext) => Quiz }
+  | { needsPlan: true; build: (t: TFunction, context: QuizContext & { plan: PlanData }) => Quiz }
+
 /** Every quiz, by the id in its URL (`/quizz/:quizId`). Built with `t` so that its text is translated. */
-export const quizzes: Record<string, (t: TFunction) => Quiz> = {
-  'calorie-goal': calorieGoalQuiz,
-  'refine-goal': refineGoalQuiz,
-  macros: macrosQuiz,
+export const quizzes = {
+  'calorie-goal': { build: calorieGoalQuiz },
+  'refine-goal': { needsPlan: true, build: refineGoalQuiz },
+  macros: { needsPlan: true, build: macrosQuiz },
+} as const satisfies Record<string, QuizEntry>
+
+export type QuizId = keyof typeof quizzes
+
+/** The quiz `id`, from the plan so far: null when it needs a plan and there is none. */
+export function buildQuiz(id: QuizId, t: TFunction, { plan, weightKg }: QuizContext): Quiz | null {
+  const entry: QuizEntry = quizzes[id]
+  if (entry.needsPlan !== true) return entry.build(t, { plan, weightKg })
+  return plan ? entry.build(t, { plan, weightKg }) : null
+}
+
+/** Whether the quiz changes a part of a plan, so needs one to start from. */
+export function needsPlan(id: QuizId): boolean {
+  const entry: QuizEntry = quizzes[id]
+  return entry.needsPlan === true
+}
+
+/** All the quizzes one after the other, at `/quizz/plan`: the order a plan is built in. */
+export const PLAN_FLOW = ['calorie-goal', 'refine-goal', 'macros'] as const satisfies readonly QuizId[]
+
+export function isQuizId(id: string | undefined): id is QuizId {
+  return id !== undefined && Object.hasOwn(quizzes, id)
 }

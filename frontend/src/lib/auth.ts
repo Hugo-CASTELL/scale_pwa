@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import type { Me } from '@scale/shared'
+import { CONSENT_VERSION, type Me } from '@scale/shared'
 import { api, onUnauthorized } from './api'
 import { kv } from './kv'
 import { clearUserData } from './localData'
@@ -124,7 +124,7 @@ export async function requestCode(email: string): Promise<AuthError | null> {
 /** Only called once the consent box is ticked: the server refuses a sign-in without it. */
 export async function verifyCode(email: string, code: string): Promise<AuthError | null> {
   try {
-    const res = await api.auth['verify-code'].$post({ json: { email, code, consent: true } })
+    const res = await api.auth['verify-code'].$post({ json: { email, code, consent: true, consentVersion: CONSENT_VERSION } })
     if (res.ok) {
       await kv.del(PENDING_LOGOUT_KEY).catch(() => {})
       await signedIn(await res.json())
@@ -132,6 +132,26 @@ export async function verifyCode(email: string, code: string): Promise<AuthError
     }
     if (res.status === 429) return 'rate_limited'
     return res.status === 400 ? 'invalid_code' : 'unknown'
+  } catch (e) {
+    return failure(e)
+  }
+}
+
+/**
+ * Whether the user agreed to the current consent text, which names calorie plans. A `me`
+ * cached by an older version of the app has no version: it predates them.
+ */
+export function hasCurrentConsent(me: Me): boolean {
+  return (me.consentVersion ?? 1) >= CONSENT_VERSION
+}
+
+/** Agrees to the current consent text, for the signed-in user. Needs the network. */
+export async function giveConsent(): Promise<AuthError | null> {
+  try {
+    const res = await api.auth.consent.$post()
+    if (!res.ok) return 'unknown'
+    await signedIn(await res.json())
+    return null
   } catch (e) {
     return failure(e)
   }

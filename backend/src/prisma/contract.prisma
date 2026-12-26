@@ -6,6 +6,9 @@ model User {
   // When the user last agreed to the privacy policy, health data included (GDPR art. 9):
   // at each sign-in, where the box must be ticked. Null only for accounts made before it.
   consentedAt DateTime?
+  // The consent text agreed to (shared's CONSENT_VERSION). 1: food and weights only, as
+  // the text said before calorie plans; the plans aren't stored below 2.
+  consentVersion Int @default(1)
   sessions  Session[]
   foodLog   FoodLogEntry[]
   // Raised by each sync that stores entries: FoodLogEntry.version takes its new value.
@@ -13,6 +16,9 @@ model User {
   weights   Weight[]
   // Raised by each sync that stores weights: Weight.version takes its new value.
   weightVersion Int @default(0)
+  plans     Plan[]
+  // Raised by each sync that stores plans: Plan.version takes its new value.
+  planVersion Int @default(0)
 }
 
 // One row per signed-in device. `id` is sha256(token) in hex: the raw token
@@ -74,6 +80,32 @@ model Weight {
   version   Int
 
   @@unique([userId, date])
+  @@index([userId, version])
+}
+
+// A calorie plan, as saved on a device (shared/src/plan.ts): the quizzes' answers and the
+// target computed from them, in force from a local day until the next plan. One per start
+// day: the device knows a plan by its `from`, the id is only for the server. A deleted plan
+// stays, with deletedAt set, so the deletion reaches other devices too. Only stored for a
+// user whose consentVersion is 2 or more.
+model Plan {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  from      String // The local day it starts: "2026-12-23"
+  // PlanData and PlanResult, checked by shared's schemas on the way in and out. JSON: the
+  // quizzes will change their shape, and the server never queries inside them. Both null for a
+  // stop: no goal from `from` on.
+  data      Json?
+  result    Json?
+  // From the device's clock. Of two versions of a day, the latest updatedAt wins.
+  updatedAt DateTime
+  deletedAt DateTime?
+  // User.planVersion when the server last stored it: a device asks for what is newer
+  // than the last version it saw.
+  version   Int
+
+  @@unique([userId, from])
   @@index([userId, version])
 }
 

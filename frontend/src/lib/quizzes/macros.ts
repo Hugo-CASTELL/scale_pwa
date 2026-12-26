@@ -1,43 +1,49 @@
 import type { TFunction } from 'i18next'
-import type { Quiz, QuizField } from '.'
+import { FAT_KG_PRESETS, FAT_PCT_PRESETS, LIMITS, PACE_RATES, PROTEIN_PRESETS, type PlanData, type PlanMacros } from '@scale/shared'
+import type { Quiz, QuizAnswers, QuizContext, QuizField } from '.'
 
-const LB_PER_KG = 2.20462
+type ProteinPreset = keyof typeof PROTEIN_PRESETS
+type FatKgPreset = keyof typeof FAT_KG_PRESETS
+type FatPctPreset = keyof typeof FAT_PCT_PRESETS
 
-/** Ranges the macros maths accepts. */
-const LIMITS = {
-  kcal: { min: 1000, max: 6000 },
-  weightKg: { min: 30, max: 300 },
-  weightLb: { min: Math.ceil(30 * LB_PER_KG), max: Math.floor(300 * LB_PER_KG) },
-  proteinPerKg: { min: 0.8, max: 3.3 },
-  fatPerKg: { min: 0.3, max: 2.5 },
-  fatPct: { min: 15, max: 80 },
+/** The preset with this value, or 'custom'. */
+function presetOf<P extends string>(presets: Record<P, number>, value: number): P | 'custom' {
+  return (Object.keys(presets) as P[]).find((id) => presets[id] === value) ?? 'custom'
 }
 
-/** Protein in g per kg of body weight a day. */
-const PROTEIN_PRESETS = { baseline: 1.2, active: 1.6, strength: 1.8, cutLifting: 2.2 } as const
-/** Fat in g per kg of body weight a day. */
-const FAT_KG_PRESETS = { lower: 0.7, balanced: 1, higher: 1.3 } as const
-/** Diet styles: the share of calories from fat, in %. */
-const FAT_PCT_PRESETS = { lowerFat: 20, balanced: 30, lowerCarb: 40, keto: 70 } as const
+/** Protein to start from without macros: more for lifters, most for lifters on a cut. */
+function suggestedProtein(plan: PlanData): ProteinPreset {
+  if (!plan.refine?.lifts) return 'active'
+  return PACE_RATES[plan.pace] < 0 ? 'cutLifting' : 'strength'
+}
 
-/** Three questions to a protein, fat and carbs split: the calorie goal, training, fat. */
-export function macrosQuiz(t: TFunction): Quiz {
+/** The first answers: the plan's macros rules, else a suggestion and balanced fat. */
+function initialAnswers(plan: PlanData): QuizAnswers {
+  const protein = suggestedProtein(plan)
+  const answers: QuizAnswers = {
+    protein,
+    proteinPerKg: PROTEIN_PRESETS[protein],
+    fatBy: 'perKg',
+    fatKg: 'balanced',
+    fatPerKg: FAT_KG_PRESETS.balanced,
+    fatPctPreset: 'balanced',
+    fatPct: FAT_PCT_PRESETS.balanced,
+  }
+  const { macros } = plan
+  if (!macros) return answers
+  Object.assign(answers, { protein: presetOf(PROTEIN_PRESETS, macros.proteinPerKg), proteinPerKg: macros.proteinPerKg, fatBy: macros.fat.by })
+  if (macros.fat.by === 'perKg') Object.assign(answers, { fatKg: presetOf(FAT_KG_PRESETS, macros.fat.value), fatPerKg: macros.fat.value })
+  else Object.assign(answers, { fatPctPreset: presetOf(FAT_PCT_PRESETS, macros.fat.value), fatPct: macros.fat.value })
+  return answers
+}
+
+/** Two questions to the rules of a protein, fat and carbs split: training, then fat. The calories come from the plan. */
+export function macrosQuiz(t: TFunction, { plan }: QuizContext & { plan: PlanData }): Quiz {
   return {
     title: t('quizzes.macros.title'),
-    doneTo: '/track',
-    initialAnswers: {
-      unit: 'metric',
-      protein: 'active',
-      proteinPerKg: PROTEIN_PRESETS.active,
-      fatBy: 'perKg',
-      fatKg: 'balanced',
-      fatPerKg: FAT_KG_PRESETS.balanced,
-      fatPctPreset: 'balanced',
-      fatPct: FAT_PCT_PRESETS.balanced,
-    },
+    intro: { title: t('quizzes.macros.intro.title'), body: t('quizzes.macros.intro.body') },
+    initialAnswers: initialAnswers(plan),
     questions: (answers) => {
-      const metric = answers.unit !== 'imperial'
-
       const fat: QuizField[] =
         answers.fatBy === 'percent'
           ? [
@@ -46,7 +52,7 @@ export function macrosQuiz(t: TFunction): Quiz {
                 kind: 'choice',
                 label: t('quizzes.macros.fat.label'),
                 hideLabel: true,
-                options: [...(Object.keys(FAT_PCT_PRESETS) as (keyof typeof FAT_PCT_PRESETS)[]), 'custom' as const].map((id) => ({
+                options: [...(Object.keys(FAT_PCT_PRESETS) as FatPctPreset[]), 'custom' as const].map((id) => ({
                   value: id,
                   label: t(`quizzes.macros.fat.pctPresets.${id}.label`),
                   description: t(`quizzes.macros.fat.pctPresets.${id}.description`),
@@ -63,7 +69,7 @@ export function macrosQuiz(t: TFunction): Quiz {
                 kind: 'choice',
                 label: t('quizzes.macros.fat.label'),
                 hideLabel: true,
-                options: [...(Object.keys(FAT_KG_PRESETS) as (keyof typeof FAT_KG_PRESETS)[]), 'custom' as const].map((id) => ({
+                options: [...(Object.keys(FAT_KG_PRESETS) as FatKgPreset[]), 'custom' as const].map((id) => ({
                   value: id,
                   label: t(`quizzes.macros.fat.kgPresets.${id}.label`),
                   description: t(`quizzes.macros.fat.kgPresets.${id}.description`),
@@ -77,28 +83,6 @@ export function macrosQuiz(t: TFunction): Quiz {
 
       return [
         {
-          id: 'calories',
-          title: t('quizzes.macros.calories.title'),
-          hint: t('quizzes.macros.calories.hint'),
-          fields: [
-            { id: 'kcal', kind: 'number', label: t('quizzes.macros.calories.kcal'), unit: t('quizzes.units.kcalPerDay'), integer: true, ...LIMITS.kcal },
-            metric
-              ? { id: 'weightKg', kind: 'number', label: t('quizzes.macros.calories.weight'), unit: t('quizzes.units.kg'), ...LIMITS.weightKg }
-              : { id: 'weightLb', kind: 'number', label: t('quizzes.macros.calories.weight'), unit: t('quizzes.units.lb'), ...LIMITS.weightLb },
-            {
-              id: 'unit',
-              kind: 'choice',
-              look: 'segmented',
-              label: t('quizzes.macros.calories.unit'),
-              hideLabel: true,
-              options: [
-                { value: 'metric', label: t('quizzes.units.kg') },
-                { value: 'imperial', label: t('quizzes.units.lb') },
-              ],
-            },
-          ],
-        },
-        {
           id: 'training',
           title: t('quizzes.macros.training.title'),
           hint: t('quizzes.macros.training.hint'),
@@ -108,7 +92,7 @@ export function macrosQuiz(t: TFunction): Quiz {
               kind: 'choice',
               label: t('quizzes.macros.training.label'),
               hideLabel: true,
-              options: [...(Object.keys(PROTEIN_PRESETS) as (keyof typeof PROTEIN_PRESETS)[]), 'custom' as const].map((id) => ({
+              options: [...(Object.keys(PROTEIN_PRESETS) as ProteinPreset[]), 'custom' as const].map((id) => ({
                 value: id,
                 label: t(`quizzes.macros.training.presets.${id}.label`),
                 description: t(`quizzes.macros.training.presets.${id}.description`),
@@ -141,9 +125,14 @@ export function macrosQuiz(t: TFunction): Quiz {
         },
       ]
     },
-    // TODO: compute the split and save it.
-    save: async (answers) => {
-      console.log('[quiz] macros answers', answers)
+    // Only the macros rules change, as numbers: a preset's name could change, its value is the rule.
+    toPlan: (answers) => {
+      const proteinPerKg = answers.protein === 'custom' ? (answers.proteinPerKg as number) : PROTEIN_PRESETS[answers.protein as ProteinPreset]
+      const fat: PlanMacros['fat'] =
+        answers.fatBy === 'percent'
+          ? { by: 'percent', value: answers.fatPctPreset === 'custom' ? (answers.fatPct as number) : FAT_PCT_PRESETS[answers.fatPctPreset as FatPctPreset] }
+          : { by: 'perKg', value: answers.fatKg === 'custom' ? (answers.fatPerKg as number) : FAT_KG_PRESETS[answers.fatKg as FatKgPreset] }
+      return { ...plan, macros: { proteinPerKg, fat } }
     },
   }
 }

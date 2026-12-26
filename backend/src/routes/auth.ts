@@ -2,7 +2,7 @@ import { Hono, type Context } from 'hono'
 import { zValidator } from '@hono/zod-validator'
 import { getConnInfo } from '@hono/node-server/conninfo'
 import { and } from '@prisma/orm-postgres/orm-client'
-import { requestCodeInput, verifyCodeInput, type Me } from '@scale/shared'
+import { CONSENT_VERSION, requestCodeInput, verifyCodeInput, type Me } from '@scale/shared'
 import { db } from '../prisma/db.js'
 import { CODE_MAX_ATTEMPTS, CODE_TTL_MS } from '../auth/config.js'
 import { clearSessionCookie, writeSessionCookie } from '../auth/cookie.js'
@@ -59,7 +59,7 @@ export const authRoutes = new Hono<AuthEnv>()
   })
 
   .post('/verify-code', zValidator('json', verifyCodeInput), async (c) => {
-    const { email, code } = c.req.valid('json')
+    const { email, code, consentVersion } = c.req.valid('json')
     if (!verifyPerIp.take(clientIp(c))) {
       return c.json({ error: 'rate_limited' } as const, 429)
     }
@@ -92,25 +92,40 @@ export const authRoutes = new Hono<AuthEnv>()
       return c.json({ error: 'invalid_code' } as const, 400)
     }
 
-    // The consent box was ticked (verifyCodeInput requires it): keep when, as proof.
-    const user = await db.orm.public.User.upsert({
-      create: { email, consentedAt: now },
+    // The consent box was ticked (verifyCodeInput requires it): keep when and which text, as proof.
+    let user = await db.orm.public.User.upsert({
+      create: { email, consentedAt: now, consentVersion },
       update: { consentedAt: now },
       conflictOn: { email },
     })
+    // Never lowered: agreeing to an old text again, from an old cached app, doesn't take back a newer one.
+    if (user.consentVersion < consentVersion) {
+      user = { ...user, consentVersion }
+      await db.orm.public.User.where({ id: user.id }).update({ consentVersion })
+    }
     const { token, expiresAt } = await createSession(user.id, c.req.header('user-agent'))
     writeSessionCookie(c, token, expiresAt)
 
-    const me: Me = { id: user.id, email: user.email }
+    const me: Me = { id: user.id, email: user.email, consentVersion: user.consentVersion }
     return c.json(me, 200)
   })
 
   .get('/me', requireAuth, (c) => {
-    const me: Me = { id: c.var.user.id, email: c.var.user.email }
+    const { id, email, consentVersion } = c.var.user
+    const me: Me = { id, email, consentVersion }
     return c.json(me, 200)
   })
 
-  // GDPR right to erasure. The cascade removes the sessions, food log and weights with
+  // Agreeing to the current consent text, signed in: asked before storing data the text the
+  // user agreed to at sign-in didn't name (calorie plans, from version 2).
+  .post('/consent', requireAuth, async (c) => {
+    const { id, email } = c.var.user
+    await db.orm.public.User.where({ id }).update({ consentVersion: CONSENT_VERSION, consentedAt: new Date() })
+    const me: Me = { id, email, consentVersion: CONSENT_VERSION }
+    return c.json(me, 200)
+  })
+
+  // GDPR right to erasure. The cascade removes the sessions, food log, weights and plans with
   // the user; the sign-in codes are only linked by email, so they go separately.
   .delete('/account', requireAuth, async (c) => {
     const { id, email } = c.var.user

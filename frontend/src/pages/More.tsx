@@ -1,8 +1,10 @@
-import { useState } from 'react'
-import { Download, LogOut, Scale, Trash2 } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { Download, LogOut, RotateCcw, Scale, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Dialog, DialogTrigger, Heading } from 'react-aria-components'
 import { deleteAccount, logout, useMe } from '../lib/auth'
+import { setFriendPlan, useFriendPlan } from '../lib/friendPlan'
+import { computeToday, planOn, usePlans } from '../lib/plans'
 import { readUserData } from '../lib/localData'
 import { todayLocal } from '../lib/logTime'
 import { syncAll } from '../lib/sync'
@@ -11,6 +13,7 @@ import { Button } from '../components/Buttons'
 import CenteredModal from '../components/CenteredModal'
 import DataSources from '../components/DataSources'
 import MenuRow from '../components/MenuRow'
+import PlanFigures from '../components/PlanFigures'
 import QuizLinks from '../components/QuizLinks'
 import Section from '../components/Section'
 
@@ -121,6 +124,49 @@ function DeleteAccountForm({ close }: { close: () => void }) {
   )
 }
 
+/**
+ * The user's own quizzes, like Track's: without a goal, only the calorie goal quiz that makes one.
+ * Nothing while the plans are read (a few ms); Track shows the error if they can't be.
+ */
+function ForYouSection() {
+  const { t } = useTranslation()
+  const plans = usePlans()
+  if (plans.status !== 'ready') return null
+  return (
+    <Section title={t('account.forYouHeading')}>
+      {/* One item of the card: no divider between the rows. */}
+      <div className="flex flex-col gap-3">
+        <QuizLinks hasPlan={planOn(plans.plans, todayLocal()) !== null} />
+      </div>
+    </Section>
+  )
+}
+
+/**
+ * The quizzes for someone else, like Track's "Your plan": their plan so far, then each quiz to
+ * take or take again for them. Never saved: the plan lives in memory (friendPlan.ts).
+ */
+function FriendSection() {
+  const { t } = useTranslation()
+  const plan = useFriendPlan()
+  const result = useMemo(() => (plan ? computeToday(plan) : null), [plan])
+  return (
+    <Section title={t('account.friendHeading')}>
+      {plan && result && (
+        <div className="flex flex-col gap-2">
+          <PlanFigures plan={plan} result={result} withKcal />
+          <p className="text-xs text-ink-2">{t('account.friendHint')}</p>
+        </div>
+      )}
+      {/* One item of the card: no divider between the rows. */}
+      <div className="flex flex-col gap-3">
+        <QuizLinks hasPlan={plan !== null} friend />
+        {plan && <MenuRow icon={RotateCcw} label={t('account.friendClear')} onPress={() => setFriendPlan(null)} />}
+      </div>
+    </Section>
+  )
+}
+
 export default function More() {
   const { t } = useTranslation()
   const me = useMe()
@@ -137,10 +183,8 @@ export default function More() {
         </div>
       </div>
 
-      {/* The same quizzes as on Track: to take them for someone else, or to see the answers again. */}
-      <Section title={t('account.quizzesHeading')}>
-        <QuizLinks />
-      </Section>
+      <FriendSection />
+      <ForYouSection />
       <Section title={t('account.accountHeading')}>
         {/* Works offline too: the server is told on the next connection (auth.ts). */}
         <MenuRow icon={LogOut} label={t('account.signOut')} onPress={() => void logout()} />

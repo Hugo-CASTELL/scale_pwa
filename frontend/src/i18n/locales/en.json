@@ -74,20 +74,26 @@
     }
   },
   "account": {
-    "quizzesHeading": "For a friend, or a refresher",
+    "forYouHeading": "For you",
+    "friendHeading": "For a friend",
+    "friendQuiz": "Find a friend's calorie goal",
+    "friendRefineQuiz": "Refine a friend's calorie goal",
+    "friendMacrosQuiz": "Split a friend's macros",
+    "friendClear": "Start over for another friend",
+    "friendHint": "Only kept until you close the app or sign out: nothing is saved.",
     "signedInAs": "Signed in as",
     "signOut": "Sign out",
     "offline": "You're offline. You stay signed in.",
     "accountHeading": "Your account",
     "dataHeading": "Your data",
     "export": "Export my data",
-    "exportHint": "A JSON file with your food log and weights.",
+    "exportHint": "A JSON file with your food log, weights and calorie goals.",
     "exporting": "Preparing…",
     "exportFailed": "The export failed. Try again.",
     "delete": "Delete account",
     "deleteHint": "Deletes your account and everything in it, here and on our server.",
     "deleteTitle": "Delete your account?",
-    "deleteBody": "Your account, food log and weights will be deleted from our server and from this device. This can't be undone. Export your data first if you want to keep it.",
+    "deleteBody": "Your account, food log, weights and calorie goals will be deleted from our server and from this device. This can't be undone. Export your data first if you want to keep it.",
     "deleteOffline": "You're offline. Connect to the internet to delete your account.",
     "deleteFailed": "The account couldn't be deleted. Try again.",
     "deleteConfirm": "Delete",
@@ -108,7 +114,7 @@
     "changeEmail": "Change email",
     "resendCode": "Resend code",
     "resendIn": "Resend in {{seconds}}s",
-    "consent": "I agree to the <policy>privacy policy and terms</policy>, and to Scale storing the food and weights I log, which are health data.",
+    "consent": "I agree to the <policy>privacy policy and terms</policy>, and to Scale storing the health data I give it: the food and weights I log and, for a calorie goal, my sex, age, height, body fat, training and targets.",
     "errors": {
       "invalid_code": "That code is wrong or has expired.",
       "rate_limited": "Too many attempts. Wait a minute and try again.",
@@ -132,9 +138,9 @@
     },
     "what": {
       "heading": "What we store",
-      "account": "Your email address, to sign you in, and when you last agreed to this policy.",
+      "account": "Your email address, to sign you in, and when and to which version of this policy you last agreed.",
       "sessions": "For each device you sign in on: a random session key (we keep only a fingerprint of it), the browser's name, and when it was last used.",
-      "health": "The food you log (name, brand, quantity, calories, macros, date and time) and your weights. This is health data: we only store it with the explicit consent you give when you sign in.",
+      "health": "The food you log (name, brand, quantity, calories, macros, date and time), your weights, and the calorie goals you make: your sex, birth year, height, body fat, training, and the calorie and macro targets worked out from them. This is health data: we only store it with the explicit consent you give when you sign in, or when you first save a calorie goal.",
       "codes": "The sign-in codes we email you, kept only as a fingerprint and valid for 15 minutes."
     },
     "why": {
@@ -166,7 +172,7 @@
     "termsHeading": "Terms of use",
     "terms": {
       "asIs": "Scale is provided as is, without any warranty. It may change or stop at any time.",
-      "notMedical": "Nutrition values come from public databases and from the contributors of Open Food Facts, and can be wrong. Scale is not a medical device and doesn't give medical advice: talk to a professional before changing your diet.",
+      "notMedical": "Nutrition values come from public databases and from the contributors of Open Food Facts, and can be wrong. Calorie and macro targets are estimates for healthy adults, often off by 10–15%. They aren't meant for children, during pregnancy or breastfeeding, or alongside a diet prescribed for a medical condition. Scale is not a medical device and doesn't give medical advice: talk to a professional before changing your diet.",
       "use": "Your account is for you alone. Don't misuse the service, for example with automated requests."
     },
     "sourcesHeading": "Data sources",
@@ -182,6 +188,13 @@
     "nextDay": "Next day",
     "dayTotal": "Total of {{day}}:",
     "hourTotal": "Total",
+    "target": {
+      "ofGoal": "{{eaten}} / {{target}}",
+      "macrosShort": "{{protein}}/{{proteinTarget}}P · {{fat}}/{{fatTarget}}F · {{carbs}}/{{carbsTarget}}C",
+      "kcal": "{{eaten}} kcal eaten, of a {{target}} kcal goal.",
+      "macros": "Protein {{protein}} g of {{proteinTarget}} g, fat {{fat}} g of {{fatTarget}} g, carbs {{carbs}} g of {{carbsTarget}} g.",
+      "macrosNoGoal": "Protein {{protein}} g, fat {{fat}} g, carbs {{carbs}} g."
+    },
     "readFailed": "This day couldn't be read from this device's storage. Reload the app to try again.",
     "delete": "Delete",
     "deleteFailed": "The food couldn't be deleted. Try again.",
@@ -211,6 +224,15 @@
     "calorieGoalQuiz": "Find my calorie goal",
     "refineGoalQuiz": "Refine my calorie goal",
     "macrosQuiz": "Split my macros",
+    "planReadFailed": "Your plan couldn't be read from this device's storage. Reload the app to try again.",
+    "planDetails": "Show how this goal was found",
+    "redoQuiz": "Redo the quiz",
+    "stopGoal": "Delete the goal",
+    "stopTitle": "Delete your goal?",
+    "stopBody": "From today, the Food Log won't show a goal. Past days keep the one they had. You can make a new goal anytime.",
+    "stopCancel": "Cancel",
+    "stopConfirm": "Delete",
+    "stopFailed": "The goal couldn't be deleted on this device. Try again.",
     "graphsHeading": "Your graphs",
     "weightTrend": "Weight trend",
     "kg": "{{value}} kg",
@@ -237,10 +259,13 @@
     "close": "Close",
     "back": "Previous question",
     "progress": "Question {{current}} of {{total}}",
+    "progressPart": "Part {{part}} of {{parts}}, step {{current}} of {{total}}",
     "next": "Next",
-    "finish": "Finish",
-    "saveFailed": "Your answers couldn't be saved. Try again.",
-    "range": "Between {{min}} and {{max}}"
+    "start": "Let's go",
+    "finish": "See my goal",
+    "range": "Between {{min}} and {{max}}",
+    "plansReadFailed": "Your plan couldn't be read from this device's storage, so the quiz can't start: it would replace it. Reload the app to try again.",
+    "saveFailed": "Your goal couldn't be saved on this device. Try again."
   },
   "quizzes": {
     "units": {
@@ -250,12 +275,16 @@
       "ft": "ft",
       "in": "in",
       "years": "years",
-      "kcalPerDay": "kcal/day",
       "steps": "steps/day",
-      "kcal": "kcal"
+      "kcal": "kcal",
+      "min": "min"
     },
     "calorieGoal": {
       "title": "Calorie goal quiz",
+      "intro": {
+        "title": "Let's find your number",
+        "body": "A few quick questions about you and how you move, and we'll work out the calories that fit your goal. About a minute, promise."
+      },
       "units": {
         "title": "Pick your measurement style",
         "hint": "Choose your favorite units. You can flip the switch anytime.",
@@ -289,7 +318,8 @@
       },
       "activity": {
         "title": "Show us how you move",
-        "hint": "Count your job, your daily walks, and your workouts. Not sure? Go with the lighter option and we can always adjust later.",
+        "stepsHint": "Walking only: your phone's health app shows a weekly average. Workouts get added in the refine quiz.",
+        "levelHint": "Count your job, your daily walks and your workouts. Not sure? Go with the lighter option, you can always adjust later.",
         "by": {
           "label": "Pick the level",
           "level": "By description",
@@ -319,11 +349,12 @@
             "description": "Very hard exercise or a physical job"
           }
         },
-        "stepsLevel": "That's {{level}}"
+        "refinedHint": "Walking only: the workouts from your refined goal get added on top."
       },
       "goal": {
         "title": "Set your target pace",
         "hint": "Pick a pace that fits your life. Slower, steadier paces are easier to stick with and keep your muscle happy.",
+        "underweightHint": "Your BMI is under 18.5, a weight where losing more isn't healthy, so we only offer to maintain or gain.",
         "label": "Pace",
         "presets": {
           "aggressiveCut": {
@@ -355,6 +386,10 @@
     },
     "refineGoal": {
       "title": "Refine calorie goal quiz",
+      "intro": {
+        "title": "Time to make it yours",
+        "body": "Your body, your training, your workouts: let's shape this goal to your life. Rough answers work just fine."
+      },
       "yes": "Yes",
       "no": "No",
       "bodyFat": {
@@ -362,15 +397,6 @@
         "hint": "A reliable body fat figure (DEXA scan, bod pod, calipers by a professional) lets us work from your lean mass. Home scales and visual estimates are often off by ±5%: if that's yours, say no.",
         "knows": "I know my body fat percentage",
         "label": "Body fat"
-      },
-      "athlete": {
-        "title": "Do you hit the weights",
-        "hint": "Lifters burn a little more at rest than older equations think. It counts most when you know your body fat.",
-        "label": "Strength training",
-        "yes": "Yes, regularly",
-        "yesDescription": "Lifting is part of my week",
-        "no": "Not really",
-        "noDescription": "Rarely or never"
       },
       "exercise": {
         "title": "Pick your playground",
@@ -381,33 +407,18 @@
         "cardio": "Cardio",
         "cardioDescription": "Running, cycling, swimming, classes"
       },
-      "split": {
-        "title": "Same plate every day",
-        "hint": "One number to aim for every day, or a number that follows what you do that day.",
-        "label": "How to spread your calories",
-        "even": "Same every day",
-        "evenDescription": "One daily target, workouts averaged over the week",
-        "byDay": "By type of day",
-        "byDayDescription": "A target for rest days, gym days, cardio days and days with both"
-      },
       "steps": {
         "title": "Count your steps",
         "hint": "Your phone's health app shows a weekly average. Steps from runs count here too, so don't add those runs again as cardio.",
-        "label": "Average steps per day",
-        "minHint": "The steps you take even on your laziest day: they count on every type of day.",
-        "minLabel": "Minimum steps per day"
+        "label": "Average steps per day"
       },
       "gym": {
         "title": "Tell us about your lifting",
-        "hint": "How you usually train. Somewhere in between? Pick the lighter one.",
+        "hint": "How you usually train: a rest after each set, or on the move the whole time?",
         "styles": {
-          "strength": {
-            "label": "Strength",
-            "description": "Heavy weights, few reps, long rests"
-          },
-          "hypertrophy": {
-            "label": "Hypertrophy",
-            "description": "Moderate weights, 8–15 reps, short rests"
+          "steady": {
+            "label": "With rests",
+            "description": "Strength or hypertrophy: a set, then a rest"
           },
           "circuit": {
             "label": "Circuit",
@@ -419,38 +430,33 @@
         "title": "Tell us about your cardio",
         "hint": "Think of most of your sessions, not your hardest.",
         "styles": {
-          "zone12": {
-            "label": "Zone 1–2",
-            "description": "Easy, you can hold a conversation"
+          "easy": {
+            "label": "Easy",
+            "description": "Zone 1–2: you can hold a conversation"
           },
-          "zone3": {
-            "label": "Zone 3",
-            "description": "Steady, a few words at a time"
-          },
-          "zone45": {
-            "label": "Zone 4–5",
-            "description": "Intervals, hard to all-out"
+          "hard": {
+            "label": "Hard",
+            "description": "Zone 3 and up: a few words at a time, or intervals"
           }
         }
       },
       "session": {
         "perWeek": "Sessions per week",
         "perWeekUnit": "per week",
-        "watch": "A watch or machine gives me the calories",
-        "kcal": "Calories per session",
-        "style": "Style"
+        "watch": "A watch or machine gives me the active calories",
+        "kcal": "Active calories per session",
+        "kcalHint": "Active calories, not the total: the rest of your day is already counted. Watches often overestimate, above all for lifting.",
+        "style": "Style",
+        "minutes": "Length of a session"
       }
     },
     "macros": {
       "title": "Macros quiz",
-      "perKg": "{{value}} g/kg",
-      "calories": {
-        "title": "Start from your calorie goal",
-        "hint": "Macros share out a daily goal. Type in the one you already follow.",
-        "kcal": "Daily calorie goal",
-        "weight": "Body weight",
-        "unit": "Weight unit"
+      "intro": {
+        "title": "Let's fill your plate",
+        "body": "Now we share those calories between protein, fat and carbs. Two questions and you're done."
       },
+      "perKg": "{{value}} g/kg",
       "training": {
         "title": "Tell us how you train",
         "hint": "Your protein needs grow with your training. Not sure? Go with the lighter option, you can always bump it up later.",
@@ -533,5 +539,45 @@
         }
       }
     }
+  },
+  "quizResult": {
+    "title": "Your daily goal",
+    "titleFriend": "Their daily goal",
+    "kcalPerDay": "kcal a day",
+    "previous": "It was {{previous}} kcal, it is now {{kcal}} kcal.",
+    "goal": "Daily goal",
+    "maintenance": "Maintenance",
+    "kcal": "{{value}} kcal",
+    "pace": "Pace",
+    "paceLose": "−{{value}} {{unit}} a week",
+    "paceGain": "+{{value}} {{unit}} a week",
+    "paceKeep": "Keep your weight",
+    "protein": "Protein",
+    "fat": "Fat",
+    "carbs": "Carbs",
+    "grams": "{{value}} g",
+    "limited": {
+      "cap": "We kept the gap to a quarter of maintenance, so the pace is a little slower than the one picked. Bigger gaps are hard to keep up and cost muscle.",
+      "floor": "We kept the goal at {{kcal}} kcal, the least we suggest here, so the pace is slower than the one picked.",
+      "underweight": "With a BMI under 18.5, losing weight isn't healthy, so the goal is maintenance."
+    },
+    "warnings": {
+      "proteinCapped": "Protein alone would take all the calories, so we lowered it to fit, with nothing left for fat and carbs. A lower protein level would leave room for them.",
+      "fatTrimmed": "Protein and fat together didn't fit in the calories, so we lowered fat to fit, with nothing left for carbs.",
+      "lowFat": "Fat is under 0.5 g per kg of body weight, which may be too little for hormones and vitamins. A higher fat level would help."
+    },
+    "disclaimer": "An estimate for healthy adults, often off by 10–15%. Not medical advice.",
+    "use": "Use this goal",
+    "saving": "Saving…",
+    "done": "Done"
+  },
+  "consent": {
+    "title": "One more thing to agree to",
+    "body": "A calorie goal uses health data that the text you agreed to when you signed in didn't name. To save yours, Scale needs your agreement:",
+    "agree": "I agree",
+    "agreeing": "Saving…",
+    "refuse": "Not now",
+    "offline": "You're offline. Connect to the internet to agree: our server keeps a record of it.",
+    "failed": "Your agreement couldn't be saved. Try again."
   }
 }
