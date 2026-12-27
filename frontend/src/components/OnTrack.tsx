@@ -1,6 +1,6 @@
 import { useId, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Check, ChevronDown, CircleDot, CircleQuestionMark, Hourglass, Scale, TreePalm, TrendingDown, TrendingUp, TriangleAlert, LifeBuoy, type LucideIcon } from 'lucide-react'
+import { Check, ChevronDown, CircleDot, CircleQuestionMark, Hourglass, Scale, TreePalm, TrendingDown, TrendingUp, TriangleAlert, LifeBuoy, Sprout, type LucideIcon } from 'lucide-react'
 import { Button as AriaButton, Dialog } from 'react-aria-components'
 import { Link } from 'react-router'
 import {
@@ -9,8 +9,13 @@ import {
   canBePlanned,
   checkTrack,
   daysBetween,
+  followedFrom,
+  followedGoal,
   KEEP_PACE,
   kgToLb,
+  previousGoalOf,
+  WINDOW_DAYS,
+  type PreviousGoal,
   type Eaten,
   type TrackAdvice,
   type TrackCheck,
@@ -35,6 +40,9 @@ type AnswerKey =
   | 'waitingEarly'
   | 'waitingFew'
   | 'waitingStale'
+  | 'waitingFirstLook'
+  | 'firstLookReacting'
+  | 'firstLookNotYet'
   | 'onTrack'
   | 'close'
   | 'unsureSlower'
@@ -50,7 +58,10 @@ type AnswerKey =
 
 function answerKey(check: TrackCheck): AnswerKey {
   if (check.status === 'break') return 'break'
-  if (check.status === 'waiting') return ({ early: 'waitingEarly', few: 'waitingFew', stale: 'waitingStale' } as const)[check.waiting.reason]
+  if (check.status === 'waiting') {
+    return ({ early: 'waitingEarly', few: 'waitingFew', stale: 'waitingStale', firstLook: 'waitingFirstLook' } as const)[check.waiting.reason]
+  }
+  if (check.status === 'firstLook') return check.reacting ? 'firstLookReacting' : 'firstLookNotYet'
   const { verdict, gap, aim, pace } = check
   if (verdict === 'unsure') {
     // "Slower than planned" means nothing when the plan is to keep the weight: say which way.
@@ -86,6 +97,11 @@ function lookOf(key: AnswerKey, check: TrackCheck): { icon: LucideIcon; tone: To
     case 'waitingEarly':
     case 'waitingFew':
       return { icon: Hourglass, tone: 'quiet' }
+    case 'waitingFirstLook':
+    case 'firstLookNotYet':
+      return { icon: Hourglass, tone: 'quiet' }
+    case 'firstLookReacting':
+      return { icon: Sprout, tone: 'accent' }
     case 'waitingStale':
       return { icon: Scale, tone: 'quiet' }
     case 'break':
@@ -107,9 +123,14 @@ function bodyOf(t: TFunction, key: AnswerKey, check: TrackCheck, locale: string)
     const { waiting } = check
     if (waiting.reason === 'early') return t('track.onTrack.verdicts.waitingEarly.body', { count: waiting.days })
     if (waiting.reason === 'few') return t('track.onTrack.verdicts.waitingFew.body', { count: waiting.missing })
+    if (waiting.reason === 'firstLook') return t('track.onTrack.verdicts.waitingFirstLook.body', { count: waiting.days })
     return t('track.onTrack.verdicts.waitingStale.body')
   }
-  return t(`track.onTrack.verdicts.${key as Exclude<AnswerKey, 'break' | 'waitingEarly' | 'waitingFew'>}.body`)
+  if (check.status === 'firstLook') {
+    const count = check.fullIn
+    return check.reacting ? t('track.onTrack.verdicts.firstLookReacting.body', { count }) : t('track.onTrack.verdicts.firstLookNotYet.body', { count })
+  }
+  return t(`track.onTrack.verdicts.${key as Exclude<AnswerKey, 'break' | 'waitingEarly' | 'waitingFew' | 'waitingFirstLook' | 'firstLookReacting' | 'firstLookNotYet'>}.body`)
 }
 
 /**
@@ -146,7 +167,7 @@ function useWeightFormat(imperial: boolean) {
   }
 }
 
-function Figures({ plan, check, eaten, logReady }: { plan: Plan; check: Exclude<TrackCheck, { status: 'break' }>; eaten: Eaten | null; logReady: boolean }) {
+function Figures({ plan, check, eaten }: { plan: Plan; check: Exclude<TrackCheck, { status: 'break' }>; eaten: Eaten | null }) {
   const { t } = useTranslation()
   const imperial = plan.data.unit === 'imperial'
   const weight = useWeightFormat(imperial)
@@ -168,13 +189,10 @@ function Figures({ plan, check, eaten, logReady }: { plan: Plan; check: Exclude<
     ],
     [t('track.onTrack.figures.goal'), t('track.onTrack.figures.kcal', { value: plan.result.kcal })],
   ]
-  // While the Food Log is read, nothing rather than "not enough".
-  if (logReady) {
-    rows.push([
-      t('track.onTrack.figures.eaten'),
-      eaten ? t('track.onTrack.figures.kcal', { value: Math.round(eaten.kcal / 10) * 10 }) : t('track.onTrack.figures.notEnoughLogged'),
-    ])
-  }
+  rows.push([
+    t('track.onTrack.figures.eaten'),
+    eaten ? t('track.onTrack.figures.kcal', { value: Math.round(eaten.kcal / 10) * 10 }) : t('track.onTrack.figures.notEnoughLogged'),
+  ])
 
   return (
     <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
@@ -236,25 +254,34 @@ function BackOnPlan({ plan }: { plan: Plan }) {
   )
 }
 
-type CardProps = { plan: Plan; goalStart: string; weights: readonly TrackWeight[]; today: string }
+type CardProps = { plan: Plan; goalStart: string; previous: PreviousGoal | null; weights: readonly TrackWeight[]; today: string }
 
-function OnTrackCard({ plan, goalStart, weights, today }: CardProps) {
+function OnTrackCard({ plan, goalStart, previous, weights, today }: CardProps) {
   const { t, i18n } = useTranslation()
   const locale = i18n.resolvedLanguage ?? 'en'
   const [dialog, setDialog] = useState<'try' | 'planned' | null>(null)
   const closeDialog = () => setDialog(null)
   const onOpenChange = (open: boolean) => !open && closeDialog()
 
-  const check = useMemo(() => checkTrack({ plan, goalStart, weights, today }), [plan, goalStart, weights, today])
-  // The days the verdict covers, today left out: it isn't over. Called on a break too (hooks
-  // can't be skipped), over a day that is then not used.
+  // The Food Log of the last 4 weeks (the average eaten), and of the previous goal's last weeks
+  // (was it followed?), in one read. Today left out: it isn't over.
   const yesterday = addDays(today, -1)
-  const from = check.status === 'break' || check.from > yesterday ? yesterday : check.from
-  const daily = useDailyKcal(from, yesterday)
-  // A failed read leaves the average unknown: the rest of the card still works.
-  const eaten = check.status === 'break' ? null : averageEaten(daily.status === 'ready' ? daily.kcal : null, check.from, today, plan.result.kcal)
-  const advice = daily.status === 'loading' ? null : adviseTrack(plan, check, eaten, thisYear())
+  const windowStart = addDays(today, -(WINDOW_DAYS - 1))
+  const previousFrom = previous ? followedFrom(previous) : windowStart
+  const daily = useDailyKcal(previousFrom < windowStart ? previousFrom : windowStart, yesterday)
+  const dailyKcal = daily.status === 'ready' ? daily.kcal : null
+  const followedKcal = previous && followedGoal(dailyKcal, previous) ? previous.kcal : null
 
+  const check = useMemo(
+    () => checkTrack({ plan, goalStart, followedPrevious: followedKcal === null ? null : { kcal: followedKcal }, weights, today }),
+    [plan, goalStart, followedKcal, weights, today],
+  )
+  // A failed read leaves the average unknown: the rest of the card still works.
+  const eaten = check.status === 'break' ? null : averageEaten(dailyKcal, check.from, today, plan.result.kcal)
+  const advice = adviseTrack(plan, check, eaten, thisYear())
+
+  // Whether the previous goal was followed changes the answer: nothing until the Food Log is read (a few ms).
+  if (daily.status === 'loading') return null
   const key = answerKey(check)
   const { icon: Icon, tone } = lookOf(key, check)
   const blocks = [
@@ -317,7 +344,7 @@ function OnTrackCard({ plan, goalStart, weights, today }: CardProps) {
     }
     blocks.push(
       <Numbers key="numbers">
-        <Figures plan={plan} check={check} eaten={eaten} logReady={daily.status !== 'loading'} />
+        <Figures plan={plan} check={check} eaten={eaten} />
         {check.status === 'verdict' && <p className="text-xs text-ink-2">{t('track.onTrack.basedOn', { count: daysBetween(check.from, today) + 1 })}</p>}
       </Numbers>,
     )
@@ -352,6 +379,7 @@ export default function OnTrack() {
   const plan = planOn(plans.plans, today)
   const start = goalStart(plans.plans, today)
   if (!plan || !start) return null
+  const previous = previousGoalOf(plans.plans, start)
 
   return (
     <Section title={t('track.onTrack.heading')}>
@@ -360,7 +388,7 @@ export default function OnTrack() {
           {t('track.readFailed')}
         </p>
       ) : (
-        <OnTrackCard plan={plan} goalStart={start} weights={weights.weights} today={today} />
+        <OnTrackCard plan={plan} goalStart={start} previous={previous} weights={weights.weights} today={today} />
       )}
     </Section>
   )

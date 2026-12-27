@@ -3,7 +3,8 @@
 //
 // Every pace here is signed, in % of body weight a week, of the plan's `weightKg`, like
 // `PlanResult.ratePct`.
-import { computePlan, KCAL_PER_G, KCAL_PER_KG, MIN_KCAL, UNDERWEIGHT_BMI } from './computePlan.ts'
+import { computePlan, KCAL_PER_G, KCAL_PER_KG, MIN_FAT_G_PER_KG, MIN_KCAL, UNDERWEIGHT_BMI } from './computePlan.ts'
+import type { MacroSplit } from './plan.ts'
 import { MAX_MAINTENANCE_SHIFT, planData, type PlanData, type PlanResult } from './plan.ts'
 
 /** The weigh-ins looked at: four weeks. Long enough to see through the water, short enough to follow a change. */
@@ -18,6 +19,19 @@ export const MIN_WEIGH_INS = 6
 export const STALE_DAYS = 7
 /** Plans within this of the current goal's calories are the same goal: saving new macros doesn't restart the clock. */
 export const SAME_GOAL_KCAL = 50
+
+/**
+ * After a goal change, when the Food Log shows the previous goal was followed: a first look after
+ * this many days. The body's reaction to new calories shows within days (water and glycogen
+ * first), and someone who stalled while following their goal shouldn't wait two more weeks to
+ * learn whether the change broke the plateau. Not proof: the full verdict still comes later.
+ */
+export const FIRST_LOOK_DAYS = 3
+/**
+ * How far the weight has to move from where it was heading, in % of body weight, to call it a
+ * reaction. About two standard errors of the difference of two short averages of noisy weigh-ins.
+ */
+const REACTION_PCT = 0.3
 
 /** The fastest paces the quiz offers. Only a goal set by hand can be outside them. */
 export const HEALTHY_PACE = { min: -1, max: 0.5 } as const
@@ -97,6 +111,27 @@ export function goalStartOf(periods: readonly { from: string; result: { kcal: nu
   return start
 }
 
+/** The goal before the current one: its calories, and the days it covered. */
+export type PreviousGoal = { start: string; until: string; kcal: number }
+
+/** The goal in force before the one that started on `goalStart`. Null when there was none, or a stop. */
+export function previousGoalOf(periods: readonly { from: string; result: { kcal: number } | null }[], goalStart: string): PreviousGoal | null {
+  const before = periods.filter(({ from }) => from < goalStart)
+  const last = before.at(-1)
+  const start = goalStartOf(before)
+  if (!last?.result || start === null) return null
+  return { start, until: goalStart, kcal: last.result.kcal }
+}
+
+/** The days the Food Log is read to tell whether the previous goal was followed: its last 4 weeks at most. */
+export const followedFrom = (previous: PreviousGoal): string => later(shiftDate(previous.until, -WINDOW_DAYS), previous.start)
+
+/** Whether the Food Log shows the previous goal was followed: known, and within FOLLOW_GOAL_KCAL of it. */
+export function followedGoal(dailyKcal: ReadonlyMap<string, number> | null, previous: PreviousGoal): boolean {
+  const eaten = averageEaten(dailyKcal, followedFrom(previous), previous.until, previous.kcal)
+  return eaten !== null && Math.abs(eaten.kcal - previous.kcal) <= FOLLOW_GOAL_KCAL
+}
+
 /** The average of the last 7 days and of the 7 before: each weekday against itself a week earlier. */
 export type WeeklyAverages = { thisWeek: number | null; lastWeek: number | null }
 
@@ -115,7 +150,12 @@ export function weeklyAverages(weights: readonly TrackWeight[], today: string): 
 }
 
 /** Why there's no answer yet. */
-export type Waiting = { reason: 'early'; days: number } | { reason: 'few'; missing: number } | { reason: 'stale' }
+export type Waiting =
+  | { reason: 'early'; days: number }
+  | { reason: 'few'; missing: number }
+  | { reason: 'stale' }
+  /** A new goal after a followed one: the first look comes in `days`. */
+  | { reason: 'firstLook'; days: number }
 
 export type Verdict = 'tooLight' | 'unhealthy' | 'onTrack' | 'close' | 'unsure' | 'drift' | 'faster' | 'slow'
 
@@ -134,6 +174,11 @@ export type TrackCheck =
   /** A planned break: no verdict until `until`. */
   | (CheckBase & { status: 'break'; until: string })
   | (CheckBase & Window & { status: 'waiting'; waiting: Waiting })
+  /**
+   * A new goal after a followed one, before the full verdict: whether the weight has started to
+   * move away from where it was heading, the way the change asks. `fullIn`: days until the verdict.
+   */
+  | (CheckBase & Window & { status: 'firstLook'; reacting: boolean; fullIn: number })
   | (CheckBase &
       Window & {
         status: 'verdict'
@@ -174,7 +219,7 @@ function fitLine(weighIns: readonly TrackWeight[], weightKg: number, today: stri
   const residuals = weighIns.reduce((sum, { weightKg: y }, i) => sum + (y - meanY - slope * (xs[i]! - meanX)) ** 2, 0)
   const slopeSe = Math.sqrt(residuals / (n - 2) / sxx)
   const toPct = (kgPerDay: number) => ((kgPerDay * 7) / weightKg) * 100
-  return { pace: toPct(slope), se: toPct(slopeSe), kgToday: meanY + slope * (dayOf(today) - meanX) }
+  return { pace: toPct(slope), se: toPct(slopeSe), kgToday: meanY + slope * (dayOf(today) - meanX), slopeKgPerDay: slope }
 }
 
 function verdictOf(pace: number, se: number, aim: number, cut: boolean, bmi: number): Verdict {
@@ -199,13 +244,15 @@ type CheckInput = {
   plan: TrackPlan
   /** From goalStartOf. */
   goalStart: string
+  /** The goal before this one, when the Food Log shows it was followed (followedGoal): a quicker answer. */
+  followedPrevious?: { kcal: number } | null
   /** Oldest first. */
   weights: readonly TrackWeight[]
   today: string
 }
 
 /** Whether the weight follows the plan. */
-export function checkTrack({ plan, goalStart, weights, today }: CheckInput): TrackCheck {
+export function checkTrack({ plan, goalStart, followedPrevious = null, weights, today }: CheckInput): TrackCheck {
   const { data, result } = plan
   const aim = clamp(result.ratePct, HEALTHY_PACE.min, HEALTHY_PACE.max)
   const base: CheckBase = { weekly: weeklyAverages(weights, today), aim, aimOutOfRange: aim !== result.ratePct }
@@ -213,9 +260,15 @@ export function checkTrack({ plan, goalStart, weights, today }: CheckInput): Tra
 
   // A break that ended later than the goal started wins, and its first days are water too.
   const start = data.trackFrom === null ? goalStart : later(goalStart, data.trackFrom)
-  const from = later(shiftDate(today, -(WINDOW_DAYS - 1)), shiftDate(start, WATER_DAYS))
+  // A change from a goal that was followed: the habits stay, only the amounts move, so no water
+  // days to wait out. Not after a break, which is a change of habits.
+  const quick = followedPrevious !== null && start === goalStart
+  const from = later(shiftDate(today, -(WINDOW_DAYS - 1)), quick ? start : shiftDate(start, WATER_DAYS))
   const window: Window = { from, weighIns: weights.filter(({ date }) => date >= from && date <= today) }
   const waiting = waitingFor(window, today)
+  if (waiting && quick && waiting.reason !== 'stale') {
+    return firstLook({ base, window, weights, goalStart, today, weightKg: data.weightKg, direction: Math.sign(result.kcal - followedPrevious.kcal) })
+  }
   if (waiting) return { ...base, ...window, status: 'waiting', waiting }
 
   const { pace, se, kgToday } = fitLine(window.weighIns, data.weightKg, today)
@@ -224,6 +277,43 @@ export function checkTrack({ plan, goalStart, weights, today }: CheckInput): Tra
   const verdict = verdictOf(pace, se, aim, result.ratePct < 0, bmi)
   return { ...base, ...window, status: 'verdict', verdict, pace, se, gap: pace - aim }
 }
+
+type FirstLookInput = {
+  base: CheckBase
+  window: Window
+  weights: readonly TrackWeight[]
+  goalStart: string
+  today: string
+  weightKg: number
+  /** +1: the new goal has more calories than the previous one; −1: fewer. */
+  direction: number
+}
+
+/**
+ * The first days of a new goal after a followed one. Compares the weigh-ins since the change with
+ * where the weight was heading before it (the line through the two weeks before, or their average
+ * when too few for a line): a reaction is a move of at least REACTION_PCT the way the calories went.
+ */
+function firstLook({ base, window, weights, goalStart, today, weightKg, direction }: FirstLookInput): TrackCheck {
+  const sinceChange = daysBetween(goalStart, today)
+  if (sinceChange < FIRST_LOOK_DAYS) return { ...base, ...window, status: 'waiting', waiting: { reason: 'firstLook', days: FIRST_LOOK_DAYS - sinceChange } }
+  // The day of the change itself is mostly before it: weighed in the morning.
+  const after = weights.filter(({ date }) => date > goalStart && date <= today)
+  const before = weights.filter(({ date }) => date >= shiftDate(goalStart, -13) && date <= goalStart)
+  const fullIn = Math.max(1, MIN_SPAN_DAYS - sinceChange)
+  if (after.length === 0 || before.length < WEEK_MIN_WEIGH_INS) {
+    // Nothing to compare: say how many weigh-ins are missing, as the usual wait does.
+    return { ...base, ...window, status: 'waiting', waiting: { reason: 'few', missing: Math.max(1, MIN_WEIGH_INS - window.weighIns.length) } }
+  }
+  const lined = before.length >= MIN_WEIGH_INS && daysBetween(before[0]!.date, before.at(-1)!.date) >= 7
+  const line = lined ? fitLine(before, weightKg, goalStart) : null
+  const expected = (date: string) => (line ? line.kgToday + line.slopeKgPerDay * daysBetween(goalStart, date) : mean(before))
+  const moved = after.reduce((sum, { date, weightKg: kg }) => sum + kg - expected(date), 0) / after.length
+  const reacting = direction * moved >= (REACTION_PCT / 100) * weightKg
+  return { ...base, ...window, status: 'firstLook', reacting, fullIn }
+}
+
+const mean = (weights: readonly TrackWeight[]) => weights.reduce((sum, { weightKg }) => sum + weightKg, 0) / weights.length
 
 /** "It was planned" makes sense here: a holiday explains it. Not when losing too fast. */
 export function canBePlanned(check: TrackCheck): boolean {
@@ -256,13 +346,27 @@ export function averageEaten(dailyKcal: ReadonlyMap<string, number> | null, from
 const stepOf = (kcal: number) => Math.round(clamp(kcal, -MAX_STEP_KCAL, MAX_STEP_KCAL) / STEP_KCAL) * STEP_KCAL || 0
 
 /**
+ * Macros in grams, moved by `kcal`. More goes to carbs. Less comes from carbs first, then fat down
+ * to MIN_FAT_G_PER_KG, never from protein: it keeps the muscle a lower goal is about. What they
+ * can't give is left out: the change is smaller.
+ */
+export function moveMacros({ protein, fat, carbs }: MacroSplit, kcal: number, weightKg: number): MacroSplit {
+  if (kcal >= 0) return { protein, fat, carbs: carbs + Math.round(kcal / KCAL_PER_G.carbs) }
+  const fromCarbs = Math.min(carbs, Math.round(-kcal / KCAL_PER_G.carbs))
+  const left = -kcal - fromCarbs * KCAL_PER_G.carbs
+  const fatMin = Math.min(fat, Math.ceil(MIN_FAT_G_PER_KG * weightKg))
+  const fromFat = Math.min(fat - fatMin, Math.max(0, Math.round(left / KCAL_PER_G.fat)))
+  return { protein, fat: fat - fromFat, carbs: carbs - fromCarbs }
+}
+
+/**
  * The goal the weigh-ins call for. It corrects the maintenance, not the calories alone: lowering
  * only the calories makes the plan look faster, so the next check would ask for less again,
  * forever. The calories move by what closes the gap to the aim; the maintenance by what the
  * weigh-ins show it was wrong by (the plan's pace − the real one). The two are the same unless the
  * goal itself was outside the healthy range.
  *
- * A goal set by hand moves too: its calories, or the carbs of its macros in grams. Never lowered
+ * A goal set by hand moves too: its calories, or its macros in grams (moveMacros). Never lowered
  * under the BMR nor MIN_KCAL. Null when the limits leave less than MIN_CHANGE_KCAL, or the
  * maintenance would move past MAX_MAINTENANCE_SHIFT: the estimate can't be that wrong, something
  * else is (food not logged, a quiz answer).
@@ -279,9 +383,7 @@ export function suggestGoal(plan: TrackPlan, pace: number, aim: number, year: nu
   const target = step < 0 ? Math.max(result.kcal + step, Math.min(floor, result.kcal)) : result.kcal + step
   let manual = data.manual
   if (manual?.by === 'kcal') manual = { by: 'kcal', kcal: target }
-  else if (manual?.by === 'macros') {
-    manual = { ...manual, carbs: Math.max(0, manual.carbs + Math.round((target - result.kcal) / KCAL_PER_G.carbs)) }
-  }
+  else if (manual?.by === 'macros') manual = { by: 'macros', ...moveMacros(manual, target - result.kcal, data.weightKg) }
   const parsed = planData.safeParse({ ...data, maintenanceShift: shift, manual })
   if (!parsed.success) return null
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { adviseTrack, averageEaten, canBePlanned, checkTrack, goalStartOf, shiftDate, suggestGoal, type TrackCheck, type TrackPlan, type TrackWeight } from './checkTrack.ts'
+import { adviseTrack, averageEaten, canBePlanned, checkTrack, followedGoal, goalStartOf, moveMacros, previousGoalOf, shiftDate, suggestGoal, type TrackCheck, type TrackPlan, type TrackWeight } from './checkTrack.ts'
 import { computePlan, MIN_KCAL } from './computePlan.ts'
 import type { PlanData } from './plan.ts'
 
@@ -255,7 +255,7 @@ describe('adviseTrack', () => {
   it('moves the carbs of macros set by hand', () => {
     const byMacros = planOf({ ...M, manual: { by: 'macros', protein: 160, fat: 70, carbs: 250 } })
     const { suggestion } = advise(byMacros, weighIns(0.3), eatenEvery(byMacros.result.kcal))
-    expect(suggestion?.data.manual).toEqual({ by: 'macros', protein: 160, fat: 70, carbs: 188 })
+    expect(suggestion?.data.manual).toEqual({ by: 'macros', protein: 160, fat: 70, carbs: 187 })
   })
 
   it('checkLog: the maintenance would move past 500 kcal', () => {
@@ -323,5 +323,99 @@ describe('the new goal settles', () => {
     const after = weighIns(secondPace, { startKg: lastKg, today: TODAY })
     const c = checkTrack({ plan: next, goalStart: switchDay, weights: [...before, ...after], today: TODAY })
     expect(answer(c)).toBe('onTrack')
+  })
+})
+
+describe('moveMacros, for a lower goal set in grams', () => {
+  it('takes from carbs first, protein untouched', () => {
+    expect(moveMacros({ protein: 160, fat: 70, carbs: 250 }, -250, 80)).toEqual({ protein: 160, fat: 70, carbs: 187 })
+  })
+
+  it('then from fat, once carbs are gone', () => {
+    // 30 g of carbs give 120 kcal; the other 130 come from fat (14 g).
+    expect(moveMacros({ protein: 180, fat: 80, carbs: 30 }, -250, 80)).toEqual({ protein: 180, fat: 66, carbs: 0 })
+  })
+
+  it('never takes fat under 0.5 g per kg, nor protein: the change is smaller', () => {
+    expect(moveMacros({ protein: 200, fat: 42, carbs: 0 }, -250, 80)).toEqual({ protein: 200, fat: 40, carbs: 0 })
+  })
+
+  it('gives more to carbs', () => {
+    expect(moveMacros({ protein: 160, fat: 70, carbs: 250 }, 200, 80)).toEqual({ protein: 160, fat: 70, carbs: 300 })
+  })
+
+  it('keeps protein in a suggested goal from rules: carbs then fat take the cut', () => {
+    const plan = planOf({ ...M, macros: { proteinPerKg: 2, fat: { by: 'perKg', value: 1 } }, pace: 'leanCut' })
+    const suggestion = suggestGoal(plan, 0, plan.result.ratePct, YEAR)!
+    expect(suggestion.result.kcal).toBeLessThan(plan.result.kcal)
+    expect(suggestion.result.macros!.protein).toBe(plan.result.macros!.protein)
+  })
+})
+
+describe('previousGoalOf and followedGoal', () => {
+  const periods = [
+    { from: '2026-10-01', result: { kcal: 2400 } },
+    { from: '2026-11-01', result: { kcal: 2420 } },
+    { from: '2026-12-20', result: { kcal: 2150 } },
+  ]
+
+  it('finds the goal before the current one, and where it started', () => {
+    expect(previousGoalOf(periods, '2026-12-20')).toEqual({ start: '2026-10-01', until: '2026-12-20', kcal: 2420 })
+  })
+
+  it('is null after a stop, or without a goal before', () => {
+    expect(previousGoalOf([{ from: '2026-11-01', result: null }, ...periods.slice(2)], '2026-12-20')).toBeNull()
+    expect(previousGoalOf(periods.slice(2), '2026-12-20')).toBeNull()
+  })
+
+  it('was followed when its last weeks were logged within 100 kcal of it', () => {
+    const previous = previousGoalOf(periods, '2026-12-20')!
+    expect(followedGoal(eatenEvery(2480, 30, '2026-12-20'), previous)).toBe(true)
+    expect(followedGoal(eatenEvery(2600, 30, '2026-12-20'), previous)).toBe(false)
+    expect(followedGoal(eatenEvery(2420, 5, '2026-12-20'), previous)).toBe(false)
+    expect(followedGoal(null, previous)).toBe(false)
+  })
+})
+
+describe('checkTrack, after a change from a followed goal', () => {
+  // Stalled at 80 kg on a cut, followed: the goal goes 250 kcal lower `daysAgo` days ago.
+  const plan = planOf({ ...M, maintenanceShift: -250 })
+  const previous = { kcal: plan.result.kcal + 250 }
+
+  /** 30 days stalled at 80 kg, then `kgPerWeek` since the change. */
+  function changed(changeDaysAgo: number, kgPerWeek: number): TrackWeight[] {
+    return Array.from({ length: 30 }, (_, i) => {
+      const back = 29 - i
+      const since = Math.max(0, changeDaysAgo - back)
+      return { date: daysAgo(back), weightKg: 80 + (kgPerWeek / 7) * since + NOISE[i % 7]! / 3 }
+    })
+  }
+  const run = (changeDaysAgo: number, kgPerWeek: number, followed = true) =>
+    checkTrack({ plan, goalStart: daysAgo(changeDaysAgo), followedPrevious: followed ? previous : null, weights: changed(changeDaysAgo, kgPerWeek), today: TODAY })
+
+  it('waits 3 days for a first look', () => {
+    expect(run(1, -1.5)).toMatchObject({ status: 'waiting', waiting: { reason: 'firstLook', days: 2 } })
+  })
+
+  it('sees the body react from day 3, and says when the full verdict comes', () => {
+    expect(run(4, -2)).toMatchObject({ status: 'firstLook', reacting: true, fullIn: 6 })
+  })
+
+  it('sees no reaction when the weight stays where it was', () => {
+    expect(run(4, 0)).toMatchObject({ status: 'firstLook', reacting: false })
+  })
+
+  it('gives the full verdict 10 days after the change, without the water days', () => {
+    expect(run(10, -0.4)).toMatchObject({ status: 'verdict', from: daysAgo(10) })
+  })
+
+  it('waits as usual when the previous goal wasn\'t followed', () => {
+    expect(run(4, -2, false)).toMatchObject({ status: 'waiting', waiting: { reason: 'early' } })
+  })
+
+  it('waits as usual after a break that ended after the change', () => {
+    const afterBreak = planOf({ ...M, maintenanceShift: -250, trackFrom: daysAgo(2) })
+    const c = checkTrack({ plan: afterBreak, goalStart: daysAgo(6), followedPrevious: previous, weights: changed(6, -2), today: TODAY })
+    expect(c).toMatchObject({ status: 'waiting', waiting: { reason: 'early' } })
   })
 })
