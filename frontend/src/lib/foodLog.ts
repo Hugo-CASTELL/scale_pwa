@@ -140,6 +140,7 @@ export async function logFoods(items: NewEntry[]): Promise<void> {
     throw error
   }
   askPersistence()
+  refreshRanges(userId)
   writeListeners.forEach((fn) => fn())
 }
 
@@ -167,6 +168,7 @@ export async function deleteEntry(id: string): Promise<void> {
     await rollback(userId)
     throw error
   }
+  refreshRanges(userId)
   writeListeners.forEach((fn) => fn())
 }
 
@@ -206,6 +208,7 @@ export async function updateEntry(id: string, changes: EntryChanges): Promise<vo
     await rollback(userId)
     throw error
   }
+  refreshRanges(userId)
   writeListeners.forEach((fn) => fn())
 }
 
@@ -219,6 +222,7 @@ export function onLocalWrite(fn: () => void): () => void {
 export async function refreshDays(userId: number, dates: Iterable<string>): Promise<void> {
   writeCount++ // A read in progress may have missed the change.
   const cached = [...new Set(dates)].filter((date) => days.has(dayKey(userId, date)))
+  refreshRanges(userId)
   await Promise.allSettled(cached.map((date) => loadDay(userId, date)))
 }
 
@@ -240,4 +244,86 @@ export function useDay(date: string): Day {
   }, [key, userId, date])
 
   return day
+}
+
+// Calories of each day over a range, for Track's "How you're doing": a few weeks, read in one go
+// through the [userId, date] index rather than a day at a time. Apart from `days`: only totals are
+// kept, and a range is read again whole after any change, here or by the sync.
+
+/** The calories eaten each day of a range (days with nothing logged are missing), or the read failed. */
+export type DailyKcal = { status: 'ready'; kcal: ReadonlyMap<string, number> } | { status: 'error' } | { status: 'loading' }
+
+const LOADING_KCAL: DailyKcal = { status: 'loading' }
+/** Ranges read so far, by `rangeKey`. */
+const ranges = new Map<string, DailyKcal>()
+const rangesLoading = new Set<string>()
+/**
+ * Counts the changes on disk seen by the ranges. Moved after a write is on disk (not when it
+ * starts, like `writeCount`): a read that began before then may miss it, and is done again.
+ */
+let rangeChanges = 0
+
+const rangeKey = (userId: number, from: string, to: string) => `${userId}:${from}:${to}`
+
+function totalsOf(entries: StoredEntry[]): Map<string, number> {
+  const kcal = new Map<string, number>()
+  for (const entry of entries) {
+    if (entry.deletedAt !== null) continue
+    // Nutrition is per 100 g.
+    kcal.set(entry.date, (kcal.get(entry.date) ?? 0) + (entry.kcal * entry.grams) / 100)
+  }
+  return kcal
+}
+
+async function loadRange(userId: number, from: string, to: string): Promise<void> {
+  const key = rangeKey(userId, from, to)
+  if (rangesLoading.has(key)) return
+  rangesLoading.add(key)
+  let result: DailyKcal
+  try {
+    for (;;) {
+      const changesBefore = rangeChanges
+      const entries = await transaction('foodLog', 'readonly', (tx) =>
+        request<StoredEntry[]>(tx.objectStore('foodLog').index('byUserDate').getAll(IDBKeyRange.bound([userId, from], [userId, to]))),
+      )
+      if (rangeChanges === changesBefore) {
+        result = { status: 'ready', kcal: totalsOf(entries) }
+        break
+      }
+    }
+  } catch (error) {
+    console.warn('[foodLog] could not read the days', error)
+    result = { status: 'error' }
+  } finally {
+    rangesLoading.delete(key)
+  }
+  ranges.set(key, result)
+  subscribers.forEach((fn) => fn())
+}
+
+/** The user's food log changed on disk: read again the ranges in memory. One being read sees `rangeChanges` move and starts over. */
+function refreshRanges(userId: number): void {
+  rangeChanges++
+  const prefix = `${userId}:`
+  for (const key of ranges.keys()) {
+    if (!key.startsWith(prefix)) continue
+    const [from, to] = key.slice(prefix.length).split(':') as [string, string]
+    void loadRange(userId, from, to)
+  }
+}
+
+/** The calories of each day from `from` to `to`, both included: loading until read from disk. */
+export function useDailyKcal(from: string, to: string): DailyKcal {
+  const { id: userId } = useMe()
+  const key = rangeKey(userId, from, to)
+  const daily = useSyncExternalStore(subscribe, () => ranges.get(key) ?? LOADING_KCAL)
+
+  useEffect(() => {
+    if (!ranges.has(key)) {
+      ranges.set(key, LOADING_KCAL)
+      void loadRange(userId, from, to)
+    }
+  }, [key, userId, from, to])
+
+  return daily
 }

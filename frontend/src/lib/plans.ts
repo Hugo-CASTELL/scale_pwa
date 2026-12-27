@@ -1,7 +1,7 @@
 // The user's calorie plans on this device, one per start day. IndexedDB is the source of truth,
 // like the weights (weights.ts); sync.ts sends the changes to the server.
 import { useEffect, useSyncExternalStore } from 'react'
-import { computePlan, planData, type PlanData, type PlanResult } from '@scale/shared'
+import { computePlan, goalStartOf, planData, type PlanData, type PlanResult } from '@scale/shared'
 import { signedInUser, useMe } from './auth'
 import { dayKeyRange, request, transaction, type StoredPlan } from './db'
 import { thisYear, todayLocal } from './logTime'
@@ -42,7 +42,12 @@ async function loadPlans(userId: number): Promise<void> {
         request<StoredPlan[]>(tx.objectStore('plans').getAll(dayKeyRange(userId))),
       )
       if (changeCount !== changesBefore) continue
-      cache.set(userId, { status: 'ready', plans: stored.filter((plan) => plan.deletedAt === null) })
+      // Parsed: a plan stored before a field was added doesn't have it, and the defaults fill it
+      // in (as the server does). The stored type says the field is there; on disk it may not be.
+      const plans = stored
+        .filter((plan) => plan.deletedAt === null)
+        .map((plan): PlanPeriod => (plan.data ? { from: plan.from, data: planData.parse(plan.data), result: plan.result } : { from: plan.from, data: null, result: null }))
+      cache.set(userId, { status: 'ready', plans })
       break
     }
   } catch (error) {
@@ -87,6 +92,14 @@ export function planOn(plans: PlanPeriod[], date: string): Plan | null {
   return period?.data ? period : null
 }
 
+/**
+ * When the goal in force on `date` started: plans that only changed the macros (calories within
+ * 50 kcal) don't restart it. Null without a goal that day.
+ */
+export function goalStart(plans: PlanPeriod[], date: string): string | null {
+  return goalStartOf(plans.filter((plan) => plan.from <= date))
+}
+
 /** The result of a plan if it started today. */
 export const computeToday = (data: PlanData): PlanResult => computePlan(data, thisYear())
 
@@ -106,6 +119,15 @@ export function savePlan(data: PlanData): Promise<void> {
   // Checked here too: a quiz bug must not store a plan the sync would refuse forever.
   const checked = planData.parse(data)
   return writeToday({ data: checked, result: computeToday(checked) })
+}
+
+/**
+ * The plan in force, with a planned break: weigh-ins before `trackFrom` don't count. Saved from
+ * today with the result kept as it is: recomputing could move the goal (a birthday, new formulas),
+ * and a break doesn't change the calories.
+ */
+export function saveTrackFrom(plan: Plan, trackFrom: string): Promise<void> {
+  return writeToday({ data: planData.parse({ ...plan.data, trackFrom }), result: plan.result })
 }
 
 /**

@@ -32,6 +32,9 @@ export const LIMITS = {
   manualGrams: { min: 0, max: 1000 },
 } as const
 
+/** How far the weigh-ins may correct the maintenance, either way, in kcal a day. */
+export const MAX_MAINTENANCE_SHIFT = 500
+
 const range = ({ min, max }: { min: number; max: number }) => z.number().min(min).max(max)
 const intRange = (limits: { min: number; max: number }) => range(limits).int()
 
@@ -127,6 +130,18 @@ const planFields = z.object({
     .nullable(),
   /** Defaults to null: plans saved before 2026-12-26 didn't have it. */
   manual: planManual.nullable().default(null),
+  /**
+   * Added to the maintenance the formulas give, in kcal a day: what the weigh-ins showed they
+   * got wrong (Track's "How you're doing"). The maintenance, not the goal alone: lowering only the
+   * goal would make the plan look faster, and the next check would ask for less again. Defaults
+   * to 0: plans saved before 2026-12-27 didn't have it.
+   */
+  maintenanceShift: z.number().int().min(-MAX_MAINTENANCE_SHIFT).max(MAX_MAINTENANCE_SHIFT).default(0),
+  /**
+   * Weigh-ins before this local day don't count when checking the pace: a holiday or a diet
+   * break, planned. In the future while the break goes on. Defaults to null, like the shift.
+   */
+  trackFrom: localDate.nullable().default(null),
 })
 
 /**

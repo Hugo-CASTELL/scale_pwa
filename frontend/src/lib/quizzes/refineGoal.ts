@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next'
 import { CARDIO_STYLES, GYM_STYLES, LIMITS, type CardioStyle, type GymStyle, type PlanData, type PlanRefine, type Session } from '@scale/shared'
 import type { Quiz, QuizAnswers, QuizContext, QuizField, QuizOption, QuizQuestion } from '.'
+import { keptShift } from './keptShift'
 
 type Kind = 'gym' | 'cardio'
 
@@ -181,8 +182,8 @@ export function refineGoalQuiz(t: TFunction, { plan }: QuizContext & { plan: Pla
       }
       // Steps asked here, for want of them, replace the activity level.
       const activity = knownSteps === null ? { by: 'steps' as const, steps: answers.steps as number } : plan.activity
-      // Its new calories replace a goal set by hand.
-      return { ...plan, activity, refine, manual: null }
+      // Its new calories replace a goal set by hand. A break stays: it isn't about the calories.
+      return { ...plan, activity, refine, manual: null, maintenanceShift: keptShift(plan, { activity, refine }) }
     },
   }
 }

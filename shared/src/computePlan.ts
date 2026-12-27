@@ -83,11 +83,12 @@ function sessionsKcal(kg: number, session: Session<GymStyle | CardioStyle> | nul
   return (session.perWeek * perSession) / 7
 }
 
+/** The formulas' maintenance, corrected by what the weigh-ins showed (`maintenanceShift`). */
 function maintenanceOf(data: PlanData, bmr: number): number {
-  const { weightKg: kg, heightCm: cm, activity, refine } = data
-  if (!refine && activity.by === 'level') return bmr * ACTIVITY_MULTIPLIERS[activity.level]
+  const { weightKg: kg, heightCm: cm, activity, refine, maintenanceShift: shift } = data
+  if (!refine && activity.by === 'level') return bmr * ACTIVITY_MULTIPLIERS[activity.level] + shift
   const steps = activity.by === 'steps' ? activity.steps : 0
-  return bmr * BASE_FACTOR + stepsKcal(kg, cm, steps) + sessionsKcal(kg, refine?.gym ?? null) + sessionsKcal(kg, refine?.cardio ?? null)
+  return bmr * BASE_FACTOR + stepsKcal(kg, cm, steps) + sessionsKcal(kg, refine?.gym ?? null) + sessionsKcal(kg, refine?.cardio ?? null) + shift
 }
 
 /** The calories of macros in grams. */

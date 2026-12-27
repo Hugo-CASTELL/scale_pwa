@@ -75,6 +75,7 @@
   },
   "account": {
     "forYouHeading": "For you",
+    "tips": "Tips to stay on track",
     "friendHeading": "For a friend",
     "friendQuiz": "Find a friend's calorie goal",
     "friendRefineQuiz": "Refine a friend's calorie goal",
@@ -126,6 +127,11 @@
     "title": "Something went wrong",
     "body": "The app hit an unexpected error. Your logged food and weights are safe on this device. Reload to continue.",
     "reload": "Reload"
+  },
+  "tips": {
+    "title": "Tips",
+    "back": "Back",
+    "intro": "Our best tips to keep your goal on track, from your plate to your daily walk. They're on their way."
   },
   "legal": {
     "title": "Privacy & terms",
@@ -221,6 +227,81 @@
   },
   "track": {
     "planHeading": "Your plan",
+    "onTrack": {
+      "heading": "How you're doing",
+      "verdicts": {
+        "waitingEarly": { "title": "Give it a few days", "body_one": "Your body is still settling into the plan: the first days are mostly water. We'll have a real answer tomorrow.", "body_other": "Your body is still settling into the plan: the first days are mostly water. We'll have a real answer in about {{count}} days." },
+        "waitingFew": { "title": "A few more weigh-ins", "body_one": "One more weigh-in and we'll tell you how it's going. Same time of day is best, mornings work great.", "body_other": "{{count}} more weigh-ins and we'll tell you how it's going. Same time of day is best, mornings work great." },
+        "waitingStale": { "title": "Ready when you are", "body": "It's been a little while since your last weigh-in. Hop on the scale when you can, and we'll pick things up from there." },
+        "onTrack": { "title": "Yes, right on track", "body": "Your weight is moving just as planned. Whatever you're doing day to day, it works: keep it up." },
+        "close": { "title": "Close enough", "body": "A little off the planned pace, well within what bodies do. Nothing to change, keep going." },
+        "unsureSlower": { "title": "Not sure yet", "body": "It might be a bit slower than planned, but weight bounces around from day to day. Keep doing what you do, we'll know more soon." },
+        "unsureFaster": { "title": "Not sure yet", "body": "It might be a bit faster than planned, but weight bounces around from day to day. Keep doing what you do, we'll know more soon." },
+        "unsureUp": { "title": "Not sure yet", "body": "Your weight might be creeping up a little, but it bounces around from day to day. Keep doing what you do, we'll know more soon." },
+        "unsureDown": { "title": "Not sure yet", "body": "Your weight might be easing down a little, but it bounces around from day to day. Keep doing what you do, we'll know more soon." },
+        "slow": { "title": "Not quite yet", "body": "Your weight isn't following the plan just yet. That happens to everyone, and small everyday tweaks usually do the trick." },
+        "faster": { "title": "Ahead of plan", "body": "You're going faster than planned, still at a healthy pace. No need to push harder: steady is what lasts." },
+        "drift": { "title": "Your weight is drifting", "body": "You planned to keep it steady, and it's moving a little. A small change in your routine should settle it." },
+        "unhealthyLosing": { "title": "Let's slow down", "body": "You're losing faster than is good for your muscles and your energy. Slower gets you further. If you can't explain it, talk to a doctor." },
+        "unhealthyGaining": { "title": "Let's slow down", "body": "At this pace, more of what you gain goes to fat than to muscle. Slower gets you further." },
+        "tooLight": { "title": "Time to stop cutting", "body": "You've reached a weight under the healthy range for your height. Let's redo the quiz and pick a goal that's kind to your body." },
+        "break": { "title": "Enjoy your break", "body": "No checks until {{date}}. Enjoy it, we'll pick things up from there." }
+      },
+      "advice": {
+        "goalTooFastBelow": "Your goal asks for a really fast pace, faster than is good for your muscles and your energy. A gentler goal is easier to live with, and you keep what you lose.",
+        "goalTooFastAbove": "Your goal asks for a really fast gain, so more of it goes to fat than to muscle. A gentler goal builds better.",
+        "followGoalAbove": "Looks like some days went a little past your plan. Totally normal! Meals built around protein and veggies keep you full longer, and that makes the plan easier to follow.",
+        "followGoalBelow": "You've been eating a bit under your plan. Eating up to it keeps your energy up for your day and your workouts, and makes the pace easier to hold.",
+        "newGoalAbove": "You're following your plan, and your body simply burns a little less than we estimated. Bodies do that! A daily walk is the easiest boost, and good sleep helps more than you'd think.",
+        "newGoalBelow": "You're following your plan, and your body burns a little more than we estimated. You can eat a bit more and keep a good pace: a bigger portion or an extra snack. Feeling tired? That's your body asking for it.",
+        "unknownAbove": "There could be a few reasons. Following your plan most days is the first step. After that, moving a little more day to day usually gets things going again.",
+        "unknownBelow": "There could be a few reasons. Eating up to your plan most days is the first step. If you already do, your body might simply need a bit more.",
+        "checkLog": "Has your routine changed lately? A new job, more or less sport, a busy season… Redoing the quiz takes a minute and puts your goal back in step with your life."
+      },
+      "tips": "Tips to stay on track",
+      "numbers": "See the numbers",
+      "figures": {
+        "thisWeek": "This week's average",
+        "fromLastWeek": "{{value}} from last week",
+        "fewWeighIns": "Not enough weigh-ins",
+        "pace": "Your pace",
+        "notYet": "Not yet",
+        "planned": "Planned pace",
+        "healthyLimit": "We compare with {{value}}, the healthy limit.",
+        "goal": "Daily goal",
+        "eaten": "Average eaten",
+        "notEnoughLogged": "Not enough days logged",
+        "perWeek": "{{value}} a week",
+        "kcal": "{{value}} kcal"
+      },
+      "basedOn": "Based on your last {{count}} days, not just this week.",
+      "chart": { "scale": "Weigh-ins", "average": "7-day average", "planned": "Planned pace" },
+      "try": "Try a new goal",
+      "planned": "It was planned",
+      "backOnPlan": "Back on plan",
+      "backFailed": "That couldn't be saved on this device. Try again.",
+      "tryDialog": {
+        "title": "A new daily goal",
+        "body": "From today, your goal goes from {{from}} to {{to}} kcal a day. Past days keep theirs.",
+        "maintenance": "Your weigh-ins show your body burns about {{kcal}} kcal a day: we'll use that from now on.",
+        "macros": "Your macros follow: {{protein}} g protein, {{fat}} g fat, {{carbs}} g carbs.",
+        "cancel": "Keep my goal",
+        "confirm": "Use {{kcal}} kcal",
+        "failed": "The goal couldn't be saved on this device. Try again."
+      },
+      "plannedDialog": {
+        "title": "It was planned",
+        "body": "A holiday or a diet break? Good for you. We'll leave those days out, and your goal stays the same.",
+        "over": "It's over",
+        "overHint": "We'll check again from today.",
+        "until": "Still going, until…",
+        "untilLabel": "Last day of the break",
+        "untilHint": "Up to 8 weeks from now.",
+        "saveUntil": "Save",
+        "cancel": "Cancel",
+        "failed": "That couldn't be saved on this device. Try again."
+      }
+    },
     "calorieGoalQuiz": "Find my calorie goal",
     "refineGoalQuiz": "Refine my calorie goal",
     "macrosQuiz": "Split my macros",

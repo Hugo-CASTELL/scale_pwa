@@ -7,6 +7,7 @@ import ActionMenu from '../components/ActionMenu'
 import AdjustGoalForm from '../components/AdjustGoalForm'
 import { Button } from '../components/Buttons'
 import CenteredModal from '../components/CenteredModal'
+import OnTrack from '../components/OnTrack'
 import PlanFigures from '../components/PlanFigures'
 import QuizLinks from '../components/QuizLinks'
 import Section from '../components/Section'
@@ -143,6 +144,7 @@ export default function Track() {
       <Section title={t('track.planHeading')}>
         <PlanSection />
       </Section>
+      <OnTrack />
       <Section title={t('track.graphsHeading')} card={false}>
         <WeightGraph />
       </Section>

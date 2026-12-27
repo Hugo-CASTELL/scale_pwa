@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Download, LogOut, RotateCcw, Scale, Trash2 } from 'lucide-react'
+import { Download, LifeBuoy, LogOut, RotateCcw, Scale, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Dialog, DialogTrigger, Heading } from 'react-aria-components'
 import { deleteAccount, logout, useMe } from '../lib/auth'
@@ -137,6 +137,7 @@ function ForYouSection() {
       {/* One item of the card: no divider between the rows. */}
       <div className="flex flex-col gap-3">
         <QuizLinks hasPlan={planOn(plans.plans, todayLocal()) !== null} />
+        <MenuRow icon={LifeBuoy} label={t('account.tips')} to="/tips" state={{ fromApp: true }} />
       </div>
     </Section>
   )

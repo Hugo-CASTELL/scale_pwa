@@ -17,6 +17,8 @@ const M: PlanData = {
   refine: null,
   macros: null,
   manual: null,
+  maintenanceShift: 0,
+  trackFrom: null,
 }
 /** A woman, 35, 160 cm, 55 kg. */
 const W: PlanData = { ...M, sex: 'female', birthYear: YEAR - 35, heightCm: 160, weightKg: 55 }
@@ -143,6 +145,23 @@ describe('computePlan, set by hand', () => {
 
   it('has no computed calories when nothing is set by hand', () => {
     expect(computePlan(M, YEAR).computedKcal).toBeNull()
+  })
+})
+
+describe('computePlan, maintenance shift', () => {
+  it('moves the maintenance and the goal from steps', () => {
+    expectPlan({ ...M, pace: 'cut', maintenanceShift: -200 }, { bmr: 1805, maintenance: 2281, kcal: 1841, ratePct: -0.5, limited: null })
+  })
+
+  it('moves the maintenance and the goal from a level', () => {
+    expectPlan({ ...M, activity: level('moderate'), pace: 'cut', maintenanceShift: 150 }, { bmr: 1805, maintenance: 2948, kcal: 2508, ratePct: -0.5, limited: null })
+  })
+
+  it('gives a goal set by hand its pace from the corrected maintenance', () => {
+    // 2481 - 200 = 2281: 281 kcal a day under it, not 481.
+    const r = computePlan({ ...M, manual: { by: 'kcal', kcal: 2000 }, maintenanceShift: -200 }, YEAR)
+    expect(r).toMatchObject({ maintenance: 2281, kcal: 2000, computedKcal: 2281 })
+    expect(r.ratePct).toBe(-0.32)
   })
 })
 

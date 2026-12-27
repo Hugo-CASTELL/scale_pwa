@@ -7,6 +7,7 @@ import Legal from './pages/Legal'
 import More from './pages/More'
 import QuizzPage from './pages/QuizzPage'
 import Search from './pages/Search'
+import Tips from './pages/Tips'
 import AppShell from './components/AppShell'
 import ErrorScreen from './components/ErrorScreen'
 import Footer from './components/Footer'
@@ -76,6 +77,7 @@ const router = createBrowserRouter([
           },
           { path: '/search', element: <Search /> },
           { path: '/quizz/:quizId', element: <QuizzPage /> },
+          { path: '/tips', element: <Tips /> },
         ],
       },
     ],

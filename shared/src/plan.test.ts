@@ -13,6 +13,8 @@ const data: PlanData = {
   refine: null,
   macros: null,
   manual: null,
+  maintenanceShift: 0,
+  trackFrom: null,
 }
 const base = { from: '2026-12-25', updatedAt: 1, deletedAt: null }
 
@@ -86,5 +88,20 @@ describe('goal set by hand', () => {
     expect(planData.safeParse({ ...data, manual: { by: 'kcal', kcal: 500 } }).success).toBe(false)
     expect(planData.safeParse({ ...data, manual: { by: 'kcal', kcal: 1800.5 } }).success).toBe(false)
     expect(planData.safeParse({ ...data, manual: { by: 'macros', protein: 50, fat: 10, carbs: 50 } }).success).toBe(false)
+  })
+})
+
+describe('maintenance shift and trackFrom', () => {
+  const { maintenanceShift: _shift, trackFrom: _from, ...older } = data
+
+  it('default to 0 and null in older plans', () => {
+    expect(planData.parse(older)).toMatchObject({ maintenanceShift: 0, trackFrom: null })
+  })
+
+  it('take a whole shift within ±500 and a local day', () => {
+    expect(planData.safeParse({ ...data, maintenanceShift: -500, trackFrom: '2027-01-10' }).success).toBe(true)
+    expect(planData.safeParse({ ...data, maintenanceShift: 550 }).success).toBe(false)
+    expect(planData.safeParse({ ...data, maintenanceShift: 12.5 }).success).toBe(false)
+    expect(planData.safeParse({ ...data, trackFrom: '10/01/2027' }).success).toBe(false)
   })
 })

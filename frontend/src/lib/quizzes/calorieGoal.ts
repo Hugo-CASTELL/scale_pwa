@@ -16,6 +16,7 @@ import {
 import { thisYear, todayLocal } from '../logTime'
 import { logWeight, weightHint } from '../weights'
 import type { Quiz, QuizAnswers, QuizContext, QuizField } from '.'
+import { keptShift } from './keptShift'
 
 /**
  * The height fields: narrower than the plan accepts (LIMITS.heightCm), which also has to take
@@ -199,7 +200,8 @@ export function calorieGoalQuiz(t: TFunction, context: QuizContext): Quiz {
         },
       ]
     },
-    // Keeps what the other quizzes set: refine and macros. A goal set by hand gives way to the new one.
+    // Keeps what the other quizzes set: refine and macros. A goal set by hand gives way to the new
+    // one, and so does a break: a new goal starts the check again anyway.
     toPlan: (answers) => {
       const measured = body(answers)
       if (!measured) throw new Error('No height or weight')
@@ -207,6 +209,7 @@ export function calorieGoalQuiz(t: TFunction, context: QuizContext): Quiz {
         plan?.refine == null && answers.activityBy === 'level'
           ? { by: 'level', level: answers.level as ActivityLevel }
           : { by: 'steps', steps: answers.steps as number }
+      const refine = plan?.refine ?? null
       return {
         unit: answers.unit === 'imperial' ? 'imperial' : 'metric',
         sex: answers.sex === 'female' ? 'female' : 'male',
@@ -215,9 +218,11 @@ export function calorieGoalQuiz(t: TFunction, context: QuizContext): Quiz {
         weightKg: measured.kg,
         pace: answers.goal as Pace,
         activity,
-        refine: plan?.refine ?? null,
+        refine,
         macros: plan?.macros ?? null,
         manual: null,
+        maintenanceShift: keptShift(plan, { activity, refine }),
+        trackFrom: null,
       }
     },
     // The weight typed is today's weight: log it, unless today already has it.
