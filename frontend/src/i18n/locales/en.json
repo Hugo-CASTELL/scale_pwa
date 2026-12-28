@@ -22,6 +22,12 @@
     "ai": "Guess with AI",
     "aiHint": "Snap your meal and let AI guess the macros"
   },
+  "kitchen": {
+    "badge": "Coming soon",
+    "title": "Still in the oven",
+    "body": "We're cooking up the Kitchen. It isn't ready yet, check back soon!",
+    "logMeal": "Log a meal meanwhile"
+  },
   "search": {
     "title": "Search",
     "close": "Close",
