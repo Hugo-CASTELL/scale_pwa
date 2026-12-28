@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { DialogTrigger } from 'react-aria-components'
 import { Link, NavLink, useNavigate } from 'react-router'
 import { useOnline } from '../lib/useOnline'
+import AddActionSheet from './AddActionSheet'
 import { CircleButton } from './Buttons'
 import WeightDialog from './WeightDialog'
 
@@ -49,6 +50,9 @@ export default function Footer() {
   const { t } = useTranslation()
   const online = useOnline()
   const navigate = useNavigate()
+  const [addOpen, setAddOpen] = useState(false)
+  // Opened from the add sheet. The weight button in the top row has its own DialogTrigger.
+  const [weightOpen, setWeightOpen] = useState(false)
 
   return (
     <footer className="h-[calc(8rem+env(safe-area-inset-bottom))] shrink-0">
@@ -87,13 +91,15 @@ export default function Footer() {
             <CircleButton
               icon={Plus}
               label={t('nav.add')}
-              onPress={() => void navigate('/search', { state: { fromApp: true } })}
+              onPress={() => setAddOpen(true)}
             />
           </div>
           <NavLinkItem to="/kitchen" icon={CookingPot} title={t('nav.kitchen')} />
           <NavLinkItem to="/more" icon={Settings2} title={t('nav.more')} />
         </div>
       </nav>
+      <AddActionSheet isOpen={addOpen} onOpenChange={setAddOpen} onWeight={() => setWeightOpen(true)} />
+      <WeightDialog isOpen={weightOpen} onOpenChange={setWeightOpen} />
     </footer>
   )
 }

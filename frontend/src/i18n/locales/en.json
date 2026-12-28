@@ -12,6 +12,14 @@
     "ai": "Snap your meal and AI guess the macros…",
     "offline": "You're working in offline mode"
   },
+  "addSheet": {
+    "title": "Just log it",
+    "close": "Close",
+    "food": "Add a food",
+    "scan": "Scan a barcode",
+    "ai": "Guess with AI",
+    "weight": "Log a weight"
+  },
   "search": {
     "title": "Search",
     "close": "Close",

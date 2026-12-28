@@ -112,13 +112,20 @@ function WeightForm({ close }: { close: () => void }) {
   )
 }
 
+type WeightDialogProps = {
+  /** Leave both out inside a DialogTrigger, which opens and closes it. */
+  isOpen?: boolean
+  onOpenChange?: (isOpen: boolean) => void
+}
+
 /**
  * The weight of a day, in a dialog in the middle of the screen. Goes inside a
- * DialogTrigger, after the button that opens it. Closes on Cancel, Escape or a tap outside.
+ * DialogTrigger, after the button that opens it, or is opened with `isOpen`.
+ * Closes on Cancel, Escape or a tap outside.
  */
-export default function WeightDialog() {
+export default function WeightDialog({ isOpen, onOpenChange }: WeightDialogProps) {
   return (
-    <CenteredModal>
+    <CenteredModal isOpen={isOpen} onOpenChange={onOpenChange}>
       <Dialog className="outline-none">{({ close }) => <WeightForm close={close} />}</Dialog>
     </CenteredModal>
   )
