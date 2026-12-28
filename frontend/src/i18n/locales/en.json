@@ -7,9 +7,9 @@
     "kitchen": "Kitchen",
     "more": "More",
     "add": "Add",
-    "logWeight": "Log weight",
     "searchFood": "Search for a food…",
     "ai": "Snap your meal and AI guess the macros…",
+    "scan": "Scan a barcode",
     "offline": "You're working in offline mode"
   },
   "addSheet": {
@@ -17,8 +17,7 @@
     "close": "Close",
     "food": "Add a food",
     "scan": "Scan a barcode",
-    "ai": "Guess with AI",
-    "weight": "Log a weight"
+    "ai": "Guess with AI"
   },
   "search": {
     "title": "Search",
@@ -323,10 +322,22 @@
     "kg": "kg",
     "cancel": "Cancel",
     "add": "Add",
-    "saveFailed": "The weight couldn't be saved on this device. Try again."
+    "editTitle": "Edit weight",
+    "save": "Save",
+    "delete": "Delete this weight",
+    "saveFailed": "The weight couldn't be saved on this device. Try again.",
+    "deleteFailed": "The weight couldn't be deleted on this device. Try again."
   },
   "track": {
     "planHeading": "Your plan",
+    "weighIn": {
+      "log": "Log weight",
+      "edit": "{{weight}} kg, edit",
+      "previousDay": "Previous day",
+      "nextDay": "Next day",
+      "pickDay": "Pick a day: {{day}}",
+      "readFailed": "Your weights couldn't be read from this device's storage. Reload the app to try again."
+    },
     "onTrack": {
       "heading": "How you're doing",
       "verdicts": {

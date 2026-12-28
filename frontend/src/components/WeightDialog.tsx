@@ -4,7 +4,7 @@ import { Dialog, Heading } from 'react-aria-components'
 import { localDate } from '@scale/shared'
 import { todayLocal } from '../lib/logTime'
 import { parseDecimal } from '../lib/parseDecimal'
-import { logWeight, weightHint } from '../lib/weights'
+import { deleteWeight, logWeight, weightHint } from '../lib/weights'
 import { Button } from './Buttons'
 import CenteredModal from './CenteredModal'
 import Dot from './Dot'
@@ -14,15 +14,17 @@ import TextInput from './TextInput'
 const WEIGHT_PATTERN = /^\d{0,3}([.,]\d{0,2})?$/
 const MAX_KG = 500
 
-function WeightForm({ close }: { close: () => void }) {
+function WeightForm({ initialDate, close }: { initialDate: string; close: () => void }) {
   const { t } = useTranslation()
-  const [date, setDate] = useState(todayLocal)
+  const [date, setDate] = useState(initialDate)
   const [text, setText] = useState('')
   /** Typed by the user: a day's weight read from disk no longer replaces it. A ref: typing must not read the day again. */
   const edited = useRef(false)
+  /** The weight already logged on `date`: the dialog then edits it, and can delete it. */
+  const [logged, setLogged] = useState<number | null>(null)
   const [previous, setPrevious] = useState<number | null>(null)
   const [saving, setSaving] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState<'save' | 'delete' | null>(null)
 
   // The day's weight if there is one (logging replaces it), else the last one as a hint.
   useEffect(() => {
@@ -30,6 +32,7 @@ function WeightForm({ close }: { close: () => void }) {
     weightHint(date)
       .then(({ logged, previous }) => {
         if (!current) return
+        setLogged(logged)
         setPrevious(previous)
         if (!edited.current) setText(logged === null ? '' : String(logged))
       })
@@ -46,13 +49,27 @@ function WeightForm({ close }: { close: () => void }) {
     e.preventDefault()
     if (!valid || saving) return
     setSaving(true)
-    setFailed(false)
+    setFailed(null)
     try {
       await logWeight(date, weightKg)
       close()
     } catch (error) {
       console.warn('[weights] could not save', error)
-      setFailed(true)
+      setFailed('save')
+      setSaving(false)
+    }
+  }
+
+  async function remove() {
+    if (saving) return
+    setSaving(true)
+    setFailed(null)
+    try {
+      await deleteWeight(date)
+      close()
+    } catch (error) {
+      console.warn('[weights] could not delete', error)
+      setFailed('delete')
       setSaving(false)
     }
   }
@@ -60,7 +77,7 @@ function WeightForm({ close }: { close: () => void }) {
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       <Heading slot="title" className="font-display text-2xl font-semibold tracking-[-0.03em]">
-        {t('weight.title')}
+        {logged === null ? t('weight.title') : t('weight.editTitle')}
         <Dot />
       </Heading>
       <label className="flex flex-col gap-1 text-sm text-ink-2">
@@ -97,7 +114,7 @@ function WeightForm({ close }: { close: () => void }) {
       </label>
       {failed && (
         <p role="alert" className="rounded-xl bg-alert-soft px-3 py-2 text-sm text-alert">
-          {t('weight.saveFailed')}
+          {failed === 'save' ? t('weight.saveFailed') : t('weight.deleteFailed')}
         </p>
       )}
       <div className="flex gap-3">
@@ -105,28 +122,42 @@ function WeightForm({ close }: { close: () => void }) {
           {t('weight.cancel')}
         </Button>
         <Button type="submit" className="flex-1" isDisabled={!valid || saving}>
-          {t('weight.add')}
+          {logged === null ? t('weight.add') : t('weight.save')}
         </Button>
       </div>
+      {logged !== null && (
+        <Button
+          variant="link"
+          className="self-center text-sm text-alert!"
+          isDisabled={saving}
+          onPress={() => void remove()}
+        >
+          {t('weight.delete')}
+        </Button>
+      )}
     </form>
   )
 }
 
 type WeightDialogProps = {
+  /** The day it opens on, today by default. The user can still pick another one in it. */
+  date?: string
   /** Leave both out inside a DialogTrigger, which opens and closes it. */
   isOpen?: boolean
   onOpenChange?: (isOpen: boolean) => void
 }
 
 /**
- * The weight of a day, in a dialog in the middle of the screen. Goes inside a
- * DialogTrigger, after the button that opens it, or is opened with `isOpen`.
- * Closes on Cancel, Escape or a tap outside.
+ * The weight of a day, in a dialog in the middle of the screen: logs it, or edits or
+ * deletes the one already logged that day. Goes inside a DialogTrigger, after the button
+ * that opens it, or is opened with `isOpen`. Closes on Cancel, Escape or a tap outside.
  */
-export default function WeightDialog({ isOpen, onOpenChange }: WeightDialogProps) {
+export default function WeightDialog({ date, isOpen, onOpenChange }: WeightDialogProps) {
   return (
     <CenteredModal isOpen={isOpen} onOpenChange={onOpenChange}>
-      <Dialog className="outline-none">{({ close }) => <WeightForm close={close} />}</Dialog>
+      <Dialog className="outline-none">
+        {({ close }) => <WeightForm initialDate={date ?? todayLocal()} close={close} />}
+      </Dialog>
     </CenteredModal>
   )
 }

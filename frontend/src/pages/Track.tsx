@@ -11,6 +11,7 @@ import OnTrack from '../components/OnTrack'
 import PlanFigures from '../components/PlanFigures'
 import QuizLinks from '../components/QuizLinks'
 import Section from '../components/Section'
+import WeighIn from '../components/WeighIn'
 import WeightGraph from '../components/WeightGraph'
 import { todayLocal } from '../lib/logTime'
 import { planOn, stopPlan, usePlans, type Plan } from '../lib/plans'
@@ -80,7 +81,7 @@ function PlanCard({ plan }: { plan: Plan }) {
           className="-mx-1 flex min-w-0 flex-1 cursor-pointer flex-col items-start rounded-sm px-1 text-left outline-none data-[focus-visible]:outline-2 data-[focus-visible]:outline-accent"
         >
           <span className="flex items-baseline gap-2">
-            <span className="font-display text-3xl font-semibold tracking-[-0.04em] tabular-nums">{plan.result.kcal}</span>
+            <span className="font-display text-3xl font-semibold tracking-[-0.03em]">{plan.result.kcal}</span>
             <span className="text-sm text-ink-2">{t('quizResult.kcalPerDay')}</span>
           </span>
           {plan.data.manual && <span className="text-xs text-ink-2">{t('track.setByHand')}</span>}
@@ -143,6 +144,8 @@ export default function Track() {
     <main className="flex flex-1 flex-col gap-6 px-page py-6">
       <Section title={t('track.planHeading')}>
         <PlanSection />
+        {/* With or without a plan: weights logged before the quiz still help it. */}
+        <WeighIn />
       </Section>
       <OnTrack />
       <Section title={t('track.graphsHeading')} card={false}>

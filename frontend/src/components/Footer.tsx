@@ -1,12 +1,10 @@
-import { CookingPot, GraphPath, Plus, Settings2, Weight, type LucideIcon, BowlChopsticks, Sparkles } from 'lucide-react'
+import { CookingPot, GraphPath, Plus, Settings2, type LucideIcon, BowlChopsticks, Sparkles, ScanBarcode } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { DialogTrigger } from 'react-aria-components'
 import { Link, NavLink, useNavigate } from 'react-router'
 import { useOnline } from '../lib/useOnline'
 import AddActionSheet from './AddActionSheet'
 import { CircleButton } from './Buttons'
-import WeightDialog from './WeightDialog'
 
 const item = [
   'relative isolate overflow-hidden flex flex-1 flex-col items-center justify-center gap-1 text-xs outline-none transition duration-150',
@@ -51,8 +49,6 @@ export default function Footer() {
   const online = useOnline()
   const navigate = useNavigate()
   const [addOpen, setAddOpen] = useState(false)
-  // Opened from the add sheet. The weight button in the top row has its own DialogTrigger.
-  const [weightOpen, setWeightOpen] = useState(false)
 
   return (
     <footer className="h-[calc(8rem+env(safe-area-inset-bottom))] shrink-0">
@@ -79,10 +75,11 @@ export default function Footer() {
             label={t('nav.ai')}
             onPress={() => void navigate('/search', { state: { fromApp: true, tab: 'ai' } })}
           />
-          <DialogTrigger>
-            <CircleButton icon={Weight} label={t('nav.logWeight')} />
-            <WeightDialog />
-          </DialogTrigger>
+          <CircleButton
+            icon={ScanBarcode}
+            label={t('nav.scan')}
+            onPress={() => void navigate('/search', { state: { fromApp: true, tab: 'scan' } })}
+          />
         </div>
         <div className="mx-auto flex h-16 max-w-sm border-t border-line">
           <NavLinkItem to="/track" icon={GraphPath} title={t('nav.track')} />
@@ -98,8 +95,7 @@ export default function Footer() {
           <NavLinkItem to="/more" icon={Settings2} title={t('nav.more')} />
         </div>
       </nav>
-      <AddActionSheet isOpen={addOpen} onOpenChange={setAddOpen} onWeight={() => setWeightOpen(true)} />
-      <WeightDialog isOpen={weightOpen} onOpenChange={setWeightOpen} />
+      <AddActionSheet isOpen={addOpen} onOpenChange={setAddOpen} />
     </footer>
   )
 }
