@@ -13,7 +13,7 @@ const PRIVACY: { heading: ParseKeys; paragraphs: ParseKeys[]; list?: true }[] = 
   { heading: 'legal.who.heading', paragraphs: ['legal.who.body'] },
   {
     heading: 'legal.what.heading',
-    paragraphs: ['legal.what.account', 'legal.what.sessions', 'legal.what.health', 'legal.what.codes'],
+    paragraphs: ['legal.what.account', 'legal.what.sessions', 'legal.what.health', 'legal.what.foods', 'legal.what.codes'],
     list: true,
   },
   { heading: 'legal.why.heading', paragraphs: ['legal.why.body', 'legal.why.basis'] },

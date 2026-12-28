@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { AI_CONSENT_VERSION, CONSENT_VERSION, PLAN_CONSENT_VERSION, type Me } from '@scale/shared'
+import { AI_CONSENT_VERSION, CONSENT_VERSION, FOOD_CONSENT_VERSION, PLAN_CONSENT_VERSION, type Me } from '@scale/shared'
 import { api, onUnauthorized } from './api'
 import { kv } from './kv'
 import { clearUserData } from './localData'
@@ -148,6 +148,11 @@ export function hasPlanConsent(me: Me): boolean {
 /** Whether the user agreed to a consent text that names AI estimates (version 3 or later). */
 export function hasAiConsent(me: Me): boolean {
   return (me.consentVersion ?? 1) >= AI_CONSENT_VERSION
+}
+
+/** Whether the user agreed to a consent text that names saved and public foods (version 4 or later). */
+export function hasFoodConsent(me: Me): boolean {
+  return (me.consentVersion ?? 1) >= FOOD_CONSENT_VERSION
 }
 
 /** Agrees to the current consent text, for the signed-in user. Needs the network. */

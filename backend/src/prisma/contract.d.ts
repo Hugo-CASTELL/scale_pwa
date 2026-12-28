@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'b62c61f765fd4d1bba05b2e14c675c4fa7254a7fdd34edcff975a57d8f86f0d7'>;
+  StorageHashBase<'d4c5d61e3221599fa349c2a1b01e693b13a3b49f0eeb1ea6990397f52940f9db'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
@@ -303,6 +303,25 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
+  export type public_Food = {
+    brand: FieldOutputTypes['public']['Food']['brand'];
+    carbs: FieldOutputTypes['public']['Food']['carbs'];
+    createdAt: FieldOutputTypes['public']['Food']['createdAt'];
+    deletedAt: FieldOutputTypes['public']['Food']['deletedAt'];
+    fat: FieldOutputTypes['public']['Food']['fat'];
+    gtin: FieldOutputTypes['public']['Food']['gtin'];
+    id: FieldOutputTypes['public']['Food']['id'];
+    isPublic: FieldOutputTypes['public']['Food']['isPublic'];
+    kcal: FieldOutputTypes['public']['Food']['kcal'];
+    name: FieldOutputTypes['public']['Food']['name'];
+    protein: FieldOutputTypes['public']['Food']['protein'];
+    publicGtin: FieldOutputTypes['public']['Food']['publicGtin'];
+    unit: FieldOutputTypes['public']['Food']['unit'];
+    updatedAt: FieldOutputTypes['public']['Food']['updatedAt'];
+    userId: FieldOutputTypes['public']['Food']['userId'];
+    user: public_User | null;
+    readonly [RelationKeys]?: 'user';
+  };
   export type public_FoodLogEntry = {
     brand: FieldOutputTypes['public']['FoodLogEntry']['brand'];
     carbs: FieldOutputTypes['public']['FoodLogEntry']['carbs'];
@@ -442,10 +461,11 @@ export namespace Models {
     planVersion: FieldOutputTypes['public']['User']['planVersion'];
     weightVersion: FieldOutputTypes['public']['User']['weightVersion'];
     foodLog: public_FoodLogEntry[];
+    foods: public_Food[];
     plans: public_Plan[];
     sessions: public_Session[];
     weights: public_Weight[];
-    readonly [RelationKeys]?: 'foodLog' | 'plans' | 'sessions' | 'weights';
+    readonly [RelationKeys]?: 'foodLog' | 'foods' | 'plans' | 'sessions' | 'weights';
   };
   export type public_Weight = {
     date: FieldOutputTypes['public']['Weight']['date'];
@@ -462,6 +482,7 @@ export namespace Models {
 
 export declare const models: {
   public: {
+    Food: Models.public_Food;
     FoodLogEntry: Models.public_FoodLogEntry;
     LoginCode: Models.public_LoginCode;
     Plan: Models.public_Plan;
@@ -492,6 +513,136 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly Food: {
+              columns: {
+                readonly brand: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly carbs: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly deletedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly fat: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly gtin: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly isPublic: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly kcal: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly protein: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly publicGtin: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly unit: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['publicGtin'] },
+                { readonly columns: readonly ['userId', 'gtin'] },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'Food_userId_idx_a489d58a';
+                  readonly prefix: 'Food_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Food';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly FoodLogEntry: {
               columns: {
                 readonly brand: {
@@ -1476,6 +1627,7 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly Food: { readonly namespace: 'public' & NamespaceId; readonly model: 'Food' };
     readonly FoodLogEntry: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'FoodLogEntry';
@@ -1499,6 +1651,114 @@ type ContractBase = Omit<
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly Food: {
+            readonly fields: {
+              readonly brand: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly carbs: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly fat: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly gtin: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly isPublic: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly kcal: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly protein: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly publicGtin: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly unit: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly userId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Food';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly brand: { readonly column: 'brand' };
+                readonly carbs: { readonly column: 'carbs' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly deletedAt: { readonly column: 'deletedAt' };
+                readonly fat: { readonly column: 'fat' };
+                readonly gtin: { readonly column: 'gtin' };
+                readonly id: { readonly column: 'id' };
+                readonly isPublic: { readonly column: 'isPublic' };
+                readonly kcal: { readonly column: 'kcal' };
+                readonly name: { readonly column: 'name' };
+                readonly protein: { readonly column: 'protein' };
+                readonly publicGtin: { readonly column: 'publicGtin' };
+                readonly unit: { readonly column: 'unit' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
           readonly FoodLogEntry: {
             readonly fields: {
               readonly brand: {
@@ -2244,6 +2504,14 @@ type ContractBase = Omit<
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'FoodLogEntry';
                 };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly foods: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Food' };
                 readonly cardinality: '1:N';
                 readonly on: {
                   readonly localFields: readonly ['id'];

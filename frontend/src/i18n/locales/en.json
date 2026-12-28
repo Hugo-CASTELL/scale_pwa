@@ -50,8 +50,6 @@
       "ai": "AI"
     },
     "scan": {
-      "camera": "Camera",
-      "hint": "Point the camera at a barcode.",
       "lookingUp": "Looking up {{code}}…",
       "notFound": "No product found for barcode {{code}}.",
       "failed": "The lookup failed. Check your connection and try again.",
@@ -61,7 +59,14 @@
       "tryAgain": "Try again",
       "cameraDenied": "Camera access is blocked. Allow it in your browser settings to scan.",
       "cameraUnavailable": "No camera is available on this device.",
-      "source": "Source: {{source}}"
+      "source": "Source: {{source}}",
+      "scaleDatabase": "Scale database",
+      "modeLabel": "How to add a product",
+      "modes": {
+        "barcode": "Barcode",
+        "label": "Label"
+      },
+      "readLabel": "Read the label"
     },
     "quickAdd": {
       "name": "Quick add",
@@ -73,14 +78,56 @@
       "fat": "Fat",
       "add": "Add"
     },
+    "label": {
+      "needsConsent": "Reading a label sends its photos to an AI provider, and keeps the food you check in your account. Scale needs your agreement first.",
+      "agree": "Agree to read labels",
+      "shutter": "Take a photo of the label",
+      "reading": "Reading the label…",
+      "notLabel": "No nutrition label found in the photos. Try a closer photo of the label.",
+      "unreadable": "The label couldn't be read. Try a sharper photo, with less glare.",
+      "errors": {
+        "offline": "You're offline. Connect to the internet to read a label.",
+        "consent_required": "Reading labels needs your agreement first.",
+        "rate_limited": "Too many requests in a short time. Wait a minute and try again.",
+        "unavailable": "Label reading isn't available right now.",
+        "failed": "The label couldn't be read. Try again.",
+        "unreadable_photo": "This photo couldn't be read. Try another one."
+      },
+      "check": "Check what was read",
+      "name": "Name",
+      "brand": "Brand (optional)",
+      "per": "Values per",
+      "per100g": "100 g",
+      "per100ml": "100 ml",
+      "ml": "ml",
+      "perUnit": "All values per 100 {{unit}}, as on the label.",
+      "visibility": "Save it",
+      "private": "Keep private",
+      "privateHint": "Only you see it, next time you scan this barcode.",
+      "public": "Add to Scale database",
+      "publicHint": "Every Scale user sees it. It stays, without your name, if you delete your account.",
+      "publicNeedsBarcode": "Scan the product's barcode first: public foods are found by it.",
+      "problems": {
+        "macros_over_100": "Protein, carbs and fat add up to more than 100 g per 100.",
+        "kcal_too_high": "The calories are too high for these macros. Check them against the label.",
+        "kcal_too_low": "The calories are too low for these macros. Check them against the label."
+      },
+      "saveErrors": {
+        "offline": "You're offline. Connect to the internet to save the food.",
+        "consent_required": "Saving foods needs your agreement first.",
+        "failed": "The food couldn't be saved. Try again."
+      },
+      "add": "Add",
+      "saving": "Saving…",
+      "retake": "Retake the photos",
+      "keptPrivate": "A Scale food already exists for this barcode: yours was saved as private, and added."
+    },
     "ai": {
       "modeLabel": "How to estimate",
       "modes": {
         "snap": "Snap",
         "describe": "Describe"
       },
-      "hintSnap": "Snap your meal",
-      "hintDescribe": "Snap or pick up to {{max}} photos, and say what they can't show: hidden ingredients, how it was cooked, how much you ate.",
       "camera": "Camera",
       "gallery": "Choose from the gallery",
       "shutter": "Take the photo",
@@ -157,7 +204,7 @@
     "changeEmail": "Change email",
     "resendCode": "Resend code",
     "resendIn": "Resend in {{seconds}}s",
-    "consent": "I agree to the <policy>privacy policy and terms</policy>, and to Scale storing the health data I give it: the food and weights I log and, for a calorie goal, my sex, age, height, body fat, training and targets; and, when I use AI features, to Scale sending the text and photos I give them to Anthropic or Google to analyse.",
+    "consent": "I agree to the <policy>privacy policy and terms</policy>, and to Scale storing the health data I give it: the food and weights I log and, for a calorie goal, my sex, age, height, body fat, training and targets; and, when I use AI features, to Scale sending the text and photos I give them to Anthropic or Google to analyse; and to Scale keeping the foods I read from a label, those I add to the Scale database being seen by every user and kept, without my name, after I delete my account.",
     "errors": {
       "invalid_code": "That code is wrong or has expired.",
       "rate_limited": "Too many attempts. Wait a minute and try again.",
@@ -189,6 +236,7 @@
       "account": "Your email address, to sign you in, and when and to which version of this policy you last agreed.",
       "sessions": "For each device you sign in on: a random session key (we keep only a fingerprint of it), the browser's name, and when it was last used.",
       "health": "The food you log (name, brand, quantity, calories, macros, date and time), your weights, and the calorie goals you make: your sex, birth year, height, body fat, training, and the calorie and macro targets worked out from them. This is health data: we only store it with the explicit consent you give when you sign in, or when you first save a calorie goal. The text and photos you send to an AI feature are passed on and not stored.",
+      "foods": "The foods you read from a nutrition label: name, brand, barcode, calories and macros. Private ones only you see. Those you add to the Scale database are seen by every user, with no name or account attached.",
       "codes": "The sign-in codes we email you, kept only as a fingerprint and valid for 15 minutes."
     },
     "why": {
@@ -211,11 +259,11 @@
     },
     "retention": {
       "heading": "How long we keep it",
-      "body": "Until you delete your account. A device's session ends after 90 days without use."
+      "body": "Until you delete your account. A device's session ends after 90 days without use. Foods you added to the Scale database stay after that, without your name: they are no longer linked to you."
     },
     "rights": {
       "heading": "Your rights",
-      "body": "You can see and correct your data in the app, export it (More → Export my data), and delete your account with everything in it (More → Delete account), which also withdraws your consent. For anything else, write to {{contact}}.",
+      "body": "You can see and correct your data in the app, export it (More → Export my data), and delete your account with everything in it (More → Delete account), which also withdraws your consent. Foods you added to the Scale database stay, without your name. For anything else, write to {{contact}}.",
       "complaint": "You can also complain to the data protection authority of your country."
     },
     "termsHeading": "Terms of use",
@@ -726,6 +774,7 @@
     "refuse": "Not now",
     "offline": "You're offline. Connect to the internet to agree: our server keeps a record of it.",
     "failed": "Your agreement couldn't be saved. Try again.",
+    "foodBody": "Reading a label keeps the food you check in your account, and the foods you add to the Scale database are seen by every user and stay, without your name, after you delete your account. The text you agreed to when you signed in didn't name this. To use it, Scale needs your agreement:",
     "aiBody": "AI estimates send your meal photos, and what you write about them, to an AI provider. The text you agreed to when you signed in didn't name this. To use them, Scale needs your agreement:"
   }
 }

@@ -1,0 +1,247 @@
+[
+  {
+    "id": "table.Food",
+    "label": "Create table \"Food\"",
+    "summary": "Creates table \"Food\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Food"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Food\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Food\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Food\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Food\"",
+        "sql": "CREATE TABLE \"public\".\"Food\" (\n  \"brand\" text,\n  \"carbs\" float8 NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"deletedAt\" timestamptz(3),\n  \"fat\" float8 NOT NULL,\n  \"gtin\" text,\n  \"id\" SERIAL NOT NULL,\n  \"isPublic\" bool NOT NULL,\n  \"kcal\" float8 NOT NULL,\n  \"name\" text NOT NULL,\n  \"protein\" float8 NOT NULL,\n  \"publicGtin\" text,\n  \"unit\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"userId\" int4,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Food\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Food\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Food\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.Food.Food_publicGtin_key",
+    "label": "Add unique constraint on \"Food\" (publicGtin)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Food_publicGtin_key",
+        "table": "Food"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Food_publicGtin_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Food_publicGtin_key",
+          "public",
+          "\"public\".\"Food\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Food_publicGtin_key\" on \"Food\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Food_publicGtin_key\"",
+        "sql": "ALTER TABLE \"public\".\"Food\" ADD CONSTRAINT \"Food_publicGtin_key\" UNIQUE (\"publicGtin\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Food_publicGtin_key\" exists on (publicGtin)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Food_publicGtin_key",
+          "public",
+          "\"public\".\"Food\"",
+          "u",
+          "[\"publicGtin\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Food.Food_userId_gtin_key",
+    "label": "Add unique constraint on \"Food\" (userId, gtin)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Food_userId_gtin_key",
+        "table": "Food"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Food_userId_gtin_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Food_userId_gtin_key",
+          "public",
+          "\"public\".\"Food\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Food_userId_gtin_key\" on \"Food\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Food_userId_gtin_key\"",
+        "sql": "ALTER TABLE \"public\".\"Food\" ADD CONSTRAINT \"Food_userId_gtin_key\" UNIQUE (\"userId\", \"gtin\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Food_userId_gtin_key\" exists on (userId, gtin)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Food_userId_gtin_key",
+          "public",
+          "\"public\".\"Food\"",
+          "u",
+          "[\"userId\",\"gtin\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Food.Food_userId_idx_a489d58a",
+    "label": "Create index \"Food_userId_idx_a489d58a\" on \"Food\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Food_userId_idx_a489d58a",
+        "table": "Food"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Food_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Food_userId_idx_a489d58a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Food_userId_idx_a489d58a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Food_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"Food_userId_idx_a489d58a\" ON \"public\".\"Food\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Food_userId_idx_a489d58a\" exists on \"Food\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Food_userId_idx_a489d58a\"",
+          "i",
+          "I",
+          "\"public\".\"Food\"",
+          "btree",
+          "[\"userId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Food.Food_userId_fkey",
+    "label": "Add foreign key \"Food_userId_fkey\" on \"Food\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Food_userId_fkey",
+        "table": "Food"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Food_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Food_userId_fkey",
+          "public",
+          "\"public\".\"Food\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Food_userId_fkey\" on \"Food\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Food_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Food\"\nADD CONSTRAINT \"Food_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Food_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Food_userId_fkey",
+          "public",
+          "\"public\".\"Food\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  }
+]

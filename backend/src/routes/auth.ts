@@ -126,11 +126,14 @@ export const authRoutes = new Hono<AuthEnv>()
   })
 
   // GDPR right to erasure. The cascade removes the sessions, food log, weights and plans with
-  // the user; the sign-in codes are only linked by email, so they go separately.
+  // the user; the sign-in codes are only linked by email, so they go separately. Private foods
+  // go too; public ones stay in the Scale database, without their author (userId set to null by
+  // the foreign key).
   .delete('/account', requireAuth, async (c) => {
     const { id, email } = c.var.user
     await db.transaction(async (tx) => {
       await tx.orm.public.LoginCode.where({ email }).deleteAll()
+      await tx.orm.public.Food.where({ userId: id, isPublic: false }).deleteAll()
       await tx.orm.public.User.where({ id }).delete()
     })
     clearSessionCookie(c)

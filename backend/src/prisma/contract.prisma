@@ -19,6 +19,7 @@ model User {
   plans     Plan[]
   // Raised by each sync that stores plans: Plan.version takes its new value.
   planVersion Int @default(0)
+  foods     Food[]
 }
 
 // One row per signed-in device. `id` is sha256(token) in hex: the raw token
@@ -107,6 +108,35 @@ model Plan {
 
   @@unique([userId, from])
   @@index([userId, version])
+}
+
+// A food read from a nutrition label and confirmed by a user (shared/src/scaleFood.ts), found by
+// barcode. Private: only its author sees it. Public: in the Scale database, seen by every user;
+// it stays when its author deletes their account, with userId set to null. Amounts are per 100
+// of `unit`. Only stored for a user whose consentVersion is 4 or more.
+model Food {
+  id         Int       @id @default(autoincrement())
+  userId     Int? // The author. Null once they deleted their account (public foods only).
+  user       User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  isPublic   Boolean
+  gtin       String? // As GTIN-14 (toGtin14). Null for a private food read without a barcode.
+  // `gtin` again, only while public: unique, and Postgres lets any number of NULLs through a
+  // unique index, so this allows one public food per barcode without a partial index.
+  publicGtin String?   @unique
+  name       String
+  brand      String?
+  unit       String // "g" or "ml"
+  kcal       Float
+  protein    Float
+  carbs      Float
+  fat        Float
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @default(now())
+  deletedAt  DateTime?
+
+  // One food per user and barcode, public or private: a user's own public food stands in for
+  // their private one. Foods without a barcode (NULL) don't count.
+  @@unique([userId, gtin])
 }
 
 // A 6-digit sign-in code sent by email. Only its sha256 hash is stored.

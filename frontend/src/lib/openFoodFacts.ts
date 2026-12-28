@@ -7,7 +7,10 @@ const CANDIDATES = 30
 
 /** A food from any source. Nutrition values are per 100 g. */
 export type Food = {
-  /** Barcode on Open Food Facts (a string: leading zeros matter), `usda:<fdcId>`, `quick:<uuid>` (see quickAdd.ts), or `ai:<uuid>` (see aiMeal.ts). */
+  /**
+   * A barcode (a string: leading zeros matter), `usda:<fdcId>`, `quick:<uuid>` (see quickAdd.ts),
+   * `ai:<uuid>` (see aiMeal.ts), or `label:<uuid>` for a label read without a barcode (scaleFoods.ts).
+   */
   code: string
   name: string
   brand?: string

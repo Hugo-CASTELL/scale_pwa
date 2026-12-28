@@ -4,6 +4,7 @@ import { sessionMiddleware, type AuthEnv } from './auth/middleware.js'
 import { aiRoutes } from './routes/ai.js'
 import { authRoutes } from './routes/auth.js'
 import { foodLogRoutes } from './routes/foodLog.js'
+import { foodRoutes } from './routes/foods.js'
 import { planRoutes } from './routes/plans.js'
 import { usdaRoutes } from './routes/usda.js'
 import { weightRoutes } from './routes/weights.js'
@@ -18,6 +19,7 @@ const apiRoutes = new Hono<AuthEnv>()
   .route('/usda', usdaRoutes)
   .route('/food-log', foodLogRoutes)
   .route('/ai', aiRoutes)
+  .route('/foods', foodRoutes)
 
 const app = new Hono()
   .get('/', (c) => {

@@ -9,7 +9,7 @@ export const AI_MAX_DESCRIPTION = 500
 /** Longest meal name kept from the AI. */
 export const AI_MAX_NAME = 100
 /** Pure fat, the densest food, is about 9 kcal per gram: no meal can be denser. */
-const MAX_KCAL_PER_GRAM = 9
+export const MAX_KCAL_PER_GRAM = 9
 
 /** A photo as base64 (no `data:` prefix), in a format both Claude and Gemini accept. */
 export const aiImage = z.object({
@@ -70,9 +70,12 @@ export type AiMealOutput = z.infer<typeof aiMealOutput>
  * doesn't apply. Flat and without unions, because that is what both providers' JSON modes
  * handle best; their JSON Schema is in the backend (ai/meal.ts).
  */
+/** An enum the provider answers, lowercased first: older models may change the case. */
+export const lowerEnum = <const T extends readonly [string, ...string[]]>(values: T) =>
+  z.string().transform((s) => s.toLowerCase()).pipe(z.enum(values))
+
 export const aiMealAnswer = z.object({
-  // Older models may change the case of enum values.
-  status: z.string().transform((s) => s.toLowerCase()).pipe(z.enum(['ok', 'not_food', 'unclear'])),
+  status: lowerEnum(['ok', 'not_food', 'unclear']),
   name: z.string().nullable(),
   grams: z.number().nullable(),
   kcal: z.number().nullable(),

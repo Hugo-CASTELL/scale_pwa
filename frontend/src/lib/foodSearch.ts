@@ -1,6 +1,7 @@
 import type { UsdaBrandedFood, UsdaFood } from '@scale/shared'
 import { api } from './api'
 import { lookupOpenFoodFacts, searchOpenFoodFacts, type Food } from './openFoodFacts'
+import { scaleFoodToFood } from './scaleFoods'
 
 /** For both sources together. */
 const MAX_RESULTS = 10
@@ -83,25 +84,40 @@ async function lookupUsda(code: string, signal: AbortSignal): Promise<Food | nul
   return food && brandedToFood(food)
 }
 
+/** Where a scanned product was found: shown with it (Open Food Facts' license asks for it). */
+export type FoodSource = 'scale' | 'usda' | 'openFoodFacts'
+export type FoundFood = { food: Food; source: FoodSource }
+
+/** The user's own food, else the public one, from the Scale database. Its code stays the barcode. */
+async function lookupScale(code: string, signal?: AbortSignal): Promise<Food | null> {
+  const res = await api.foods.barcode[':code'].$get({ param: { code } }, { init: { signal } })
+  if (!res.ok) throw new Error(`Scale lookup failed: ${res.status}`)
+  const food = await res.json()
+  return food && scaleFoodToFood(food, code)
+}
+
 /** Rejects instead of resolving to null, so that Promise.any skips it. */
 const NOT_FOUND = Symbol('not found')
 
 /**
- * Finds the product with this barcode on Open Food Facts and in the USDA's branded foods,
- * both at once: the first to find it wins, and the other lookup is aborted. Null if both
- * answered that they don't have it. Throws if one failed and the other didn't find it
- * (we can't say the product is unknown), or if the lookup is aborted.
+ * Open Food Facts and the USDA's branded foods, both at once: the first to find it wins, and
+ * the other lookup is aborted. Null if both answered that they don't have it. Throws if one
+ * failed and the other didn't find it (we can't say the product is unknown), or if aborted.
  */
-export async function lookupBarcode(code: string, signal?: AbortSignal): Promise<Food | null> {
+async function lookupElsewhere(code: string, signal: AbortSignal): Promise<FoundFood | null> {
   const race = new AbortController()
-  const abort = () => race.abort(signal?.reason)
-  signal?.addEventListener('abort', abort, { once: true })
+  const abort = () => race.abort(signal.reason)
+  signal.addEventListener('abort', abort, { once: true })
 
-  const found = (lookup: Promise<Food | null>) => lookup.then((food) => food ?? Promise.reject(NOT_FOUND))
+  const found = (lookup: Promise<Food | null>, source: FoodSource) =>
+    lookup.then((food) => (food ? { food, source } : Promise.reject(NOT_FOUND)))
   try {
-    return await Promise.any([found(lookupUsda(code, race.signal)), found(lookupOpenFoodFacts(code, race.signal))])
+    return await Promise.any([
+      found(lookupUsda(code, race.signal), 'usda'),
+      found(lookupOpenFoodFacts(code, race.signal), 'openFoodFacts'),
+    ])
   } catch (error) {
-    signal?.throwIfAborted()
+    signal.throwIfAborted()
     const errors = error instanceof AggregateError ? error.errors : [error]
     const failures = errors.filter((reason) => reason !== NOT_FOUND)
     if (failures.length === 0) return null
@@ -109,6 +125,36 @@ export async function lookupBarcode(code: string, signal?: AbortSignal): Promise
     throw failures[0]
   } finally {
     race.abort() // The loser, if it is still running.
+    signal.removeEventListener('abort', abort)
+  }
+}
+
+/**
+ * Finds the product with this barcode: in the Scale database first (the user's own food, else
+ * the public one), else on Open Food Facts and in the USDA's branded foods. All start at once,
+ * so Scale costs no wait; a Scale failure only means the others answer. Null if none has it.
+ * Throws if the others failed without finding it, or if the lookup is aborted.
+ */
+export async function lookupBarcode(code: string, signal?: AbortSignal): Promise<FoundFood | null> {
+  const others = new AbortController()
+  const abort = () => others.abort(signal?.reason)
+  signal?.addEventListener('abort', abort, { once: true })
+
+  const elsewhere = lookupElsewhere(code, others.signal)
+  // Handled below; this keeps a failure from being reported as unhandled while Scale answers.
+  elsewhere.catch(() => {})
+  try {
+    const own = await lookupScale(code, signal).catch((error: unknown) => {
+      signal?.throwIfAborted()
+      console.warn('[barcode] Scale lookup failed', error)
+      return null
+    })
+    if (own) {
+      others.abort()
+      return { food: own, source: 'scale' }
+    }
+    return await elsewhere
+  } finally {
     signal?.removeEventListener('abort', abort)
   }
 }

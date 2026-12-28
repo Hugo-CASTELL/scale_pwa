@@ -1,25 +1,27 @@
-import { useEffect, useRef, useState, type ChangeEvent } from 'react'
-import { Camera, Expand, Images, Shrink, Sparkles, X } from 'lucide-react'
-import { Label, TextArea, TextField, ToggleButton, ToggleButtonGroup, type Key } from 'react-aria-components'
+import { useEffect, useRef, useState } from 'react'
+import { Camera, Images, Sparkles } from 'lucide-react'
+import { Label, TextArea, TextField } from 'react-aria-components'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
-import { AI_MAX_DESCRIPTION, AI_MAX_IMAGES, type AiImage, type AiMealEstimate } from '@scale/shared'
-import { createAiFood, estimateMeal, type AiMealError } from '../../lib/aiMeal'
+import { AI_MAX_DESCRIPTION, AI_MAX_IMAGES, type AiMealEstimate } from '@scale/shared'
+import { createAiFood, estimateMeal } from '../../lib/aiMeal'
+import type { AiError } from '../../lib/aiRequest'
 import { hasAiConsent, useMe } from '../../lib/auth'
 import type { Food } from '../../lib/openFoodFacts'
-import { resizeImage, UnreadableImageError } from '../../lib/resizeImage'
-import { useCamera } from '../../lib/useCamera'
+import { filesFrom, preparePhotos, usePhotoUrls, type Photo } from '../../lib/photos'
+import { UnreadableImageError } from '../../lib/resizeImage'
 import { useFullscreen } from '../../lib/useFullscreen'
 import { useOnline } from '../../lib/useOnline'
 import { Button, CircleButton } from '../Buttons'
 import ConsentDialog from '../ConsentDialog'
+import ConsentGate from './ConsentGate'
+import ModeToggle from './ModeToggle'
 import NutritionSummary from './NutritionSummary'
+import PhotoThumbnails from './PhotoThumbnails'
+import Viewfinder, { CAMERA_HEIGHT, CameraControls, StatusLine } from './Viewfinder'
 
 /** Snap: one photo, sent at once. Describe: up to 4 photos and a description, sent on Guess. */
 type Mode = 'snap' | 'describe'
-
-/** A photo ready to send, and its thumbnail (an object URL, revoked when the photo goes). */
-type Photo = { id: string; image: AiImage; url: string }
 
 type Step =
   | { kind: 'idle' }
@@ -27,7 +29,7 @@ type Step =
   | { kind: 'estimating' }
   | { kind: 'estimate'; estimate: AiMealEstimate }
   | { kind: 'refused'; reason: 'not_food' | 'unclear' }
-  | { kind: 'error'; error: AiMealError | 'unreadable' }
+  | { kind: 'error'; error: AiError | 'unreadable' }
 
 type AiMealProps = {
   /** The estimate was confirmed: adds it at the estimated grams. */
@@ -36,63 +38,15 @@ type AiMealProps = {
   active: boolean
 }
 
-const toggleStyle = [
-  'rounded-full px-3 py-1 text-xs text-ink-2 outline-none transition duration-150',
-  'data-[hovered]:text-ink data-[selected]:bg-ink data-[selected]:font-semibold data-[selected]:text-paper',
-  'data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-accent',
-].join(' ')
-
-/** Over the camera: light on a dark glass, readable on any picture. */
-const overlayButton = 'bg-black/50 text-white backdrop-blur-sm data-[hovered]:bg-black/70'
-
 const textAreaStyle = [
   'w-full resize-none rounded-xl border border-line bg-field px-3.5 py-2 placeholder:text-ink-2 outline-none',
   'data-[focused]:outline-2 data-[focused]:outline-offset-2 data-[focused]:outline-accent',
 ].join(' ')
 
-type ViewfinderProps = {
-  /** The photo to show instead of the camera: Snap's, while it is estimated and after. */
-  still: string | null
-  onVideo: (video: HTMLVideoElement | null) => void
-  /** Full screen: fills its parent instead of a third of the screen. */
-  full: boolean
-}
-
-/** The live camera, on while mounted. If there is none, says why: the gallery still works. */
-function Viewfinder({ still, onVideo, full }: ViewfinderProps) {
-  const { t } = useTranslation()
-  const { video, ready, error } = useCamera()
-
-  useEffect(() => {
-    onVideo(ready ? video.current : null)
-    return () => onVideo(null)
-  }, [ready, onVideo, video])
-
-  const height = full ? 'h-full' : 'h-[35svh]'
-
-  return (
-    <>
-      <video
-        ref={video}
-        playsInline
-        muted
-        aria-label={t('search.ai.camera')}
-        className={`block ${height} w-full object-cover ${error ? 'hidden' : ''}`}
-      />
-      {error && (
-        <p role="alert" className={`flex ${height} items-center justify-center px-6 text-center text-sm text-white/80`}>
-          {t(error === 'denied' ? 'search.ai.cameraDenied' : 'search.ai.cameraUnavailable')}
-        </p>
-      )}
-      {still && <img src={still} alt={t('search.ai.photo', { n: 1 })} className="absolute inset-0 size-full object-cover" />}
-    </>
-  )
-}
-
 type StepKind = Step['kind']
 
-/** What the line under the photos says. Idle with no photo: how this mode works. */
-function statusText(t: TFunction, step: Step, hint: string): string {
+/** What the line under the photos says. */
+function statusText(t: TFunction, step: Step): string {
   switch (step.kind) {
     case 'reading':
       return t('search.ai.reading')
@@ -103,7 +57,6 @@ function statusText(t: TFunction, step: Step, hint: string): string {
     case 'error':
       return t(`search.ai.errors.${step.error}`)
     case 'idle':
-      return hint
     case 'estimate':
       return ''
   }
@@ -115,77 +68,6 @@ function canRetry(step: Step): boolean {
 }
 
 const isBusy = (kind: StepKind) => kind === 'reading' || kind === 'estimating'
-
-function StatusLine({ text }: { text: string }) {
-  return (
-    <p role="status" className="text-center text-sm text-ink-2 empty:hidden">
-      {text}
-    </p>
-  )
-}
-
-function ModeToggle({ mode, onChange, isDisabled }: { mode: Mode; onChange: (mode: Mode) => void; isDisabled: boolean }) {
-  const { t } = useTranslation()
-  return (
-    <ToggleButtonGroup
-      aria-label={t('search.ai.modeLabel')}
-      selectionMode="single"
-      disallowEmptySelection
-      isDisabled={isDisabled}
-      selectedKeys={[mode]}
-      onSelectionChange={(keys: Set<Key>) => onChange([...keys][0] as Mode)}
-      className="flex self-start rounded-full border border-line p-0.5"
-    >
-      <ToggleButton id="snap" className={toggleStyle}>
-        {t('search.ai.modes.snap')}
-      </ToggleButton>
-      <ToggleButton id="describe" className={toggleStyle}>
-        {t('search.ai.modes.describe')}
-      </ToggleButton>
-    </ToggleButtonGroup>
-  )
-}
-
-/** The photos go to an AI provider: asked before the camera turns on, not after. */
-function ConsentGate({ onAsk }: { onAsk: () => void }) {
-  const { t } = useTranslation()
-  return (
-    <div className="m-auto flex flex-col items-center gap-4 py-2 text-center">
-      <p className="text-sm text-ink-2">{t('search.ai.needsConsent')}</p>
-      <Button className="px-6" onPress={onAsk}>
-        {t('search.ai.turnOnCamera')}
-      </Button>
-    </div>
-  )
-}
-
-/** Thumbnails of the photos. With `onRemove`, each has a remove button. */
-function Thumbnails({ photos, onRemove }: { photos: Photo[]; onRemove?: (id: string) => void }) {
-  const { t } = useTranslation()
-  if (photos.length === 0) return null
-  return (
-    <ul aria-label={t('search.ai.photos')} className="flex w-full flex-wrap justify-center gap-2">
-      {photos.map((photo, index) => (
-        <li key={photo.id} className="relative">
-          <img
-            src={photo.url}
-            alt={t('search.ai.photo', { n: index + 1 })}
-            className="size-16 rounded-xl border border-line object-cover"
-          />
-          {onRemove && (
-            <CircleButton
-              icon={X}
-              size="sm"
-              label={t('search.ai.removePhoto', { n: index + 1 })}
-              onPress={() => onRemove(photo.id)}
-              className="absolute -top-2 -right-2"
-            />
-          )}
-        </li>
-      ))}
-    </ul>
-  )
-}
 
 /** How a photo can be added, whatever the mode. Disabled while no photo can be added. */
 type PickerProps = {
@@ -220,51 +102,25 @@ function SnapView({ step, active, still, canShoot, onShoot, onGallery, onRetry, 
     if (!active) exit()
   }, [active, exit])
 
-  function shoot() {
-    if (!video) return
-    onShoot(video) // Reads the frame at once, before the camera moves on.
-    exit()
-  }
-
   return (
     <>
       <div
         ref={ref}
         className={`overflow-hidden bg-black ${full ? 'fixed inset-0 z-50' : 'relative w-full rounded-3xl'}`}
       >
-        {active ? <Viewfinder still={still} onVideo={setVideo} full={full} /> : <div className="h-[35svh]" />}
-        <div
-          className={`absolute inset-x-0 flex items-center justify-center ${full ? 'bottom-[max(1.5rem,env(safe-area-inset-bottom))]' : 'bottom-3'}`}
-        >
-          <CircleButton
-            icon={full ? Shrink : Expand}
-            label={t(full ? 'search.ai.exitFullscreen' : 'search.ai.fullscreen')}
-            variant="ghost"
-            onPress={full ? exit : enter}
-            className={`absolute left-4 ${overlayButton}`}
-          />
-          <CircleButton
-            icon={Camera}
-            size="lg"
-            label={t('search.ai.shutter')}
-            isDisabled={!canShoot || video === null}
-            onPress={shoot}
-            className="border-4 border-white/80 bg-white/20 text-white backdrop-blur-sm data-[hovered]:bg-white/30"
-          />
-          <CircleButton
-            icon={Images}
-            label={t('search.ai.gallery')}
-            variant="ghost"
-            isDisabled={!canShoot}
-            onPress={() => {
-              exit()
-              onGallery()
-            }}
-            className={`absolute right-4 ${overlayButton}`}
-          />
-        </div>
+        {active ? <Viewfinder still={still} onVideo={setVideo} full={full} /> : <div className={CAMERA_HEIGHT} />}
+        <CameraControls
+          full={full}
+          enter={enter}
+          exit={exit}
+          video={video}
+          canShoot={canShoot}
+          shutterLabel={t('search.ai.shutter')}
+          onShoot={onShoot}
+          onGallery={onGallery}
+        />
       </div>
-      <StatusLine text={statusText(t, step, still ? '' : t('search.ai.hintSnap'))} />
+      <StatusLine text={statusText(t, step)} />
       <div className="flex w-full flex-col gap-2 empty:hidden">
         {canRetry(step) && (
           <Button className="w-full" onPress={onRetry}>
@@ -298,7 +154,6 @@ type DescribeViewProps = PickerProps & {
 function DescribeView({ step, photos, description, onDescriptionChange, canShoot, onCameraApp, onGallery, onRemove, onGuess }: DescribeViewProps) {
   const { t } = useTranslation()
   const busy = isBusy(step.kind)
-  const hint = photos.length === 0 ? t('search.ai.hintDescribe', { max: AI_MAX_IMAGES }) : ''
 
   return (
     <>
@@ -306,7 +161,7 @@ function DescribeView({ step, photos, description, onDescriptionChange, canShoot
         <CircleButton icon={Camera} variant="discrete" label={t('search.ai.shutter')} isDisabled={!canShoot} onPress={onCameraApp} />
         <CircleButton icon={Images} variant="discrete" label={t('search.ai.gallery')} isDisabled={!canShoot} onPress={onGallery} />
       </div>
-      <Thumbnails photos={photos} onRemove={busy ? undefined : onRemove} />
+      <PhotoThumbnails photos={photos} onRemove={busy ? undefined : onRemove} />
       <TextField
         value={description}
         onChange={onDescriptionChange}
@@ -336,7 +191,7 @@ function EstimateView({ estimate, photos, onAdd, onStartOver }: EstimateViewProp
   const { t } = useTranslation()
   return (
     <>
-      <Thumbnails photos={photos} />
+      <PhotoThumbnails photos={photos} />
       <div className="flex w-full flex-col gap-2 rounded-2xl border border-line p-3">
         <span className="inline-flex items-center gap-1 self-start rounded-full bg-field px-2 py-0.5 text-xs font-semibold text-accent">
           <Sparkles className="size-3.5" aria-hidden />
@@ -375,30 +230,16 @@ export default function AiMeal({ onAdd, active }: AiMealProps) {
   const [photos, setPhotos] = useState<Photo[]>([])
   const [description, setDescription] = useState('')
   const [step, setStep] = useState<Step>({ kind: 'idle' })
-  /** Just agreed in the dialog, before `me` shows it. */
-  const [agreed, setAgreed] = useState(false)
   /** Why the consent dialog is open: to turn the camera on, or to send again (the server asked). */
   const [consentFor, setConsentFor] = useState<'camera' | 'send' | null>(null)
   const cameraRef = useRef<HTMLInputElement>(null)
   const galleryRef = useRef<HTMLInputElement>(null)
   const request = useRef<AbortController | null>(null)
 
-  const consented = agreed || hasAiConsent(me)
+  const consented = hasAiConsent(me)
 
-  // The thumbnails' URLs, revoked once the photos are gone.
-  const urls = useRef(new Set<string>())
-  useEffect(() => {
-    const live = new Set(photos.map(({ url }) => url))
-    for (const url of urls.current) if (!live.has(url)) URL.revokeObjectURL(url)
-    urls.current = live
-  }, [photos])
-  useEffect(
-    () => () => {
-      request.current?.abort()
-      for (const url of urls.current) URL.revokeObjectURL(url)
-    },
-    [],
-  )
+  usePhotoUrls(photos)
+  useEffect(() => () => request.current?.abort(), [])
 
   const busy = isBusy(step.kind)
   // Snap shows its photo over the camera, from the shot until the next one.
@@ -446,12 +287,7 @@ export default function AiMeal({ onAdd, active }: AiMealProps) {
     setStep({ kind: 'reading' })
     let added: Photo[]
     try {
-      added = await Promise.all(
-        sources.slice(0, room).map(async (source) => {
-          const { image, blob } = await resizeImage(source)
-          return { id: crypto.randomUUID(), image, url: URL.createObjectURL(blob) }
-        }),
-      )
+      added = await preparePhotos(sources.slice(0, room))
     } catch (error) {
       if (!(error instanceof UnreadableImageError)) console.warn('[ai] could not prepare the photo', error)
       setStep({ kind: 'error', error: 'unreadable' })
@@ -464,13 +300,6 @@ export default function AiMeal({ onAdd, active }: AiMealProps) {
       setPhotos((photos) => [...photos, ...added].slice(0, AI_MAX_IMAGES))
       setStep({ kind: 'idle' })
     }
-  }
-
-  function onFiles(e: ChangeEvent<HTMLInputElement>) {
-    const files = [...(e.target.files ?? [])]
-    // Cleared, so choosing the same photo again still fires `change`.
-    e.target.value = ''
-    void addPhotos(files)
   }
 
   function removePhoto(id: string) {
@@ -496,6 +325,19 @@ export default function AiMeal({ onAdd, active }: AiMealProps) {
     startOver()
   }
 
+  const toggle = (
+    <ModeToggle
+      label={t('search.ai.modeLabel')}
+      options={[
+        { id: 'snap', label: t('search.ai.modes.snap') },
+        { id: 'describe', label: t('search.ai.modes.describe') },
+      ]}
+      value={mode}
+      onChange={changeMode}
+      isDisabled={busy}
+    />
+  )
+
   const pickerProps: PickerProps = {
     canShoot,
     onCameraApp: () => cameraRef.current?.click(),
@@ -510,7 +352,6 @@ export default function AiMeal({ onAdd, active }: AiMealProps) {
       onAgreed={() => {
         const reason = consentFor
         setConsentFor(null)
-        setAgreed(true)
         if (reason === 'send') void send(photos, true)
       }}
     />
@@ -523,7 +364,7 @@ export default function AiMeal({ onAdd, active }: AiMealProps) {
   if (!consented) {
     return (
       <>
-        <ConsentGate onAsk={() => setConsentFor('camera')} />
+        <ConsentGate text={t('search.ai.needsConsent')} action={t('search.ai.turnOnCamera')} onAsk={() => setConsentFor('camera')} />
         {consentDialog}
       </>
     )
@@ -531,8 +372,8 @@ export default function AiMeal({ onAdd, active }: AiMealProps) {
 
   return (
     <div className="flex w-full flex-col items-center gap-4 py-2">
-      <ModeToggle mode={mode} onChange={changeMode} isDisabled={busy} />
-
+      {/* Rendered once, above every view: it stays in place when the mode changes. */}
+      {toggle}
       {step.kind === 'estimate' ? (
         <EstimateView estimate={step.estimate} photos={photos} onAdd={() => add(step.estimate)} onStartOver={startOver} />
       ) : mode === 'snap' ? (
@@ -559,8 +400,8 @@ export default function AiMeal({ onAdd, active }: AiMealProps) {
       )}
 
       {/* `capture` opens the camera app directly; without it, the gallery is offered. */}
-      <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={onFiles} />
-      <input ref={galleryRef} type="file" accept="image/*" multiple={mode === 'describe'} hidden onChange={onFiles} />
+      <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => void addPhotos(filesFrom(e))} />
+      <input ref={galleryRef} type="file" accept="image/*" multiple={mode === 'describe'} hidden onChange={(e) => void addPhotos(filesFrom(e))} />
 
       {consentDialog}
     </div>
