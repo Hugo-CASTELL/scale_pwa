@@ -5,6 +5,7 @@ import { Link, NavLink, useNavigate } from 'react-router'
 import { useOnline } from '../lib/useOnline'
 import AddActionSheet from './AddActionSheet'
 import { CircleButton } from './Buttons'
+import WeightDialog from './WeightDialog'
 
 const item = [
   'relative isolate overflow-hidden flex flex-1 flex-col items-center justify-center gap-1 text-xs outline-none transition duration-150',
@@ -49,6 +50,8 @@ export default function Footer() {
   const online = useOnline()
   const navigate = useNavigate()
   const [addOpen, setAddOpen] = useState(false)
+  // Opened from the add sheet, on today. Track logs other days.
+  const [weightOpen, setWeightOpen] = useState(false)
 
   return (
     <footer className="h-[calc(8rem+env(safe-area-inset-bottom))] shrink-0">
@@ -95,7 +98,8 @@ export default function Footer() {
           <NavLinkItem to="/more" icon={Settings2} title={t('nav.more')} />
         </div>
       </nav>
-      <AddActionSheet isOpen={addOpen} onOpenChange={setAddOpen} />
+      <AddActionSheet isOpen={addOpen} onOpenChange={setAddOpen} onWeight={() => setWeightOpen(true)} />
+      <WeightDialog isOpen={weightOpen} onOpenChange={setWeightOpen} />
     </footer>
   )
 }

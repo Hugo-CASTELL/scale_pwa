@@ -1,4 +1,4 @@
-import { ScanBarcode, Search, Sparkles, X, type LucideIcon } from 'lucide-react'
+import { ScanBarcode, Search, Sparkles, Weight, X, Zap, type LucideIcon } from 'lucide-react'
 import { Button, Dialog, Heading, Modal, ModalOverlay } from 'react-aria-components'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
@@ -6,19 +6,19 @@ import { CircleButton } from './Buttons'
 import Dot from './Dot'
 import type { SearchTab } from './search/SearchSheet'
 
-type Action = { id: 'food' | 'scan' | 'ai'; icon: LucideIcon; tab: SearchTab }
+/** A search tab to open, or the weight dialog when there's none. */
+type Action = { id: 'food' | 'scan' | 'quickAdd' | 'weight'; icon: LucideIcon; tab?: SearchTab }
 
-/** Labels are `addSheet.<id>`. */
+/** The small tiles, two by two. Labels are `addSheet.<id>`. "Guess with AI" comes under them, in big. */
 const actions: Action[] = [
   { id: 'food', icon: Search, tab: 'search' },
   { id: 'scan', icon: ScanBarcode, tab: 'scan' },
-  { id: 'ai', icon: Sparkles, tab: 'ai' },
+  { id: 'quickAdd', icon: Zap, tab: 'quickAdd' },
+  { id: 'weight', icon: Weight },
 ]
 
 const tile = [
   'flex cursor-pointer items-center gap-3 rounded-2xl border border-line bg-field p-3 text-left outline-none transition duration-150',
-  // Three tiles: the last one takes the whole row.
-  'odd:last:col-span-2',
   'data-[hovered]:bg-line/40 data-[pressed]:scale-98',
   'data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-accent',
 ].join(' ')
@@ -26,20 +26,23 @@ const tile = [
 type AddActionSheetProps = {
   isOpen: boolean
   onOpenChange: (isOpen: boolean) => void
+  /** "Log a weight" was pressed. The sheet is already closing. */
+  onWeight: () => void
 }
 
 /**
- * What to add, in a sheet that slides up from the bottom edge: a tile per action, each
- * opening the search page on its tab. Weights are logged on Track. Closes on the cross,
- * Escape or a tap outside.
+ * What to add, in a sheet that slides up from the bottom edge: four small tiles, then
+ * "Guess with AI" in big. The food tiles open the search page on their tab, the weight
+ * one the weight dialog. Closes on the cross, Escape or a tap outside.
  */
-export default function AddActionSheet({ isOpen, onOpenChange }: AddActionSheetProps) {
+export default function AddActionSheet({ isOpen, onOpenChange, onWeight }: AddActionSheetProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
 
-  function choose({ tab }: Action) {
+  function choose(tab: SearchTab | undefined) {
     onOpenChange(false)
-    void navigate('/search', { state: { fromApp: true, tab } })
+    if (tab) void navigate('/search', { state: { fromApp: true, tab } })
+    else onWeight()
   }
 
   return (
@@ -71,13 +74,22 @@ export default function AddActionSheet({ isOpen, onOpenChange }: AddActionSheetP
               </div>
               <div className="grid grid-cols-2 gap-3">
                 {actions.map((action) => (
-                  <Button key={action.id} className={tile} onPress={() => choose(action)}>
+                  <Button key={action.id} className={tile} onPress={() => choose(action.tab)}>
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-paper">
                       <action.icon className="size-5" aria-hidden />
                     </span>
                     <span className="text-sm font-bold">{t(`addSheet.${action.id}`)}</span>
                   </Button>
                 ))}
+                <Button className={`${tile} col-span-2 gap-4 p-4`} onPress={() => choose('ai')}>
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent text-paper">
+                    <Sparkles className="size-6" aria-hidden />
+                  </span>
+                  <span className="flex flex-col">
+                    <span className="font-display text-lg font-semibold tracking-[-0.03em]">{t('addSheet.ai')}</span>
+                    <span className="text-sm text-ink-2">{t('addSheet.aiHint')}</span>
+                  </span>
+                </Button>
               </div>
             </>
           )}
