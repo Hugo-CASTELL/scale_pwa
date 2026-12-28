@@ -24,7 +24,7 @@ function readConfig(): AiConfig | null {
     console.warn(`[ai] AI_PROVIDER is ${provider} but AI_MODEL or ${key} is not set: AI requests are off`)
     return null
   }
-  const maxOutputTokens = Number(process.env['AI_MAX_OUTPUT_TOKENS'] ?? 1024)
+  const maxOutputTokens = Number(process.env['AI_MAX_OUTPUT_TOKENS'] || 2048)
   if (!Number.isInteger(maxOutputTokens) || maxOutputTokens <= 0) {
     console.warn('[ai] AI_MAX_OUTPUT_TOKENS must be a positive integer: AI requests are off')
     return null

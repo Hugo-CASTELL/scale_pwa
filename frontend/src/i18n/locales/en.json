@@ -46,7 +46,8 @@
     "tabs": {
       "search": "Search",
       "scan": "Scan",
-      "quickAdd": "Quick add"
+      "quickAdd": "Quick add",
+      "ai": "AI"
     },
     "scan": {
       "camera": "Camera",
@@ -71,6 +72,47 @@
       "carbs": "Carbs",
       "fat": "Fat",
       "add": "Add"
+    },
+    "ai": {
+      "modeLabel": "How to estimate",
+      "modes": {
+        "snap": "Snap",
+        "describe": "Describe"
+      },
+      "hintSnap": "Snap your meal",
+      "hintDescribe": "Snap or pick up to {{max}} photos, and say what they can't show: hidden ingredients, how it was cooked, how much you ate.",
+      "camera": "Camera",
+      "gallery": "Choose from the gallery",
+      "shutter": "Take the photo",
+      "fullscreen": "Full screen",
+      "exitFullscreen": "Exit full screen",
+      "cameraDenied": "Camera access is blocked. Allow it in your browser settings, or choose photos from the gallery.",
+      "cameraUnavailable": "No camera is available. Choose photos from the gallery.",
+      "needsConsent": "AI estimates send photos of your meal to an AI provider. Agree to it, and the camera turns on.",
+      "turnOnCamera": "Turn on the camera",
+      "photos": "Photos of the meal",
+      "photo": "Photo {{n}}",
+      "removePhoto": "Remove photo {{n}}",
+      "descriptionLabel": "Description (optional)",
+      "descriptionPlaceholder": "Cooked in butter, I ate half…",
+      "guess": "Guess",
+      "reading": "Preparing the photos…",
+      "estimating": "Estimating…",
+      "label": "AI estimate",
+      "disclaimer": "A guess from photos, often off by 20% or more. Change the quantity if you know better.",
+      "add": "Add",
+      "startOver": "New photo",
+      "tryAgain": "Try again",
+      "notFood": "No food found in the photos. Try another photo.",
+      "unclear": "The AI couldn't tell what this is or how much. Try a closer photo, or add a description.",
+      "errors": {
+        "offline": "You're offline. Connect to the internet to use AI estimates.",
+        "rate_limited": "Too many estimates in a short time. Wait a minute and try again.",
+        "unavailable": "AI estimates aren't available right now.",
+        "failed": "The estimate failed. Try again.",
+        "unreadable": "This photo couldn't be read. Try another one.",
+        "consent_required": "AI estimates need your agreement first."
+      }
     }
   },
   "account": {
@@ -683,6 +725,7 @@
     "agreeing": "Saving…",
     "refuse": "Not now",
     "offline": "You're offline. Connect to the internet to agree: our server keeps a record of it.",
-    "failed": "Your agreement couldn't be saved. Try again."
+    "failed": "Your agreement couldn't be saved. Try again.",
+    "aiBody": "AI estimates send your meal photos, and what you write about them, to an AI provider. The text you agreed to when you signed in didn't name this. To use them, Scale needs your agreement:"
   }
 }

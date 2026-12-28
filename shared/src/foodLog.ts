@@ -22,7 +22,7 @@ export const foodLogEntry = z.object({
   id: z.uuid(),
   date: localDate,
   time: localTime,
-  /** Food.code: a barcode, `usda:<fdcId>` or `quick:<uuid>`. To find the food again. */
+  /** Food.code: a barcode, `usda:<fdcId>`, `quick:<uuid>` or `ai:<uuid>`. To find the food again. */
   code: z.string().min(1),
   name: z.string().min(1),
   brand: z.string().optional(),

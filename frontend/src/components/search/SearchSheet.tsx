@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react'
-import { ChevronDown, ScanBarcode, Search, Zap } from 'lucide-react'
+import { ChevronDown, ScanBarcode, Search, Sparkles, Zap } from 'lucide-react'
 import { Button, Tab, TabList, TabPanel, TabPanels, Tabs, type Key } from 'react-aria-components'
 import { useTranslation } from 'react-i18next'
 import type { Food } from '../../lib/openFoodFacts'
+import AiMeal from './AiMeal'
 import BarcodeScan from './BarcodeScan'
 import FoodSearch from './FoodSearch'
 import QuickAdd from './QuickAdd'
@@ -11,6 +12,7 @@ const tabs = [
   { id: 'search', icon: Search, titleKey: 'search.tabs.search' },
   { id: 'scan', icon: ScanBarcode, titleKey: 'search.tabs.scan' },
   { id: 'quickAdd', icon: Zap, titleKey: 'search.tabs.quickAdd' },
+  { id: 'ai', icon: Sparkles, titleKey: 'search.tabs.ai' },
 ] as const
 
 const tabStyle = [
@@ -21,8 +23,8 @@ const tabStyle = [
 type SearchSheetProps = {
   /** A search result was pressed: adds the food (with `grams`, if given), or removes it if it was already added. */
   onToggle: (food: Food, grams?: number) => void
-  /** A scanned product was confirmed. */
-  onAdd: (food: Food) => void
+  /** A scanned product, a quick add or an AI estimate was confirmed. `grams`: the quantity to add, if known. */
+  onAdd: (food: Food, grams?: number) => void
   selectedCodes: ReadonlySet<string>
 }
 
@@ -100,6 +102,14 @@ export default function SearchSheet({ onToggle, onAdd, selectedCodes }: SearchSh
             className="flex min-h-0 flex-1 overflow-y-auto px-page outline-none scrollbar-none data-[focus-visible]:outline-2 data-[focus-visible]:-outline-offset-2 data-[focus-visible]:outline-accent"
           >
             <QuickAdd onAdd={onAdd} />
+          </TabPanel>
+          {/* Stays mounted, so the photos and a running estimate survive a switch to another tab. */}
+          <TabPanel
+            id="ai"
+            shouldForceMount
+            className="flex min-h-0 flex-1 overflow-y-auto px-page outline-none scrollbar-none data-[inert]:hidden data-[focus-visible]:outline-2 data-[focus-visible]:-outline-offset-2 data-[focus-visible]:outline-accent"
+          >
+            <AiMeal onAdd={onAdd} active={expanded && tab === 'ai'} />
           </TabPanel>
         </TabPanels>
       </div>

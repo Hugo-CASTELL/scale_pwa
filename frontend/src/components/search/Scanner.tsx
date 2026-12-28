@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { BarcodeDetector } from 'barcode-detector/ponyfill'
 import { useTranslation } from 'react-i18next'
+import { useCamera } from '../../lib/useCamera'
 
 const DETECT_EVERY_MS = 250
 
@@ -14,8 +15,6 @@ type ScannerProps = {
 /** The camera with an aiming frame. Turns the camera on when mounted, off when unmounted. */
 export function Scanner({ onCode, paused = false }: ScannerProps) {
   const { t } = useTranslation()
-  const video = useRef<HTMLVideoElement>(null)
-  const [cameraError, setCameraError] = useState<'denied' | 'unavailable' | null>(null)
 
   // Read from the detection loop, so that new props don't restart the camera.
   const onCodeRef = useRef(onCode)
@@ -25,11 +24,12 @@ export function Scanner({ onCode, paused = false }: ScannerProps) {
     pausedRef.current = paused
   })
 
+  const { video, ready, error: cameraError } = useCamera()
+
   useEffect(() => {
+    if (!ready) return
     const element = video.current!
     const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] })
-    let stream: MediaStream | undefined
-    let timer: number | undefined
     let stopped = false
     let detecting = false
     let lastCode: string | undefined
@@ -52,32 +52,12 @@ export function Scanner({ onCode, paused = false }: ScannerProps) {
       }
     }
 
-    ;(async () => {
-      try {
-        const media = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
-        if (stopped) {
-          // Unmounted while the permission prompt was open.
-          media.getTracks().forEach((track) => track.stop())
-          return
-        }
-        stream = media
-        element.srcObject = media
-        await element.play()
-      } catch (error) {
-        if (stopped) return
-        console.warn('[scanner] no camera', error)
-        setCameraError(error instanceof DOMException && error.name === 'NotAllowedError' ? 'denied' : 'unavailable')
-        return
-      }
-      if (!stopped) timer = window.setInterval(detect, DETECT_EVERY_MS)
-    })()
-
+    const timer = window.setInterval(detect, DETECT_EVERY_MS)
     return () => {
       stopped = true
       clearInterval(timer)
-      stream?.getTracks().forEach((track) => track.stop()) // Turns the camera off.
     }
-  }, [])
+  }, [ready, video])
 
   if (cameraError) {
     return (

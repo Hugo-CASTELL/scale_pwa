@@ -142,7 +142,7 @@ export default function Search() {
           )}
         </section>
       </div>
-      <SearchSheet onToggle={toggleFood} onAdd={(food) => addFood(food)} selectedCodes={selectedCodes} />
+      <SearchSheet onToggle={toggleFood} onAdd={(food, grams) => addFood(food, grams)} selectedCodes={selectedCodes} />
     </main>
   )
 }

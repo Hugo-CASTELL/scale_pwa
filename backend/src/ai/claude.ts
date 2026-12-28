@@ -1,14 +1,17 @@
-import type { AiAskInput } from '@scale/shared'
 import { AI_TIMEOUT_MS, type AiConfig } from './config.js'
 import { AiError, ensureOk } from './error.js'
+import type { JsonRequest } from './request.js'
 
 type ClaudeResponse = {
   content?: { type: string; text?: string }[]
   stop_reason?: string
 }
 
-/** One message to the Anthropic Messages API: the photos first, then the prompt. */
-export async function askClaude(config: AiConfig, { prompt, images }: AiAskInput): Promise<string> {
+/**
+ * One message to the Anthropic Messages API, answered in JSON that follows `schema`
+ * (structured outputs, `output_config.format`). The photos come first, then the text.
+ */
+export async function askClaude(config: AiConfig, { system, text, images, schema }: JsonRequest): Promise<string> {
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: {
@@ -19,6 +22,7 @@ export async function askClaude(config: AiConfig, { prompt, images }: AiAskInput
     body: JSON.stringify({
       model: config.model,
       max_tokens: config.maxOutputTokens,
+      system,
       messages: [
         {
           role: 'user',
@@ -27,19 +31,20 @@ export async function askClaude(config: AiConfig, { prompt, images }: AiAskInput
               type: 'image',
               source: { type: 'base64', media_type: mediaType, data },
             })),
-            { type: 'text', text: prompt },
+            { type: 'text', text },
           ],
         },
       ],
+      output_config: { format: { type: 'json_schema', schema } },
     }),
     signal: AbortSignal.timeout(AI_TIMEOUT_MS),
   })
   await ensureOk('Claude', res)
 
   const body = (await res.json()) as ClaudeResponse
-  const text = (body.content ?? [])
-    .flatMap((block) => (block.type === 'text' && block.text ? [block.text] : []))
-    .join('')
-  if (!text) throw new AiError(`Claude gave no text (stop_reason: ${body.stop_reason})`)
-  return text
+  // A refusal or the token limit ends the answer early: its JSON may be cut or missing.
+  if (body.stop_reason !== 'end_turn') throw new AiError(`Claude stopped early (stop_reason: ${body.stop_reason})`)
+  const json = (body.content ?? []).findLast((block) => block.type === 'text')?.text
+  if (!json) throw new AiError('Claude gave no text')
+  return json
 }

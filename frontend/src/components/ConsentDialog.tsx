@@ -13,13 +13,15 @@ type ConsentDialogProps = {
   onClose: () => void
   /** The server has the agreement: go on saving. */
   onAgreed: () => void
+  /** Why it's asked now. Defaults to the calorie goal's reason. */
+  body?: string
 }
 
 /**
  * The current consent text, for a user who agreed to an older one at sign-in: it didn't name
- * the data of a calorie plan. Needs the network, since the server keeps the proof.
+ * the data of a calorie plan, or AI estimates. Needs the network, since the server keeps the proof.
  */
-export default function ConsentDialog({ isOpen, onClose, onAgreed }: ConsentDialogProps) {
+export default function ConsentDialog({ isOpen, onClose, onAgreed, body }: ConsentDialogProps) {
   const { t } = useTranslation()
   const online = useOnline()
   const [busy, setBusy] = useState(false)
@@ -41,12 +43,12 @@ export default function ConsentDialog({ isOpen, onClose, onAgreed }: ConsentDial
           {t('consent.title')}
           <Dot />
         </Heading>
-        <p className="text-sm text-ink-2">{t('consent.body')}</p>
+        <p className="text-sm text-ink-2">{body ?? t('consent.body')}</p>
         <p className="text-sm">
           <Trans
             i18nKey="login.consent"
             components={{
-              // A new tab: leaving this page would lose the quiz's answers.
+              // A new tab: leaving this page would lose the quiz's answers, or the photos.
               policy: <a href="/legal" target="_blank" rel="noopener" className="text-accent underline" />,
             }}
           />
