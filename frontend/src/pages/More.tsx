@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react'
-import { Download, LifeBuoy, LogOut, RotateCcw, Scale, Trash2 } from 'lucide-react'
+import { Download, ExternalLink, HeartHandshake, LifeBuoy, LogOut, RotateCcw, Scale, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Dialog, DialogTrigger, Heading } from 'react-aria-components'
+import { AI_ALLOWANCES } from '@scale/shared'
+import { useAiQuota } from '../lib/aiQuota'
 import { deleteAccount, logout, useMe } from '../lib/auth'
 import { setFriendPlan, useFriendPlan } from '../lib/friendPlan'
 import { computeToday, planOn, usePlans } from '../lib/plans'
@@ -168,6 +170,47 @@ function FriendSection() {
   )
 }
 
+/**
+ * Support Scale on Tipeee, for a bigger AI allowance; for supporters, until when. Shown once the
+ * Tipeee page is set up (SUPPORT_URL on the server) and the allowance could be read: not offline.
+ */
+function SupportSection() {
+  const { t, i18n } = useTranslation()
+  const me = useMe()
+  const { quota } = useAiQuota()
+  if (!quota?.supportUrl) return null
+  const until = quota.supporter && quota.supporterUntil ? new Date(quota.supporterUntil) : null
+  return (
+    <Section title={t('support.heading')}>
+      <div className="flex flex-col gap-2">
+        {until ? (
+          <>
+            <p className="text-sm">{t('support.until', { date: until.toLocaleDateString(i18n.language, { dateStyle: 'long' }) })}</p>
+            <p className="text-xs text-ink-2">{t('support.renewHint')}</p>
+          </>
+        ) : (
+          <p className="text-sm text-ink-2">
+            {t('support.body', { meals: AI_ALLOWANCES.supporter.meal.day, labels: AI_ALLOWANCES.supporter.label.day })}
+          </p>
+        )}
+      </div>
+      <div className="flex flex-col gap-1">
+        <a
+          href={quota.supportUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="-mx-1 flex w-full items-center gap-3 rounded-sm px-1 py-1 outline-none transition duration-150 focus-visible:outline-2 focus-visible:outline-accent active:opacity-70"
+        >
+          <HeartHandshake aria-hidden className="size-5 shrink-0 text-ink-2" />
+          <span className="flex-1">{t('support.cta')}</span>
+          <ExternalLink aria-hidden className="size-5 shrink-0 text-ink-2" />
+        </a>
+        <p className="pl-8 text-xs text-ink-2">{t('support.emailHint', { email: me.email })}</p>
+      </div>
+    </Section>
+  )
+}
+
 export default function More() {
   const { t } = useTranslation()
   const me = useMe()
@@ -186,6 +229,7 @@ export default function More() {
 
       <FriendSection />
       <ForYouSection />
+      <SupportSection />
       <Section title={t('account.accountHeading')}>
         {/* Works offline too: the server is told on the next connection (auth.ts). */}
         <MenuRow icon={LogOut} label={t('account.signOut')} onPress={() => void logout()} />

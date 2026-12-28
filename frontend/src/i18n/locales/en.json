@@ -105,6 +105,7 @@
       "errors": {
         "offline": "You're offline. Connect to the internet to read a label.",
         "consent_required": "Reading labels needs your agreement first.",
+        "quota_reached": "You've used your label readings for now.",
         "rate_limited": "Too many requests in a short time. Wait a minute and try again.",
         "unavailable": "Label reading isn't available right now.",
         "failed": "The label couldn't be read. Try again.",
@@ -175,9 +176,32 @@
         "unavailable": "AI estimates aren't available right now.",
         "failed": "The estimate failed. Try again.",
         "unreadable": "This photo couldn't be read. Try another one.",
-        "consent_required": "AI estimates need your agreement first."
+        "consent_required": "AI estimates need your agreement first.",
+        "quota_reached": "You've used your AI estimates for now."
       }
+    },
+    "quota": {
+      "left": {
+        "meal_one": "{{count}} AI estimate left today",
+        "meal_other": "{{count}} AI estimates left today",
+        "label_one": "{{count}} label reading left today",
+        "label_other": "{{count}} label readings left today"
+      },
+      "reached": {
+        "day": "That's all for today. More from {{at}}.",
+        "month": "That's all for this month. More from {{at}}.",
+        "global": "The free AI requests are all used up this month, for everyone. More from {{at}}."
+      },
+      "supportHint": "Supporters get {{count}} a day."
     }
+  },
+  "support": {
+    "heading": "Support Scale",
+    "cta": "Support Scale",
+    "body": "AI requests cost money. Supporters (2 € a month on Tipeee) get more of them: {{meals}} meal estimates and {{labels}} label readings a day.",
+    "emailHint": "On Tipeee, use the email you sign in to Scale with ({{email}}), or send it to me there. Your support is turned on by hand, within a few days.",
+    "until": "You're a supporter until {{date}}. Thank you!",
+    "renewHint": "It's extended each month while you support Scale on Tipeee."
   },
   "account": {
     "forYouHeading": "For you",
@@ -254,7 +278,8 @@
       "sessions": "For each device you sign in on: a random session key (we keep only a fingerprint of it), the browser's name, and when it was last used.",
       "health": "The food you log (name, brand, quantity, calories, macros, date and time), your weights, and the calorie goals you make: your sex, birth year, height, body fat, training, and the calorie and macro targets worked out from them. This is health data: we only store it with the explicit consent you give when you sign in, or when you first save a calorie goal. The text and photos you send to an AI feature are passed on and not stored.",
       "foods": "The foods you read from a nutrition label: name, brand, barcode, calories and macros. Private ones only you see. Those you add to the Scale database are seen by every user, with no name or account attached.",
-      "codes": "The sign-in codes we email you, kept only as a fingerprint and valid for 15 minutes."
+      "codes": "The sign-in codes we email you, kept only as a fingerprint and valid for 15 minutes.",
+      "ai": "How many AI requests you made each day, to apply the allowances (no photo or text is kept). If you support Scale, the date your supporter status ends."
     },
     "why": {
       "heading": "Why",
@@ -266,6 +291,7 @@
       "server": "Our server and database, hosted by {{hosting}}.",
       "cloudflare": "Cloudflare, a company in the United States, carries all traffic between your device and our server. It protects the connection with HTTPS, and handles it under its data processing terms.",
       "resend": "Resend, a company in the United States, sends the sign-in emails: it receives your email address and the code.",
+      "tipeee": "If you support Scale on Tipeee, Tipeee handles the payment under its own terms. We only use the email you give there, or send us, to find your account and make you a supporter.",
       "ai": "When you use an AI feature, our server sends the text and photos you give it to Anthropic or Google (companies in the United States), whichever Scale uses at the time, and passes their answer back to you. They don't receive your email or account.",
       "openFoodFacts": "When you search or scan, your device asks Open Food Facts directly. It sees your search or the barcode and your IP address, but not your account.",
       "device": "Your device keeps a copy of your log, so the app works offline. It's deleted with your account."
@@ -287,7 +313,8 @@
     "terms": {
       "asIs": "Scale is provided as is, without any warranty. It may change or stop at any time.",
       "notMedical": "Nutrition values come from public databases and from the contributors of Open Food Facts, and can be wrong. Calorie and macro targets are estimates for healthy adults, often off by 10–15%. They aren't meant for children, during pregnancy or breastfeeding, or alongside a diet prescribed for a medical condition. Scale is not a medical device and doesn't give medical advice: talk to a professional before changing your diet.",
-      "use": "Your account is for you alone. Don't misuse the service, for example with automated requests."
+      "use": "Your account is for you alone. Don't misuse the service, for example with automated requests.",
+      "allowances": "The AI features have a daily and monthly allowance, bigger for supporters. The allowances may change, and the AI features may be paused or stopped, for free users and supporters alike."
     },
     "sourcesHeading": "Data sources",
     "sources": "Ingredients come from <usda>USDA FoodData Central</usda> (public domain). Products come from <off>Open Food Facts</off>, available under the <odbl>Open Database License</odbl>."

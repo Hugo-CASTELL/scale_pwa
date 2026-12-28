@@ -1,0 +1,308 @@
+[
+  {
+    "id": "table.AiFreeMonth",
+    "label": "Create table \"AiFreeMonth\"",
+    "summary": "Creates table \"AiFreeMonth\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "AiFreeMonth"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AiFreeMonth\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AiFreeMonth\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"AiFreeMonth\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"AiFreeMonth\"",
+        "sql": "CREATE TABLE \"public\".\"AiFreeMonth\" (\n  \"attempts\" int4 DEFAULT 0 NOT NULL,\n  \"month\" text NOT NULL,\n  PRIMARY KEY (\"month\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AiFreeMonth\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"AiFreeMonth\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AiFreeMonth\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.AiUsage",
+    "label": "Create table \"AiUsage\"",
+    "summary": "Creates table \"AiUsage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "AiUsage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AiUsage\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AiUsage\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"AiUsage\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"AiUsage\"",
+        "sql": "CREATE TABLE \"public\".\"AiUsage\" (\n  \"attempts\" int4 DEFAULT 0 NOT NULL,\n  \"day\" text NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"kind\" text NOT NULL,\n  \"used\" int4 DEFAULT 0 NOT NULL,\n  \"userId\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AiUsage\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"AiUsage\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AiUsage\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.User.supporterUntil",
+    "label": "Add column \"supporterUntil\" to \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "supporterUntil",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"supporterUntil\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "supporterUntil"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"supporterUntil\" on \"User\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"supporterUntil\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD COLUMN \"supporterUntil\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"supporterUntil\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "supporterUntil"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"supporterUntil\" on \"User\""
+        }
+      },
+      {
+        "description": "verify column \"supporterUntil\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "supporterUntil",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.AiUsage.AiUsage_userId_kind_day_key",
+    "label": "Add unique constraint on \"AiUsage\" (userId, kind, day)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "AiUsage_userId_kind_day_key",
+        "table": "AiUsage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"AiUsage_userId_kind_day_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AiUsage_userId_kind_day_key",
+          "public",
+          "\"public\".\"AiUsage\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"AiUsage_userId_kind_day_key\" on \"AiUsage\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"AiUsage_userId_kind_day_key\"",
+        "sql": "ALTER TABLE \"public\".\"AiUsage\" ADD CONSTRAINT \"AiUsage_userId_kind_day_key\" UNIQUE (\"userId\", \"kind\", \"day\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"AiUsage_userId_kind_day_key\" exists on (userId, kind, day)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "AiUsage_userId_kind_day_key",
+          "public",
+          "\"public\".\"AiUsage\"",
+          "u",
+          "[\"userId\",\"kind\",\"day\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AiUsage.AiUsage_userId_idx_a489d58a",
+    "label": "Create index \"AiUsage_userId_idx_a489d58a\" on \"AiUsage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AiUsage_userId_idx_a489d58a",
+        "table": "AiUsage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AiUsage_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AiUsage_userId_idx_a489d58a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"AiUsage_userId_idx_a489d58a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AiUsage_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"AiUsage_userId_idx_a489d58a\" ON \"public\".\"AiUsage\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AiUsage_userId_idx_a489d58a\" exists on \"AiUsage\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"AiUsage_userId_idx_a489d58a\"",
+          "i",
+          "I",
+          "\"public\".\"AiUsage\"",
+          "btree",
+          "[\"userId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AiUsage.AiUsage_userId_fkey",
+    "label": "Add foreign key \"AiUsage_userId_fkey\" on \"AiUsage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AiUsage_userId_fkey",
+        "table": "AiUsage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AiUsage_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AiUsage_userId_fkey",
+          "public",
+          "\"public\".\"AiUsage\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"AiUsage_userId_fkey\" on \"AiUsage\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AiUsage_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AiUsage\"\nADD CONSTRAINT \"AiUsage_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AiUsage_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "AiUsage_userId_fkey",
+          "public",
+          "\"public\".\"AiUsage\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

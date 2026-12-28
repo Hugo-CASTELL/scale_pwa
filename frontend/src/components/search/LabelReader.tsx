@@ -9,6 +9,7 @@ import {
   foodInput,
   plausibilityProblems,
   type AiLabelReading,
+  type AiQuotaScope,
   type FoodInput,
   type FoodUnit,
   type PlausibilityProblem,
@@ -18,6 +19,7 @@ import type { Food } from '../../lib/openFoodFacts'
 import { parseDecimal } from '../../lib/parseDecimal'
 import { filesFrom, preparePhotos, usePhotoUrls, type Photo } from '../../lib/photos'
 import { UnreadableImageError } from '../../lib/resizeImage'
+import { useAiQuota } from '../../lib/aiQuota'
 import type { AiError } from '../../lib/aiRequest'
 import { readLabel, saveFood, scaleFoodToFood, type SaveError } from '../../lib/scaleFoods'
 import { useOnline } from '../../lib/useOnline'
@@ -27,6 +29,7 @@ import ConsentDialog from '../ConsentDialog'
 import TextInput from '../TextInput'
 import ConsentGate from './ConsentGate'
 import PhotoThumbnails from './PhotoThumbnails'
+import QuotaNote from './QuotaNote'
 import { CameraControls, StatusLine } from './Viewfinder'
 
 /** The form's fields as typed: "12." or "0,5" must stay as they are while typing. */
@@ -46,7 +49,7 @@ type Step =
   | { kind: 'preparing' }
   | { kind: 'reading' }
   | { kind: 'refused'; reason: 'not_label' | 'unreadable' }
-  | { kind: 'error'; error: AiError | 'unreadable_photo' }
+  | { kind: 'error'; error: AiError | 'unreadable_photo'; reached?: { scope: AiQuotaScope; at: Date } }
   | { kind: 'form'; draft: Draft }
 
 type Fullscreen = { full: boolean; enter: () => void; exit: () => void }
@@ -149,7 +152,8 @@ function CaptureView({ step, video, cameraSlot, fullscreen, still, notice, onSho
   const { t } = useTranslation()
   const busy = step.kind === 'preparing' || step.kind === 'reading'
   const canShoot = !busy && still === null
-  const canRetry = step.kind === 'error' && step.error !== 'unreadable_photo' && step.error !== 'unavailable'
+  const canRetry =
+    step.kind === 'error' && step.error !== 'unreadable_photo' && step.error !== 'unavailable' && step.error !== 'quota_reached'
 
   return (
     <>
@@ -337,6 +341,7 @@ export default function LabelReader({ code, video, cameraSlot, fullscreen, onCam
   const [consentFor, setConsentFor] = useState<'camera' | FoodInput | null>(null)
   const galleryRef = useRef<HTMLInputElement>(null)
   const request = useRef<AbortController | null>(null)
+  const { quota, refresh: refreshQuota } = useAiQuota()
 
   const consented = hasFoodConsent(me)
   usePhotoUrls(photos)
@@ -374,12 +379,14 @@ export default function LabelReader({ code, video, cameraSlot, fullscreen, onCam
         toRead.map(({ image }) => image),
         controller.signal,
       )
+      // The server counted it, whatever the answer.
+      refreshQuota()
       if (!answer.ok) {
         // `me` was out of date: the server has an older consent.
         if (answer.error === 'consent_required') {
           setStep({ kind: 'capture' })
           setConsentFor('camera')
-        } else setStep({ kind: 'error', error: answer.error })
+        } else setStep({ kind: 'error', error: answer.error, reached: answer.scope && { scope: answer.scope, at: new Date() } })
         return
       }
       const { output } = answer
@@ -467,6 +474,7 @@ export default function LabelReader({ code, video, cameraSlot, fullscreen, onCam
           onStartOver={startOver}
         />
       )}
+      {step.kind !== 'form' && <QuotaNote kind="label" quota={quota} reached={step.kind === 'error' ? (step.reached ?? null) : null} />}
       <input ref={galleryRef} type="file" accept="image/*" multiple hidden onChange={(e) => void addPhotos(filesFrom(e))} />
       {consentDialog}
     </>

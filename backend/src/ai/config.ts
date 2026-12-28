@@ -34,3 +34,16 @@ function readConfig(): AiConfig | null {
 
 /** Read once at startup. Null: AI requests are off (no provider, or it is set up wrong). */
 export const aiConfig: AiConfig | null = readConfig()
+
+/** Free users' AI requests, all of them together, in one UTC month. Supporters aren't counted. */
+function readFreeMonthlyCap(): number {
+  const cap = Number(process.env['AI_FREE_MONTHLY_CAP'] || 1000)
+  if (Number.isInteger(cap) && cap >= 0) return cap
+  console.warn('[ai] AI_FREE_MONTHLY_CAP must be a whole number: using 1000')
+  return 1000
+}
+
+export const aiFreeMonthlyCap: number = readFreeMonthlyCap()
+
+/** The Tipeee page where people support Scale. Null: the app shows no support link. */
+export const supportUrl: string | null = process.env['SUPPORT_URL']?.trim() || null

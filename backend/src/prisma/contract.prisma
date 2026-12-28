@@ -20,6 +20,10 @@ model User {
   // Raised by each sync that stores plans: Plan.version takes its new value.
   planVersion Int @default(0)
   foods     Food[]
+  // A supporter (bigger AI allowance) while this is in the future. Set by hand
+  // (src/scripts/grant-supporter.ts) for people who support Scale on Tipeee.
+  supporterUntil DateTime?
+  aiUsage   AiUsage[]
 }
 
 // One row per signed-in device. `id` is sha256(token) in hex: the raw token
@@ -137,6 +141,28 @@ model Food {
   // One food per user and barcode, public or private: a user's own public food stands in for
   // their private one. Foods without a barcode (NULL) don't count.
   @@unique([userId, gtin])
+}
+
+// AI requests of one user, of one kind, on one UTC day (shared's AI_ALLOWANCES). `used`:
+// answers with a result; `attempts`: every request sent to the provider. A month's total is
+// the sum of its days.
+model AiUsage {
+  id       Int    @id @default(autoincrement())
+  userId   Int
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind     String // "meal" or "label"
+  day      String // UTC: "2026-12-28"
+  used     Int    @default(0)
+  attempts Int    @default(0)
+
+  @@unique([userId, kind, day])
+}
+
+// Requests sent to the AI provider by free users, all of them together, in one UTC month:
+// capped by AI_FREE_MONTHLY_CAP. Supporters' requests aren't counted.
+model AiFreeMonth {
+  month    String @id // UTC: "2026-12"
+  attempts Int    @default(0)
 }
 
 // A 6-digit sign-in code sent by email. Only its sha256 hash is stored.

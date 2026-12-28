@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'d4c5d61e3221599fa349c2a1b01e693b13a3b49f0eeb1ea6990397f52940f9db'>;
+  StorageHashBase<'ee60fcbb6aa7c27819f9dadefcc693b641705258780defce9c1fa0071e46d5b2'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
@@ -303,6 +303,21 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
+  export type public_AiFreeMonth = {
+    attempts: FieldOutputTypes['public']['AiFreeMonth']['attempts'];
+    month: FieldOutputTypes['public']['AiFreeMonth']['month'];
+    readonly [RelationKeys]?: never;
+  };
+  export type public_AiUsage = {
+    attempts: FieldOutputTypes['public']['AiUsage']['attempts'];
+    day: FieldOutputTypes['public']['AiUsage']['day'];
+    id: FieldOutputTypes['public']['AiUsage']['id'];
+    kind: FieldOutputTypes['public']['AiUsage']['kind'];
+    used: FieldOutputTypes['public']['AiUsage']['used'];
+    userId: FieldOutputTypes['public']['AiUsage']['userId'];
+    user: public_User;
+    readonly [RelationKeys]?: 'user';
+  };
   export type public_Food = {
     brand: FieldOutputTypes['public']['Food']['brand'];
     carbs: FieldOutputTypes['public']['Food']['carbs'];
@@ -459,13 +474,15 @@ export namespace Models {
     foodLogVersion: FieldOutputTypes['public']['User']['foodLogVersion'];
     id: FieldOutputTypes['public']['User']['id'];
     planVersion: FieldOutputTypes['public']['User']['planVersion'];
+    supporterUntil: FieldOutputTypes['public']['User']['supporterUntil'];
     weightVersion: FieldOutputTypes['public']['User']['weightVersion'];
+    aiUsage: public_AiUsage[];
     foodLog: public_FoodLogEntry[];
     foods: public_Food[];
     plans: public_Plan[];
     sessions: public_Session[];
     weights: public_Weight[];
-    readonly [RelationKeys]?: 'foodLog' | 'foods' | 'plans' | 'sessions' | 'weights';
+    readonly [RelationKeys]?: 'aiUsage' | 'foodLog' | 'foods' | 'plans' | 'sessions' | 'weights';
   };
   export type public_Weight = {
     date: FieldOutputTypes['public']['Weight']['date'];
@@ -482,6 +499,8 @@ export namespace Models {
 
 export declare const models: {
   public: {
+    AiFreeMonth: Models.public_AiFreeMonth;
+    AiUsage: Models.public_AiUsage;
     Food: Models.public_Food;
     FoodLogEntry: Models.public_FoodLogEntry;
     LoginCode: Models.public_LoginCode;
@@ -513,6 +532,106 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly AiFreeMonth: {
+              columns: {
+                readonly attempts: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly month: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['month'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly AiUsage: {
+              columns: {
+                readonly attempts: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly day: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly kind: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly used: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['userId', 'kind', 'day'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'AiUsage_userId_idx_a489d58a';
+                  readonly prefix: 'AiUsage_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'AiUsage';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly Food: {
               columns: {
                 readonly brand: {
@@ -1518,6 +1637,13 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly supporterUntil: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
                 readonly weightVersion: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -1627,6 +1753,11 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly AiFreeMonth: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'AiFreeMonth';
+    };
+    readonly AiUsage: { readonly namespace: 'public' & NamespaceId; readonly model: 'AiUsage' };
     readonly Food: { readonly namespace: 'public' & NamespaceId; readonly model: 'Food' };
     readonly FoodLogEntry: {
       readonly namespace: 'public' & NamespaceId;
@@ -1651,6 +1782,78 @@ type ContractBase = Omit<
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly AiFreeMonth: {
+            readonly fields: {
+              readonly attempts: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly month: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'AiFreeMonth';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly attempts: { readonly column: 'attempts' };
+                readonly month: { readonly column: 'month' };
+              };
+            };
+          };
+          readonly AiUsage: {
+            readonly fields: {
+              readonly attempts: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly day: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly kind: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly used: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'AiUsage';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly attempts: { readonly column: 'attempts' };
+                readonly day: { readonly column: 'day' };
+                readonly id: { readonly column: 'id' };
+                readonly kind: { readonly column: 'kind' };
+                readonly used: { readonly column: 'used' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
           readonly Food: {
             readonly fields: {
               readonly brand: {
@@ -2493,12 +2696,31 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly supporterUntil: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
               readonly weightVersion: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
             };
             readonly relations: {
+              readonly aiUsage: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'AiUsage';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
               readonly foodLog: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -2560,6 +2782,7 @@ type ContractBase = Omit<
                 readonly foodLogVersion: { readonly column: 'foodLogVersion' };
                 readonly id: { readonly column: 'id' };
                 readonly planVersion: { readonly column: 'planVersion' };
+                readonly supporterUntil: { readonly column: 'supporterUntil' };
                 readonly weightVersion: { readonly column: 'weightVersion' };
               };
             };

@@ -3,8 +3,9 @@ import { Camera, Images, Sparkles } from 'lucide-react'
 import { Label, TextArea, TextField } from 'react-aria-components'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
-import { AI_MAX_DESCRIPTION, AI_MAX_IMAGES, type AiMealEstimate } from '@scale/shared'
+import { AI_MAX_DESCRIPTION, AI_MAX_IMAGES, type AiMealEstimate, type AiQuotaScope } from '@scale/shared'
 import { createAiFood, estimateMeal } from '../../lib/aiMeal'
+import { useAiQuota } from '../../lib/aiQuota'
 import type { AiError } from '../../lib/aiRequest'
 import { hasAiConsent, useMe } from '../../lib/auth'
 import type { Food } from '../../lib/openFoodFacts'
@@ -18,6 +19,7 @@ import ConsentGate from './ConsentGate'
 import ModeToggle from './ModeToggle'
 import NutritionSummary from './NutritionSummary'
 import PhotoThumbnails from './PhotoThumbnails'
+import QuotaNote from './QuotaNote'
 import Viewfinder, { CAMERA_HEIGHT, CameraControls, StatusLine } from './Viewfinder'
 
 /** Snap: one photo, sent at once. Describe: up to 4 photos and a description, sent on Guess. */
@@ -29,7 +31,7 @@ type Step =
   | { kind: 'estimating' }
   | { kind: 'estimate'; estimate: AiMealEstimate }
   | { kind: 'refused'; reason: 'not_food' | 'unclear' }
-  | { kind: 'error'; error: AiError | 'unreadable' }
+  | { kind: 'error'; error: AiError | 'unreadable'; reached?: { scope: AiQuotaScope; at: Date } }
 
 type AiMealProps = {
   /** The estimate was confirmed: adds it at the estimated grams. */
@@ -62,9 +64,9 @@ function statusText(t: TFunction, step: Step): string {
   }
 }
 
-/** Retrying makes sense after a failure, not after the AI's answer or a bad photo. */
+/** Retrying makes sense after a failure, not after the AI's answer, a bad photo or a reached limit. */
 function canRetry(step: Step): boolean {
-  return step.kind === 'error' && step.error !== 'unreadable' && step.error !== 'unavailable'
+  return step.kind === 'error' && step.error !== 'unreadable' && step.error !== 'unavailable' && step.error !== 'quota_reached'
 }
 
 const isBusy = (kind: StepKind) => kind === 'reading' || kind === 'estimating'
@@ -235,6 +237,7 @@ export default function AiMeal({ onAdd, active }: AiMealProps) {
   const cameraRef = useRef<HTMLInputElement>(null)
   const galleryRef = useRef<HTMLInputElement>(null)
   const request = useRef<AbortController | null>(null)
+  const { quota, refresh: refreshQuota } = useAiQuota()
 
   const consented = hasAiConsent(me)
 
@@ -265,12 +268,14 @@ export default function AiMeal({ onAdd, active }: AiMealProps) {
         },
         controller.signal,
       )
+      // The server counted it, whatever the answer.
+      refreshQuota()
       if (!answer.ok) {
         // `me` was out of date: the server has an older consent.
         if (answer.error === 'consent_required') {
           setStep({ kind: 'idle' })
           setConsentFor('send')
-        } else setStep({ kind: 'error', error: answer.error })
+        } else setStep({ kind: 'error', error: answer.error, reached: answer.scope && { scope: answer.scope, at: new Date() } })
         return
       }
       const { output } = answer
@@ -398,6 +403,7 @@ export default function AiMeal({ onAdd, active }: AiMealProps) {
           onGuess={() => void send(photos)}
         />
       )}
+      {step.kind !== 'estimate' && <QuotaNote kind="meal" quota={quota} reached={step.kind === 'error' ? (step.reached ?? null) : null} />}
 
       {/* `capture` opens the camera app directly; without it, the gallery is offered. */}
       <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => void addPhotos(filesFrom(e))} />

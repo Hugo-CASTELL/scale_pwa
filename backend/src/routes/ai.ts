@@ -10,9 +10,15 @@ import {
   aiLabelOutput,
   aiMealInput,
   aiMealOutput,
+  aiQuota,
+  isAiResult,
+  utcDay,
+  type AiKind,
+  type AiQuotaReached,
 } from '@scale/shared'
 import { aiConfig, askLabel, askMeal } from '../ai/index.js'
-import type { AiConfig } from '../ai/config.js'
+import { aiFreeMonthlyCap, supportUrl, type AiConfig } from '../ai/config.js'
+import { readQuota, releaseUse, reserveAi } from '../ai/quota.js'
 import { requireAuth, type AuthEnv } from '../auth/middleware.js'
 import { RateLimiter } from '../auth/rate-limit.js'
 import type { SessionUser } from '../auth/session.js'
@@ -37,22 +43,38 @@ const limitBody = bodyLimit({
 /**
  * Runs an AI request for the signed-in user, once allowed: the photos go to Anthropic or Google,
  * so only with a consent text that names them (and, for labels, the Scale database); only if a
- * provider is set up; within the rate limit. Nothing is stored.
+ * provider is set up; within the rate limit and the user's allowance (shared's AI_ALLOWANCES).
+ * The attempt and the use are taken before the provider is asked; the use is given back when
+ * the answer has no result. The photos are not stored, only the counts.
  */
-async function runAi<T>(
+async function runAi<T extends { ok: boolean }>(
   user: SessionUser,
   minConsent: number,
+  kind: AiKind,
   what: string,
   ask: (config: AiConfig) => Promise<T>,
 ) {
   if (user.consentVersion < minConsent) return { error: 'consent_required', status: 403 } as const
   if (!aiConfig) return { error: 'ai_unavailable', status: 503 } as const
   if (!perUser.take(String(user.id))) return { error: 'rate_limited', status: 429 } as const
+
+  const now = new Date()
+  const reserved = await reserveAi(user.id, kind, now, aiFreeMonthlyCap)
+  if (!reserved.ok) return { error: 'quota_reached', scope: reserved.scope, status: 402 } as const
+
+  let output: T | null = null
   try {
-    return { output: await ask(aiConfig) }
+    output = await ask(aiConfig)
+    return { output }
   } catch (e) {
     console.error(`[ai] ${what} for user ${user.id} failed:`, e)
     return { error: 'ai_failed', status: 502 } as const
+  } finally {
+    if (output === null || !isAiResult(output)) {
+      await releaseUse(user.id, kind, utcDay(now)).catch((e: unknown) => {
+        console.error(`[ai] giving back the ${kind} use of user ${user.id} failed:`, e)
+      })
+    }
   }
 }
 
@@ -61,15 +83,22 @@ async function runAi<T>(
  * the server. The prompts live in ai/: the client can't send its own.
  */
 export const aiRoutes = new Hono<AuthEnv>()
+  // Whether the user is a supporter, until when, and the results left today for each kind.
+  .get('/quota', requireAuth, async (c) => {
+    const quota = await readQuota(c.var.user!.id, new Date(), aiFreeMonthlyCap)
+    return c.json(aiQuota.parse({ ...quota, supportUrl }), 200)
+  })
   // A meal's name, weight, calories and macros, estimated from photos and a description.
   .post('/meal', limitBody, requireAuth, zValidator('json', aiMealInput), async (c) => {
-    const result = await runAi(c.var.user!, AI_CONSENT_VERSION, 'meal estimate', (config) => askMeal(config, c.req.valid('json')))
+    const result = await runAi(c.var.user!, AI_CONSENT_VERSION, 'meal', 'meal estimate', (config) => askMeal(config, c.req.valid('json')))
+    if ('scope' in result && result.scope) return c.json({ error: 'quota_reached', scope: result.scope } satisfies AiQuotaReached, 402)
     if ('error' in result) return c.json({ error: result.error }, result.status)
     return c.json(aiMealOutput.parse(result.output), 200)
   })
   // A nutrition label, read as printed, per 100 g or ml.
   .post('/label', limitBody, requireAuth, zValidator('json', aiLabelInput), async (c) => {
-    const result = await runAi(c.var.user!, FOOD_CONSENT_VERSION, 'label reading', (config) => askLabel(config, c.req.valid('json')))
+    const result = await runAi(c.var.user!, FOOD_CONSENT_VERSION, 'label', 'label reading', (config) => askLabel(config, c.req.valid('json')))
+    if ('scope' in result && result.scope) return c.json({ error: 'quota_reached', scope: result.scope } satisfies AiQuotaReached, 402)
     if ('error' in result) return c.json({ error: result.error }, result.status)
     return c.json(aiLabelOutput.parse(result.output), 200)
   })

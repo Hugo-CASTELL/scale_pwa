@@ -6,6 +6,7 @@
 #        ./prod.sh reset    stop the stack and delete the production database volume
 #        ./prod.sh backup   dump the database now (as the daily backup does)
 #        ./prod.sh restore <file>  replace the database with a dump from BACKUP_DIR
+#        ./prod.sh grant <emails…> [--days N]  make these users supporters (default 35 days)
 # With TUNNEL_TOKEN set in .env.prod, the Cloudflare Tunnel (cloudflared) runs too.
 set -euo pipefail
 
@@ -52,5 +53,10 @@ case "${1:-up}" in
     compose start backend usda-sync
     echo "==> Restored $file"
     ;;
-  *) echo "usage: $0 [up|down|logs|reset|backup|restore <file>]" >&2; exit 1 ;;
+  grant)
+    shift
+    [[ $# -gt 0 ]] || { echo "usage: $0 grant <email>… [--days N]" >&2; exit 1; }
+    compose exec -T backend node dist/scripts/grant-supporter.js "$@"
+    ;;
+  *) echo "usage: $0 [up|down|logs|reset|backup|restore <file>|grant <emails…>]" >&2; exit 1 ;;
 esac

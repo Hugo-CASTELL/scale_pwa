@@ -66,3 +66,27 @@ Users sign in with a 6-digit code sent by email ([Resend](https://resend.com)), 
 - **Dev:** leave `RESEND_API_KEY` empty in `backend/.env` and the code is printed in the backend console (`[auth] dev mailer: …`).
 - **Prod:** set `RESEND_API_KEY` and `MAIL_FROM` (a sender on a domain verified in Resend) in `.env.prod`. Over plain http (e.g. `http://localhost:8080`), set `COOKIE_SECURE=false` or the browser will drop the cookie.
 - **Routes:** `POST /api/auth/request-code`, `POST /api/auth/verify-code`, `GET /api/auth/me`, `POST /api/auth/logout`. Protect a route with `requireAuth` from `backend/src/auth/middleware.ts`; the user is then in `c.var.user`.
+
+## AI allowances and supporters
+
+Each AI request costs money, so each user has an allowance. People who support Scale on Tipeee become **supporters** and get a bigger one. The numbers live in `shared/src/ai.ts` (`AI_ALLOWANCES`):
+
+| | Free | Supporter |
+|---|---|---|
+| Meal estimates | 1/day, 15/month | 5/day, 150/month |
+| Label readings | 1/day | 5/day |
+| Attempts, per kind | 3/day | 15/day |
+
+- A **use** is an answer with a result. A refusal (no food, unreadable label…) or a provider failure gives the use back. An **attempt** is any request sent to the provider, so retries are capped too. Days and months are UTC.
+- The counts are in `AiUsage`, one row per user, kind and day. They're taken in one transaction before the provider is asked, so two requests at once can't both take the last one. Over a limit, the API answers `402 { error: 'quota_reached', scope: 'day' | 'month' | 'global' }`. `GET /api/ai/quota` tells what is left.
+- `AI_FREE_MONTHLY_CAP` (default 1000) caps free users' attempts, all of them together, per month (`AiFreeMonth`). Supporters aren't counted. The burst limit (10/min, 100/day per user) still applies to everyone.
+- `SUPPORT_URL`: the Tipeee page. While it's empty, the app shows no support link.
+
+A user is a supporter while `User.supporterUntil` is in the future. It's set by hand, from the email they used on Tipeee (or sent there):
+
+- **Prod:** `./prod.sh grant a@example.com b@example.com [--days 35]`
+- **Dev:** `pnpm supporter:grant a@example.com [--days 35]` in `backend/`
+
+It sets `supporterUntil` to today + days (35 by default, a month and some slack) and never shortens a later date. It lists the emails that match no account.
+
+**Tests:** `pnpm test` in `backend/` runs the allowance tests against the database in `DATABASE_URL` (the dev one, migrated: start it with `./dev.sh`). They work in 2099 and remove what they create.

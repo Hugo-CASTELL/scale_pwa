@@ -13,13 +13,13 @@ const PRIVACY: { heading: ParseKeys; paragraphs: ParseKeys[]; list?: true }[] = 
   { heading: 'legal.who.heading', paragraphs: ['legal.who.body'] },
   {
     heading: 'legal.what.heading',
-    paragraphs: ['legal.what.account', 'legal.what.sessions', 'legal.what.health', 'legal.what.foods', 'legal.what.codes'],
+    paragraphs: ['legal.what.account', 'legal.what.sessions', 'legal.what.health', 'legal.what.foods', 'legal.what.ai', 'legal.what.codes'],
     list: true,
   },
   { heading: 'legal.why.heading', paragraphs: ['legal.why.body', 'legal.why.basis'] },
   {
     heading: 'legal.where.heading',
-    paragraphs: ['legal.where.server', 'legal.where.cloudflare', 'legal.where.resend', 'legal.where.ai', 'legal.where.openFoodFacts', 'legal.where.device'],
+    paragraphs: ['legal.where.server', 'legal.where.cloudflare', 'legal.where.resend', 'legal.where.ai', 'legal.where.tipeee', 'legal.where.openFoodFacts', 'legal.where.device'],
     list: true,
   },
   { heading: 'legal.cookies.heading', paragraphs: ['legal.cookies.body'] },
@@ -27,7 +27,7 @@ const PRIVACY: { heading: ParseKeys; paragraphs: ParseKeys[]; list?: true }[] = 
   { heading: 'legal.rights.heading', paragraphs: ['legal.rights.body', 'legal.rights.complaint'] },
 ]
 
-const TERMS: ParseKeys[] = ['legal.terms.asIs', 'legal.terms.notMedical', 'legal.terms.use']
+const TERMS: ParseKeys[] = ['legal.terms.asIs', 'legal.terms.notMedical', 'legal.terms.use', 'legal.terms.allowances']
 
 /**
  * Privacy policy and terms of use. Open to everyone: the sign-in screen links here, so it must

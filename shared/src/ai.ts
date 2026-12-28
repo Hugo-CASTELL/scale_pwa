@@ -103,3 +103,111 @@ export function mealPer100g({ grams, kcal, protein, carbs, fat }: AiMealEstimate
   const ratio = 100 / grams
   return { kcal: kcal * ratio, protein: protein * ratio, carbs: carbs * ratio, fat: fat * ratio }
 }
+
+/** The AI requests that count against an allowance. */
+export const aiKind = z.enum(['meal', 'label'])
+export type AiKind = z.infer<typeof aiKind>
+
+export type AiTier = 'free' | 'supporter'
+
+/**
+ * What each user may ask the AI. A use is an answer with a result (an estimate, a label read);
+ * an attempt is any request sent to the provider, refusals and failures included, so retries
+ * cost something too. Days and months are UTC. `month: null`: no monthly cap.
+ */
+export const AI_ALLOWANCES = {
+  free: {
+    meal: { day: 1, month: 15 },
+    label: { day: 1, month: null },
+    attemptsPerDay: 3,
+  },
+  supporter: {
+    meal: { day: 5, month: 150 },
+    label: { day: 5, month: null },
+    attemptsPerDay: 15,
+  },
+} as const satisfies Record<AiTier, Record<AiKind, { day: number; month: number | null }> & { attemptsPerDay: number }>
+
+/** A supporter while `supporterUntil` is in the future. */
+export function aiTier(supporterUntil: Date | null, now: Date): AiTier {
+  return supporterUntil !== null && supporterUntil.getTime() > now.getTime() ? 'supporter' : 'free'
+}
+
+/** The UTC day, "2026-12-28": AiUsage.day. */
+export function utcDay(now: Date): string {
+  return now.toISOString().slice(0, 10)
+}
+
+/** The UTC month, "2026-12": its days are "2026-12-01" to "2026-12-31". */
+export function utcMonth(now: Date): string {
+  return now.toISOString().slice(0, 7)
+}
+
+/** Which limit was reached: the user's day or month, or the free requests of everyone this month. */
+export const aiQuotaScope = z.enum(['day', 'month', 'global'])
+export type AiQuotaScope = z.infer<typeof aiQuotaScope>
+
+/** One user's count for one kind: today's uses and attempts, and the month's uses (today included). */
+export type AiUsageCount = { usedToday: number; attemptsToday: number; usedMonth: number }
+
+/**
+ * The limit that refuses one more request, or null if it may go. The month first: it resets
+ * later, so that is the date to show.
+ */
+export function aiQuotaBlock(tier: AiTier, kind: AiKind, usage: AiUsageCount): 'day' | 'month' | null {
+  const allowance = AI_ALLOWANCES[tier]
+  const { day, month } = allowance[kind]
+  if (month !== null && usage.usedMonth >= month) return 'month'
+  if (usage.usedToday >= day || usage.attemptsToday >= allowance.attemptsPerDay) return 'day'
+  return null
+}
+
+/** How many more results the user can get today, within every limit of theirs. */
+export function aiQuotaLeft(tier: AiTier, kind: AiKind, usage: AiUsageCount): number {
+  const allowance = AI_ALLOWANCES[tier]
+  const { day, month } = allowance[kind]
+  const left = Math.min(
+    day - usage.usedToday,
+    month === null ? Infinity : month - usage.usedMonth,
+    allowance.attemptsPerDay - usage.attemptsToday,
+  )
+  return Math.max(0, left)
+}
+
+/** When a reached limit lifts: the next UTC midnight for a day, the 1st of next month otherwise. */
+export function aiQuotaResetsAt(scope: AiQuotaScope, now: Date): Date {
+  const y = now.getUTCFullYear()
+  const m = now.getUTCMonth()
+  return scope === 'day' ? new Date(Date.UTC(y, m, now.getUTCDate() + 1)) : new Date(Date.UTC(y, m + 1, 1))
+}
+
+/** Only an answer with a result is a use: a refusal (not food, unreadable…) is not. */
+export function isAiResult(output: { ok: boolean }): boolean {
+  return output.ok
+}
+
+/** The 402 answer of an AI request over a limit. */
+export const aiQuotaReached = z.object({
+  error: z.literal('quota_reached'),
+  scope: aiQuotaScope,
+})
+export type AiQuotaReached = z.infer<typeof aiQuotaReached>
+
+/** One kind's allowance as the user sees it. `blockedBy`: why `left` is 0, null while some are left. */
+export const aiKindQuota = z.object({
+  left: z.number().int().nonnegative(),
+  perDay: z.number().int().positive(),
+  blockedBy: aiQuotaScope.nullable(),
+})
+export type AiKindQuota = z.infer<typeof aiKindQuota>
+
+/** GET /api/ai/quota. `supportUrl`: the Tipeee page, null while not set up (no support link then). */
+export const aiQuota = z.object({
+  supporter: z.boolean(),
+  /** ISO date and time, null for a user who never supported. */
+  supporterUntil: z.string().nullable(),
+  supportUrl: z.string().nullable(),
+  meal: aiKindQuota,
+  label: aiKindQuota,
+})
+export type AiQuota = z.infer<typeof aiQuota>
