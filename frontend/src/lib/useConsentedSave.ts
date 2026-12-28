@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { hasCurrentConsent, useMe } from './auth'
+import { hasPlanConsent, useMe } from './auth'
 
 type Save = () => Promise<void>
 
@@ -17,7 +17,7 @@ export function useConsentedSave(what: string) {
 
   /** `consented`: just agreed in the dialog, before `me` shows it. */
   async function run(save: Save, consented = false) {
-    if (!consented && !hasCurrentConsent(me)) {
+    if (!consented && !hasPlanConsent(me)) {
       // A function in state: wrapped, or React would call it.
       setPending(() => save)
       return

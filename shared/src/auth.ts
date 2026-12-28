@@ -4,8 +4,14 @@ import { z } from 'zod'
  * The version of the consent text on the sign-in screen. Raise it when the text names new
  * data: a user who agreed to an older one is asked again before that data is stored.
  * 1: food and weights. 2: also sex, age, height, body fat, training and calorie targets.
+ * 3: also the prompts and photos sent to an AI provider (Anthropic or Google).
  */
-export const CONSENT_VERSION = 2
+export const CONSENT_VERSION = 3
+
+/** The consent version that first named calorie plans: needed to store one. */
+export const PLAN_CONSENT_VERSION = 2
+/** The consent version that first named AI requests: needed to send one. */
+export const AI_CONSENT_VERSION = 3
 
 export const emailField = z.string().trim().toLowerCase().pipe(z.email().max(254))
 

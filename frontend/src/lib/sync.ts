@@ -6,7 +6,7 @@
 // device. Of two versions of an entry, the latest updatedAt wins, here as on the server.
 import { SYNC_MAX_CHANGES, type FoodLogEntry, type PlanEntry, type WeightEntry } from '@scale/shared'
 import { api } from './api'
-import { hasCurrentConsent, onAuthChange, signedInUser } from './auth'
+import { hasPlanConsent, onAuthChange, signedInUser } from './auth'
 import { request, transaction, type StoredEntry, type StoredPlan, type StoredWeight } from './db'
 import { onLocalWrite, refreshDays } from './foodLog'
 import { onPlanWrite, refreshPlans } from './plans'
@@ -158,7 +158,7 @@ export function syncAll(parts: Part[] = ALL): Promise<void> {
       const run: Record<Part, () => Promise<void>> = {
         foodLog: () => syncUser(me.id).then((changedDates) => refreshDays(me.id, changedDates)),
         weights: () => syncDays(me.id, WEIGHTS),
-        plans: () => (hasCurrentConsent(me) ? syncDays(me.id, PLANS) : Promise.resolve()),
+        plans: () => (hasPlanConsent(me) ? syncDays(me.id, PLANS) : Promise.resolve()),
       }
       const results = await Promise.allSettled(todo.map((part) => run[part]()))
       results.forEach((result, i) => {

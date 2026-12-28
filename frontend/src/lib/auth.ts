@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { CONSENT_VERSION, type Me } from '@scale/shared'
+import { CONSENT_VERSION, PLAN_CONSENT_VERSION, type Me } from '@scale/shared'
 import { api, onUnauthorized } from './api'
 import { kv } from './kv'
 import { clearUserData } from './localData'
@@ -138,11 +138,11 @@ export async function verifyCode(email: string, code: string): Promise<AuthError
 }
 
 /**
- * Whether the user agreed to the current consent text, which names calorie plans. A `me`
+ * Whether the user agreed to a consent text that names calorie plans (version 2 or later). A `me`
  * cached by an older version of the app has no version: it predates them.
  */
-export function hasCurrentConsent(me: Me): boolean {
-  return (me.consentVersion ?? 1) >= CONSENT_VERSION
+export function hasPlanConsent(me: Me): boolean {
+  return (me.consentVersion ?? 1) >= PLAN_CONSENT_VERSION
 }
 
 /** Agrees to the current consent text, for the signed-in user. Needs the network. */

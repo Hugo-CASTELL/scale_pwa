@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import { zValidator } from '@hono/zod-validator'
 import { and } from '@prisma/orm-postgres/orm-client'
-import { CONSENT_VERSION, SYNC_MAX_CHANGES, planSyncInput, planSyncOutput, type PlanData, type PlanEntry, type PlanResult } from '@scale/shared'
+import { PLAN_CONSENT_VERSION, SYNC_MAX_CHANGES, planSyncInput, planSyncOutput, type PlanData, type PlanEntry, type PlanResult } from '@scale/shared'
 import { requireAuth, type AuthEnv } from '../auth/middleware.js'
 import type { Models } from '../prisma/contract.d.js'
 import { db } from '../prisma/db.js'
@@ -43,7 +43,7 @@ export const planRoutes = new Hono<AuthEnv>().post(
   async (c) => {
     const user = c.var.user!
     // Plans are data the consent text of version 1 didn't name: none stored without the newer one.
-    if (user.consentVersion < CONSENT_VERSION) return c.json({ error: 'consent_required' } as const, 403)
+    if (user.consentVersion < PLAN_CONSENT_VERSION) return c.json({ error: 'consent_required' } as const, 403)
     const userId = user.id
     const { changes, cursor } = c.req.valid('json')
 

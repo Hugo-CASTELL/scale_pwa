@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import { csrf } from 'hono/csrf'
 import { sessionMiddleware, type AuthEnv } from './auth/middleware.js'
+import { aiRoutes } from './routes/ai.js'
 import { authRoutes } from './routes/auth.js'
 import { foodLogRoutes } from './routes/foodLog.js'
 import { planRoutes } from './routes/plans.js'
@@ -16,6 +17,7 @@ const apiRoutes = new Hono<AuthEnv>()
   .route('/plans', planRoutes)
   .route('/usda', usdaRoutes)
   .route('/food-log', foodLogRoutes)
+  .route('/ai', aiRoutes)
 
 const app = new Hono()
   .get('/', (c) => {

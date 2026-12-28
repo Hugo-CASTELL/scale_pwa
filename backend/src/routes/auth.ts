@@ -117,7 +117,7 @@ export const authRoutes = new Hono<AuthEnv>()
   })
 
   // Agreeing to the current consent text, signed in: asked before storing data the text the
-  // user agreed to at sign-in didn't name (calorie plans, from version 2).
+  // user agreed to at sign-in didn't name (calorie plans from version 2, AI requests from 3).
   .post('/consent', requireAuth, async (c) => {
     const { id, email } = c.var.user
     await db.orm.public.User.where({ id }).update({ consentVersion: CONSENT_VERSION, consentedAt: new Date() })

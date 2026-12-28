@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Heading } from 'react-aria-components'
 import { kcalFromGrams, MIN_KCAL, planManual, splitMacros, type MacroSplit, type PlanManual } from '@scale/shared'
-import { hasCurrentConsent, useMe } from '../lib/auth'
+import { hasPlanConsent, useMe } from '../lib/auth'
 import { savePlan, type Plan } from '../lib/plans'
 import AmountField from './AmountField'
 import { Button } from './Buttons'
@@ -47,7 +47,7 @@ export default function AdjustGoalForm({ plan, close }: { plan: Plan; close: () 
 
   async function save(next: PlanManual | null, consented = false) {
     // A plan is data the consent of version 1 didn't name: ask first.
-    if (!consented && !hasCurrentConsent(me)) {
+    if (!consented && !hasPlanConsent(me)) {
       setPending(next)
       return
     }

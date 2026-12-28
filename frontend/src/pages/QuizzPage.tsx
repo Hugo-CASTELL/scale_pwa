@@ -9,7 +9,7 @@ import Dot from '../components/Dot'
 import QuizProgress from '../components/quiz/QuizProgress'
 import QuizQuestionView from '../components/quiz/QuizQuestionView'
 import QuizResult from '../components/quiz/QuizResult'
-import { hasCurrentConsent, useMe } from '../lib/auth'
+import { hasPlanConsent, useMe } from '../lib/auth'
 import { setFriendPlan, useFriendPlan } from '../lib/friendPlan'
 import { todayLocal } from '../lib/logTime'
 import { computeToday, planOn, savePlan, usePlans } from '../lib/plans'
@@ -220,7 +220,7 @@ function FlowRunner({ flow, startPlan: initialPlan, weightKg, previousKcal, frie
   async function save(consented = false) {
     if (!plan || saving) return
     // A plan is data the consent of version 1 didn't name: ask first.
-    if (!consented && !hasCurrentConsent(me)) {
+    if (!consented && !hasPlanConsent(me)) {
       setAskConsent(true)
       return
     }
