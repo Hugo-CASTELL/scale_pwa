@@ -15,6 +15,8 @@ const tabs = [
   { id: 'ai', icon: Sparkles, titleKey: 'search.tabs.ai' },
 ] as const
 
+export type SearchTab = (typeof tabs)[number]['id']
+
 const tabStyle = [
   'flex flex-1 cursor-pointer flex-col items-center justify-center gap-1 text-xs outline-none transition duration-150',
   'data-[focus-visible]:outline-2 data-[focus-visible]:-outline-offset-2 data-[focus-visible]:outline-accent',
@@ -26,17 +28,19 @@ type SearchSheetProps = {
   /** A scanned product, a quick add or an AI estimate was confirmed. `grams`: the quantity to add, if known. */
   onAdd: (food: Food, grams?: number) => void
   selectedCodes: ReadonlySet<string>
+  /** The tab shown when the page opens. Defaults to the search. */
+  initialTab?: SearchTab
 }
 
 /**
  * Bottom sheet of the search page. Collapsed, only the tab row shows; pressing a tab expands it.
  * Not a modal: the rest of the page stays usable while it is open.
  */
-export default function SearchSheet({ onToggle, onAdd, selectedCodes }: SearchSheetProps) {
+export default function SearchSheet({ onToggle, onAdd, selectedCodes, initialTab = 'search' }: SearchSheetProps) {
   const { t } = useTranslation()
   const tabListRef = useRef<HTMLDivElement>(null)
   // Separate from `expanded`: React Aria always wants a selected tab, even when collapsed.
-  const [tab, setTab] = useState<Key>('search')
+  const [tab, setTab] = useState<Key>(initialTab)
   // Opens expanded: the page was opened to search.
   const [expanded, setExpanded] = useState(true)
 

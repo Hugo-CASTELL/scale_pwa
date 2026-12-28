@@ -1,4 +1,4 @@
-import { CookingPot, GraphPath, Plus, Settings2, Weight, type LucideIcon, BowlChopsticks } from 'lucide-react'
+import { CookingPot, GraphPath, Plus, Settings2, Weight, type LucideIcon, BowlChopsticks, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DialogTrigger } from 'react-aria-components'
@@ -70,6 +70,11 @@ export default function Footer() {
           >
             {t('nav.searchFood')}
           </Link>
+          <CircleButton
+            icon={Sparkles}
+            label={t('nav.ai')}
+            onPress={() => void navigate('/search', { state: { fromApp: true, tab: 'ai' } })}
+          />
           <DialogTrigger>
             <CircleButton icon={Weight} label={t('nav.logWeight')} />
             <WeightDialog />

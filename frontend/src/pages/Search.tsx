@@ -7,7 +7,7 @@ import { Button, CircleButton } from '../components/Buttons'
 import FoodEntry, { DEFAULT_GRAMS } from '../components/search/FoodEntry'
 import NutritionSummary from '../components/search/NutritionSummary'
 import LogTimePicker from '../components/search/LogTimePicker'
-import SearchSheet from '../components/search/SearchSheet'
+import SearchSheet, { type SearchTab } from '../components/search/SearchSheet'
 import { logFoods } from '../lib/foodLog'
 import { nowLocalTime, todayLocal } from '../lib/logTime'
 import { scaleFood, sumNutrition, type Food } from '../lib/openFoodFacts'
@@ -49,10 +49,12 @@ export default function Search() {
     [entries],
   )
 
+  // Set by the app's buttons: `fromApp` to go back on close, `tab` to open on another tab.
+  const navState = location.state as { fromApp?: boolean; tab?: SearchTab } | null
+
   function close() {
     // Opened by URL or after signing in: there is no app page to go back to.
-    const fromApp = (location.state as { fromApp?: boolean } | null)?.fromApp
-    if (fromApp) void navigate(-1)
+    if (navState?.fromApp) void navigate(-1)
     else void navigate('/food-log', { replace: true })
   }
 
@@ -142,7 +144,7 @@ export default function Search() {
           )}
         </section>
       </div>
-      <SearchSheet onToggle={toggleFood} onAdd={(food, grams) => addFood(food, grams)} selectedCodes={selectedCodes} />
+      <SearchSheet initialTab={navState?.tab} onToggle={toggleFood} onAdd={(food, grams) => addFood(food, grams)} selectedCodes={selectedCodes} />
     </main>
   )
 }
