@@ -6,7 +6,7 @@
 export const LEGAL = {
   owner: 'Hugo CASTELL',
   contact: 'hugo.castell@outlook.fr',
-  hosting: 'Hostinger, France',
+  hosting: 'OVHcloud, France',
   updated: '2026-12-28',
 } as const
 
