@@ -24,7 +24,7 @@ function readConfig(): AiConfig | null {
     console.warn(`[ai] AI_PROVIDER is ${provider} but AI_MODEL or ${key} is not set: AI requests are off`)
     return null
   }
-  const maxOutputTokens = Number(process.env['AI_MAX_OUTPUT_TOKENS'] || 2048)
+  const maxOutputTokens = Number(process.env['AI_MAX_OUTPUT_TOKENS'] || 400)
   if (!Number.isInteger(maxOutputTokens) || maxOutputTokens <= 0) {
     console.warn('[ai] AI_MAX_OUTPUT_TOKENS must be a positive integer: AI requests are off')
     return null
@@ -45,9 +45,5 @@ function readFreeMonthlyCap(): number {
 
 export const aiFreeMonthlyCap: number = readFreeMonthlyCap()
 
-/** A stand-in Tipeee page, so the support link shows in dev while SUPPORT_URL is empty. Never in production. */
-const FAKE_SUPPORT_URL = 'https://en.tipeee.com/scale-fake'
-
-/** The Tipeee page where people support Scale. Null: the app shows no support link (production only). */
-export const supportUrl: string | null =
-  process.env['SUPPORT_URL']?.trim() || (process.env['NODE_ENV'] === 'production' ? null : FAKE_SUPPORT_URL)
+/** The Tipeee page where people support Scale. Null: the app shows no support link. */
+export const supportUrl: string | null = process.env['SUPPORT_URL']?.trim() || null

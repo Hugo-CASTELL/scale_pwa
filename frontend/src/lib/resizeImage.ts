@@ -1,7 +1,11 @@
 import type { AiImage } from '@scale/shared'
 
-/** Longest side sent to the AI: what Claude reads at full detail without scaling it down itself. */
-const MAX_SIDE = 1568
+/**
+ * The box a photo is fitted into, turned for a portrait one: 1024 × 768 is about 1050 image tokens
+ * for Claude (width × height / 750), enough to read a meal or a label.
+ */
+const MAX_LONG_SIDE = 1024
+const MAX_SHORT_SIDE = 768
 const JPEG_QUALITY = 0.8
 
 /** A photo made smaller for upload: `image` to send, `blob` to show as a thumbnail. */
@@ -29,7 +33,7 @@ function toBase64(blob: Blob): Promise<string> {
 }
 
 /**
- * A photo from the gallery, or the camera's current frame, as a JPEG with its longest side at most 1568 px, in the
+ * A photo from the gallery, or the camera's current frame, as a JPEG within 1024 × 768 (or 768 × 1024), in the
  * browser: a phone photo goes from several MB to a few hundred KB before it's uploaded. Turned
  * the way the camera held it (EXIF orientation). Throws UnreadableImageError if it can't be decoded.
  */
@@ -41,7 +45,9 @@ export async function resizeImage(source: Blob | HTMLVideoElement): Promise<Resi
     throw new UnreadableImageError('Could not decode the photo', { cause: error })
   }
   try {
-    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height))
+    const long = Math.max(bitmap.width, bitmap.height)
+    const short = Math.min(bitmap.width, bitmap.height)
+    const scale = Math.min(1, MAX_LONG_SIDE / long, MAX_SHORT_SIDE / short)
     const canvas = document.createElement('canvas')
     canvas.width = Math.max(1, Math.round(bitmap.width * scale))
     canvas.height = Math.max(1, Math.round(bitmap.height * scale))
