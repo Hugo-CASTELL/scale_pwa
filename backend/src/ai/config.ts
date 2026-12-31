@@ -45,5 +45,9 @@ function readFreeMonthlyCap(): number {
 
 export const aiFreeMonthlyCap: number = readFreeMonthlyCap()
 
-/** The Tipeee page where people support Scale. Null: the app shows no support link. */
-export const supportUrl: string | null = process.env['SUPPORT_URL']?.trim() || null
+/** A stand-in Tipeee page, so the support link shows in dev while SUPPORT_URL is empty. Never in production. */
+const FAKE_SUPPORT_URL = 'https://en.tipeee.com/scale-fake'
+
+/** The Tipeee page where people support Scale. Null: the app shows no support link (production only). */
+export const supportUrl: string | null =
+  process.env['SUPPORT_URL']?.trim() || (process.env['NODE_ENV'] === 'production' ? null : FAKE_SUPPORT_URL)

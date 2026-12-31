@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { AI_MAX_DESCRIPTION, AI_MAX_IMAGES, type AiMealEstimate, type AiQuotaScope } from '@scale/shared'
 import { createAiFood, estimateMeal } from '../../lib/aiMeal'
-import { useAiQuota } from '../../lib/aiQuota'
+import { useAiQuota, type ReadQuota } from '../../lib/aiQuota'
 import type { AiError } from '../../lib/aiRequest'
 import { hasAiConsent, useMe } from '../../lib/auth'
 import type { Food } from '../../lib/openFoodFacts'
@@ -19,7 +19,7 @@ import ConsentGate from './ConsentGate'
 import ModeToggle from './ModeToggle'
 import NutritionSummary from './NutritionSummary'
 import PhotoThumbnails from './PhotoThumbnails'
-import QuotaNote from './QuotaNote'
+import QuotaTag, { QuotaReached } from './QuotaTag'
 import Viewfinder, { CAMERA_HEIGHT, CameraControls, StatusLine } from './Viewfinder'
 
 /** Snap: one photo, sent at once. Describe: up to 4 photos and a description, sent on Guess. */
@@ -81,6 +81,7 @@ type PickerProps = {
 
 type SnapViewProps = Omit<PickerProps, 'onCameraApp'> & {
   step: Step
+  quota: ReadQuota | null
   /** On while the tab is shown. */
   active: boolean
   /** The photo taken, shown over the camera until the next one. */
@@ -94,7 +95,7 @@ type SnapViewProps = Omit<PickerProps, 'onCameraApp'> & {
  * Snap: the live camera, with its buttons over it. One photo, sent as soon as it's taken.
  * It can go full screen; taking the photo comes back, to show the answer.
  */
-function SnapView({ step, active, still, canShoot, onShoot, onGallery, onRetry, onStartOver }: SnapViewProps) {
+function SnapView({ step, quota, active, still, canShoot, onShoot, onGallery, onRetry, onStartOver }: SnapViewProps) {
   const { t } = useTranslation()
   const [video, setVideo] = useState<HTMLVideoElement | null>(null)
   const { ref, full, enter, exit } = useFullscreen<HTMLDivElement>()
@@ -111,6 +112,7 @@ function SnapView({ step, active, still, canShoot, onShoot, onGallery, onRetry, 
         className={`overflow-hidden bg-black ${full ? 'fixed inset-0 z-50' : 'relative w-full rounded-3xl'}`}
       >
         {active ? <Viewfinder still={still} onVideo={setVideo} full={full} /> : <div className={CAMERA_HEIGHT} />}
+        <QuotaTag kind="meal" quota={quota} overlay full={full} />
         <CameraControls
           full={full}
           enter={enter}
@@ -142,6 +144,7 @@ function SnapView({ step, active, still, canShoot, onShoot, onGallery, onRetry, 
 
 type DescribeViewProps = PickerProps & {
   step: Step
+  quota: ReadQuota | null
   photos: Photo[]
   description: string
   onDescriptionChange: (description: string) => void
@@ -153,12 +156,13 @@ type DescribeViewProps = PickerProps & {
  * Describe: no live camera, the phone's camera app or the gallery adds each photo. Up to 4,
  * and a description, sent on Guess.
  */
-function DescribeView({ step, photos, description, onDescriptionChange, canShoot, onCameraApp, onGallery, onRemove, onGuess }: DescribeViewProps) {
+function DescribeView({ step, quota, photos, description, onDescriptionChange, canShoot, onCameraApp, onGallery, onRemove, onGuess }: DescribeViewProps) {
   const { t } = useTranslation()
   const busy = isBusy(step.kind)
 
   return (
     <>
+      <QuotaTag kind="meal" quota={quota} />
       <div className="flex items-center justify-center gap-4">
         <CircleButton icon={Camera} variant="discrete" label={t('search.ai.shutter')} isDisabled={!canShoot} onPress={onCameraApp} />
         <CircleButton icon={Images} variant="discrete" label={t('search.ai.gallery')} isDisabled={!canShoot} onPress={onGallery} />
@@ -386,6 +390,7 @@ export default function AiMeal({ onAdd, active }: AiMealProps) {
           canShoot={canShoot}
           onGallery={pickerProps.onGallery}
           step={step}
+          quota={quota}
           active={active}
           still={still}
           onShoot={(video) => void addPhotos([video])}
@@ -396,6 +401,7 @@ export default function AiMeal({ onAdd, active }: AiMealProps) {
         <DescribeView
           {...pickerProps}
           step={step}
+          quota={quota}
           photos={photos}
           description={description}
           onDescriptionChange={setDescription}
@@ -403,7 +409,7 @@ export default function AiMeal({ onAdd, active }: AiMealProps) {
           onGuess={() => void send(photos)}
         />
       )}
-      {step.kind !== 'estimate' && <QuotaNote kind="meal" quota={quota} reached={step.kind === 'error' ? (step.reached ?? null) : null} />}
+      {step.kind !== 'estimate' && <QuotaReached kind="meal" quota={quota} reached={step.kind === 'error' ? (step.reached ?? null) : null} />}
 
       {/* `capture` opens the camera app directly; without it, the gallery is offered. */}
       <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => void addPhotos(filesFrom(e))} />

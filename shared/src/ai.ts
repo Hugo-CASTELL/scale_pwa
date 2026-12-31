@@ -111,6 +111,12 @@ export type AiKind = z.infer<typeof aiKind>
 export type AiTier = 'free' | 'supporter'
 
 /**
+ * Supporters' fair use: meals and labels a day each, only there to stop abuse. No monthly cap:
+ * supporters don't count their photos.
+ */
+export const AI_SUPPORTER_DAILY_CAP = 20
+
+/**
  * What each user may ask the AI. A use is an answer with a result (an estimate, a label read);
  * an attempt is any request sent to the provider, refusals and failures included, so retries
  * cost something too. Days and months are UTC. `month: null`: no monthly cap.
@@ -122,9 +128,9 @@ export const AI_ALLOWANCES = {
     attemptsPerDay: 3,
   },
   supporter: {
-    meal: { day: 5, month: 150 },
-    label: { day: 5, month: null },
-    attemptsPerDay: 15,
+    meal: { day: AI_SUPPORTER_DAILY_CAP, month: null },
+    label: { day: AI_SUPPORTER_DAILY_CAP, month: null },
+    attemptsPerDay: 3 * AI_SUPPORTER_DAILY_CAP,
   },
 } as const satisfies Record<AiTier, Record<AiKind, { day: number; month: number | null }> & { attemptsPerDay: number }>
 

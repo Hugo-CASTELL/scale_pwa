@@ -60,7 +60,7 @@ export default function Footer() {
         className="fixed inset-x-0 bottom-0 z-10 bg-paper pb-[env(safe-area-inset-bottom)]"
       >
         {!online && (
-          <p className="mx-auto max-w-sm px-page text-center text-xs text-ink-2">
+          <p className="mx-auto max-w-sm px-page pt-1 italic text-center text-xs text-ink-2">
             {t('nav.offline')}
           </p>
         )}

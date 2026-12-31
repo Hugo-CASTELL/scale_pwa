@@ -181,26 +181,25 @@
       }
     },
     "quota": {
-      "left": {
-        "meal_one": "{{count}} AI estimate left today",
-        "meal_other": "{{count}} AI estimates left today",
-        "label_one": "{{count}} label reading left today",
-        "label_other": "{{count}} label readings left today"
-      },
+      "left": "{{count}} left today",
+      "thanks": "Thanks for your support",
       "reached": {
         "day": "That's all for today. More from {{at}}.",
         "month": "That's all for this month. More from {{at}}.",
         "global": "The free AI requests are all used up this month, for everyone. More from {{at}}."
-      },
-      "supportHint": "Supporters get {{count}} a day."
+      }
     }
   },
   "support": {
     "heading": "Support Scale",
+    "title": "Snap every meal. Scan every label.",
+    "body": "Scale is made by one person, and each AI photo costs a little to run. For 3 € a month, you keep it going and stop counting your photos.",
     "cta": "Support Scale",
-    "body": "AI requests cost money. Supporters (2 € a month on Tipeee) get more of them: {{meals}} meal estimates and {{labels}} label readings a day.",
+    "fairUse": "Fair use: up to {{cap}} meals and {{cap}} labels a day, to prevent abuse.",
+    "capReached": "That's {{cap}} today, the fair-use limit. It resets tomorrow.",
     "emailHint": "On Tipeee, use the email you sign in to Scale with ({{email}}), or send it to me there. Your support is turned on by hand, within a few days.",
-    "until": "You're a supporter until {{date}}. Thank you!",
+    "thanks": "Thank you for supporting Scale!",
+    "until": "Your support runs until {{date}}.",
     "renewHint": "It's extended each month while you support Scale on Tipeee."
   },
   "account": {

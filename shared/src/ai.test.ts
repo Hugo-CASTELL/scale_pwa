@@ -107,17 +107,16 @@ describe('AI allowances', () => {
     expect(aiQuotaLeft('free', 'meal', one)).toBe(0)
   })
 
-  it('gives a supporter five a day', () => {
-    const four = { usedToday: 4, attemptsToday: 4, usedMonth: 4 }
-    expect(aiQuotaBlock('supporter', 'meal', four)).toBeNull()
-    expect(aiQuotaLeft('supporter', 'meal', four)).toBe(1)
-    expect(aiQuotaBlock('supporter', 'meal', { ...four, usedToday: 5 })).toBe('day')
+  it('gives a supporter the fair-use cap a day', () => {
+    const almost = { usedToday: 19, attemptsToday: 19, usedMonth: 19 }
+    expect(aiQuotaBlock('supporter', 'meal', almost)).toBeNull()
+    expect(aiQuotaLeft('supporter', 'meal', almost)).toBe(1)
+    expect(aiQuotaBlock('supporter', 'meal', { ...almost, usedToday: 20 })).toBe('day')
   })
 
-  it('stops meals at the month cap, labels never', () => {
+  it('stops free meals at the month cap, labels and supporters never', () => {
     expect(aiQuotaBlock('free', 'meal', { ...none, usedMonth: 15 })).toBe('month')
-    expect(aiQuotaBlock('supporter', 'meal', { ...none, usedMonth: 149 })).toBeNull()
-    expect(aiQuotaBlock('supporter', 'meal', { ...none, usedMonth: 150 })).toBe('month')
+    expect(aiQuotaBlock('supporter', 'meal', { ...none, usedMonth: 1000 })).toBeNull()
     expect(aiQuotaBlock('free', 'label', { ...none, usedMonth: 500 })).toBeNull()
   })
 
@@ -129,8 +128,8 @@ describe('AI allowances', () => {
     const refused = { usedToday: 0, attemptsToday: 3, usedMonth: 0 }
     expect(aiQuotaBlock('free', 'label', refused)).toBe('day')
     expect(aiQuotaLeft('free', 'label', refused)).toBe(0)
-    expect(aiQuotaBlock('supporter', 'label', { ...refused, attemptsToday: 14 })).toBeNull()
-    expect(aiQuotaBlock('supporter', 'label', { ...refused, attemptsToday: 15 })).toBe('day')
+    expect(aiQuotaBlock('supporter', 'label', { ...refused, attemptsToday: 59 })).toBeNull()
+    expect(aiQuotaBlock('supporter', 'label', { ...refused, attemptsToday: 60 })).toBe('day')
   })
 
   it('counts only results as uses', () => {

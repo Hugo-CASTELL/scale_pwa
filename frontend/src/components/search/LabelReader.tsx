@@ -19,7 +19,7 @@ import type { Food } from '../../lib/openFoodFacts'
 import { parseDecimal } from '../../lib/parseDecimal'
 import { filesFrom, preparePhotos, usePhotoUrls, type Photo } from '../../lib/photos'
 import { UnreadableImageError } from '../../lib/resizeImage'
-import { useAiQuota } from '../../lib/aiQuota'
+import { useAiQuota, type ReadQuota } from '../../lib/aiQuota'
 import type { AiError } from '../../lib/aiRequest'
 import { readLabel, saveFood, scaleFoodToFood, type SaveError } from '../../lib/scaleFoods'
 import { useOnline } from '../../lib/useOnline'
@@ -29,7 +29,7 @@ import ConsentDialog from '../ConsentDialog'
 import TextInput from '../TextInput'
 import ConsentGate from './ConsentGate'
 import PhotoThumbnails from './PhotoThumbnails'
-import QuotaNote from './QuotaNote'
+import QuotaTag, { QuotaReached } from './QuotaTag'
 import { CameraControls, StatusLine } from './Viewfinder'
 
 /** The form's fields as typed: "12." or "0,5" must stay as they are while typing. */
@@ -131,6 +131,7 @@ function statusText(t: TFunction, step: Step): string {
 
 type CaptureViewProps = {
   step: Step
+  quota: ReadQuota | null
   video: HTMLVideoElement | null
   cameraSlot: HTMLElement | null
   fullscreen: Fullscreen
@@ -148,7 +149,7 @@ type CaptureViewProps = {
  * Like Snap in the AI tab: a photo from the tab's camera, or 1 or 2 from the gallery (the label,
  * and the front for the name), read as soon as they're taken.
  */
-function CaptureView({ step, video, cameraSlot, fullscreen, still, notice, onShoot, onGallery, onRetry, onStartOver }: CaptureViewProps) {
+function CaptureView({ step, quota, video, cameraSlot, fullscreen, still, notice, onShoot, onGallery, onRetry, onStartOver }: CaptureViewProps) {
   const { t } = useTranslation()
   const busy = step.kind === 'preparing' || step.kind === 'reading'
   const canShoot = !busy && still === null
@@ -162,6 +163,7 @@ function CaptureView({ step, video, cameraSlot, fullscreen, still, notice, onSho
         createPortal(
           <>
             {still && <img src={still} alt={t('search.ai.photo', { n: 1 })} className="absolute inset-0 size-full object-cover" />}
+            <QuotaTag kind="label" quota={quota} overlay full={fullscreen.full} />
             <CameraControls
               {...fullscreen}
               video={video}
@@ -463,6 +465,7 @@ export default function LabelReader({ code, video, cameraSlot, fullscreen, onCam
       ) : (
         <CaptureView
           step={step}
+          quota={quota}
           video={video}
           cameraSlot={cameraSlot}
           fullscreen={fullscreen}
@@ -474,7 +477,7 @@ export default function LabelReader({ code, video, cameraSlot, fullscreen, onCam
           onStartOver={startOver}
         />
       )}
-      {step.kind !== 'form' && <QuotaNote kind="label" quota={quota} reached={step.kind === 'error' ? (step.reached ?? null) : null} />}
+      {step.kind !== 'form' && <QuotaReached kind="label" quota={quota} reached={step.kind === 'error' ? (step.reached ?? null) : null} />}
       <input ref={galleryRef} type="file" accept="image/*" multiple hidden onChange={(e) => void addPhotos(filesFrom(e))} />
       {consentDialog}
     </>

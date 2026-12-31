@@ -3,7 +3,7 @@
  * Every test works in 2099, so real counters are never touched, and removes what it made.
  */
 import { afterAll, afterEach, describe, expect, it } from 'vitest'
-import { utcDay } from '@scale/shared'
+import { AI_SUPPORTER_DAILY_CAP, utcDay } from '@scale/shared'
 import { db } from '../prisma/db.js'
 import { readQuota, releaseUse, reserveAi } from './quota.js'
 
@@ -57,9 +57,9 @@ describe('reserveAi', () => {
     expect(await reserve(other)).toMatchObject({ ok: true })
   })
 
-  it('gives a supporter five a day, and an expired one the free allowance', async () => {
+  it('gives a supporter the fair-use cap a day, and an expired one the free allowance', async () => {
     const supporter = await makeUser(new Date('2099-02-01T00:00:00Z'))
-    for (let i = 0; i < 5; i++) expect(await reserve(supporter)).toEqual({ ok: true, tier: 'supporter' })
+    for (let i = 0; i < AI_SUPPORTER_DAILY_CAP; i++) expect(await reserve(supporter)).toEqual({ ok: true, tier: 'supporter' })
     expect(await reserve(supporter)).toEqual({ ok: false, scope: 'day' })
 
     const expired = await makeUser(new Date('2099-01-15T11:59:59Z'))

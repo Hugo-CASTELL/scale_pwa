@@ -69,13 +69,13 @@ Users sign in with a 6-digit code sent by email ([Resend](https://resend.com)), 
 
 ## AI allowances and supporters
 
-Each AI request costs money, so each user has an allowance. People who support Scale on Tipeee become **supporters** and get a bigger one. The numbers live in `shared/src/ai.ts` (`AI_ALLOWANCES`):
+Each AI request costs money, so each user has an allowance. People who support Scale on Tipeee (3 € a month) become **supporters**: they stop counting, with only a fair-use cap against abuse (`AI_SUPPORTER_DAILY_CAP`). The numbers live in `shared/src/ai.ts` (`AI_ALLOWANCES`):
 
 | | Free | Supporter |
 |---|---|---|
-| Meal estimates | 1/day, 15/month | 5/day, 150/month |
-| Label readings | 1/day | 5/day |
-| Attempts, per kind | 3/day | 15/day |
+| Meal estimates | 1/day, 15/month | 20/day |
+| Label readings | 1/day | 20/day |
+| Attempts, per kind | 3/day | 60/day |
 
 - A **use** is an answer with a result. A refusal (no food, unreadable label…) or a provider failure gives the use back. An **attempt** is any request sent to the provider, so retries are capped too. Days and months are UTC.
 - The counts are in `AiUsage`, one row per user, kind and day. They're taken in one transaction before the provider is asked, so two requests at once can't both take the last one. Over a limit, the API answers `402 { error: 'quota_reached', scope: 'day' | 'month' | 'global' }`. `GET /api/ai/quota` tells what is left.
